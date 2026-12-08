@@ -253,9 +253,7 @@ function RecipeDetail({ match, lots, onClose }: {
           {/* Ingredients */}
           <section className={styles.detailSection}>
             <h3 className={styles.detailSectionTitle}>재료</h3>
-            {matches.map((m, i) => (
-              <IngredientLine key={i} match={m} lots={lots} />
-            ))}
+            <IngredientGroupList matches={matches} lots={lots} />
           </section>
 
           {/* Steps */}
@@ -286,6 +284,42 @@ function RecipeDetail({ match, lots, onClose }: {
         <button className={styles.detailClose} onClick={onClose}>닫기</button>
       </div>
     </div>
+  )
+}
+
+function IngredientGroupList({ matches, lots }: {
+  matches: RecipeMatch['matches']
+  lots: ReturnType<typeof useStockLots>
+}) {
+  // Group by ingredient.group, preserving order of first appearance
+  const sections: Array<{ group: string | undefined; items: RecipeMatch['matches'] }> = []
+  const seen = new Map<string, RecipeMatch['matches']>()
+
+  for (const m of matches) {
+    const key = m.ingredient.group ?? ''
+    if (!seen.has(key)) {
+      seen.set(key, [])
+      sections.push({ group: m.ingredient.group, items: seen.get(key)! })
+    }
+    seen.get(key)!.push(m)
+  }
+
+  if (sections.length <= 1) {
+    // No meaningful grouping — flat list
+    return <>{matches.map((m, i) => <IngredientLine key={i} match={m} lots={lots} />)}</>
+  }
+
+  return (
+    <>
+      {sections.map((sec, si) => (
+        <div key={si}>
+          {sec.group && (
+            <p className={styles.ingGroupHeader}>{sec.group}</p>
+          )}
+          {sec.items.map((m, i) => <IngredientLine key={i} match={m} lots={lots} />)}
+        </div>
+      ))}
+    </>
   )
 }
 

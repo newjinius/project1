@@ -269,7 +269,18 @@
 
 .ingName { font-weight: var(--font-weight-medium); }
 .ingAmount { color: var(--color-text-muted); }
-.ingGroup { color: var(--color-text-muted); font-size: var(--font-size-xs); }
+.ingGroup { display: none; }
+
+.ingGroupHeader {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-secondary);
+  background: var(--color-bg);
+  margin: 10px 0 2px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  display: inline-block;
+}
 .ingSubNote {
   font-size: var(--font-size-xs);
   background: var(--color-priority-2);

@@ -1733,6 +1733,27 @@
       "review": "draft"
     },
     {
+      "id": "miso",
+      "name": "미소된장",
+      "aliases": [
+        "미소",
+        "일식된장",
+        "일본된장",
+        "양념 미소된장",
+        "일식된장 미소"
+      ],
+      "category": "소스·조미료",
+      "group": "장류",
+      "icon": "🫙",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": ["doenjang"],
+      "inventoryOnly": true,
+      "stapleCandidate": true,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
       "id": "doenjang",
       "name": "된장",
       "aliases": [
@@ -2293,7 +2314,10 @@
       "aliases": [
         "간마늘",
         "마늘 다진것",
-        "양념 다진 마늘"
+        "양념 다진 마늘",
+        "다진마늘",
+        "양념다진마늘",
+        "다진마늘(간마늘)"
       ],
       "category": "손질·소분",
       "group": "손질 채소",

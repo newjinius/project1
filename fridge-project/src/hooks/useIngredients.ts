@@ -4,15 +4,18 @@ import type { IngredientDef } from '../db/types'
 
 const ingredients = seedData.ingredients as IngredientDef[]
 
+function nospace(s: string) { return s.replace(/\s+/g, '').toLowerCase() }
+
 export function useIngredientSearch(query: string) {
   const q = (query ?? '').trim().toLowerCase()
+  const qn = nospace(q)
 
   return useMemo(() => {
     if (!q) return []
     return ingredients
       .filter(ing => {
-        if (ing.name.toLowerCase().includes(q)) return true
-        return ing.aliases.some(a => a.toLowerCase().includes(q))
+        if (nospace(ing.name).includes(qn)) return true
+        return ing.aliases.some(a => nospace(a).includes(qn))
       })
       .slice(0, 8)
   }, [q])

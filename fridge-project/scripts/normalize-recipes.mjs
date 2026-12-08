@@ -137,15 +137,34 @@ function parseMfdsIngredients(partsText, recipeTitle) {
     // Split by comma to get individual items
     const items = line.split(',')
     for (const rawItem of items) {
-      const item = rawItem.trim()
+      let item = rawItem.trim()
       if (!item) continue
+
+      // "GroupLabel : ingredient amount" — strip group prefix if present
+      let inlineGroupOverride = undefined
+      const colonPrefixMatch = item.match(/^([^:：\d]{1,20})\s*[:：]\s*(.+)$/)
+      if (colonPrefixMatch) {
+        const prefix = colonPrefixMatch[1].trim()
+        const rest = colonPrefixMatch[2].trim()
+        // Only treat as group if prefix doesn't match an ingredient itself
+        if (rest && !matchIngredient(prefix)) {
+          inlineGroupOverride = prefix
+          item = rest
+        }
+      }
 
       const parsed = splitAmountFromName(item)
       if (!parsed || !parsed.name || parsed.name.length > 20) continue
 
+      // Skip pseudo-ingredients that are just group labels
+      const PSEUDO_LABELS = new Set(['소스', '양념', '재료', '고명', '육수', '양념장', '겉절이', '소스재료', '양념재료'])
+      if (PSEUDO_LABELS.has(parsed.name)) continue
+
       const ingredientId = matchIngredient(parsed.name)
+      // Inline group takes priority, then current section group
+      const resolvedGroup = inlineGroupOverride ?? currentGroup
       // Only use group if it's a semantic group (not the recipe title)
-      const effectiveGroup = (currentGroup && norm(currentGroup) !== norm(recipeTitle)) ? currentGroup : undefined
+      const effectiveGroup = (resolvedGroup && norm(resolvedGroup) !== norm(recipeTitle)) ? resolvedGroup : undefined
       const ing = {
         raw: item,
         name: parsed.name,
