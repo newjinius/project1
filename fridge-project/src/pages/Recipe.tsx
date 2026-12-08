@@ -27,7 +27,7 @@ export default function RecipePage() {
   const lots = useStockLots()
   const basketIds = useBasketLotIds()
   const settings = useLiveQuery(() => db.settings.get(1))
-  const categories = useLiveQuery(() => db.categories.toArray())
+
 
   // Lazy load recipe data
   useEffect(() => {
