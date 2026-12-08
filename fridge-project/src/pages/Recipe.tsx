@@ -1,0 +1,365 @@
+import { useState, useEffect, useMemo } from 'react'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { db } from '../db'
+import { useStockLots } from '../hooks/useStockLots'
+import { useBasketLotIds } from '../hooks/useBasket'
+import { recommendRecipes, type RecommendType, type RecipeMatch } from '../lib/recipeEngine'
+import type { Recipe, IngredientDef, AppSettings, StockLot } from '../db/types'
+import styles from './Recipe.module.css'
+
+const TYPE_LABELS: Record<RecommendType, string> = {
+  basket: '🧺 바구니 중심',
+  priority: '🔥 등급 중심',
+  noShopping: '🏠 장보기 없이',
+  fewMore: '🛒 한두 개만 더',
+  custom: '🎯 재료 골라서',
+}
+
+export default function RecipePage() {
+  const [recipes, setRecipes] = useState<Recipe[] | null>(null)
+  const [ingredientMap, setIngredientMap] = useState<Map<string, IngredientDef>>(new Map())
+  const [loading, setLoading] = useState(true)
+  const [activeType, setActiveType] = useState<RecommendType>('basket')
+  const [selected, setSelected] = useState<RecipeMatch | null>(null)
+  const [aiPromptOpen, setAiPromptOpen] = useState(false)
+  const [aiUserRequest, setAiUserRequest] = useState('')
+
+  const lots = useStockLots()
+  const basketIds = useBasketLotIds()
+  const settings = useLiveQuery(() => db.settings.get(1))
+  const categories = useLiveQuery(() => db.categories.toArray())
+
+  // Lazy load recipe data
+  useEffect(() => {
+    Promise.all([
+      import('../../data/recipes.json'),
+      import('../../data/ingredients.seed.json'),
+    ]).then(([recipesMod, seedMod]) => {
+      setRecipes((recipesMod as { default: Recipe[] }).default)
+      const map = new Map<string, IngredientDef>()
+      for (const ing of (seedMod as { default: { ingredients: IngredientDef[] } }).default.ingredients) {
+        map.set(ing.id, ing)
+      }
+      setIngredientMap(map)
+      setLoading(false)
+    })
+  }, [])
+
+  // Auto-select type based on basket state
+  useEffect(() => {
+    if (basketIds.size > 0 && activeType === 'basket') return
+    if (basketIds.size === 0 && activeType === 'basket') setActiveType('priority')
+  }, [basketIds.size])
+
+  const defaultSettings: AppSettings = useMemo(() => ({
+    id: 1,
+    stapleIngredients: [],
+    equipment: [],
+    excludedIngredients: [],
+    allergens: [],
+    timezone: 'Asia/Seoul',
+    weekStartsOn: 1,
+    autoPriorityEnabled: true,
+    recommendationWeights: { basket: 0.45, stockMatch: 0.30, priority: 0.15, minShopping: 0.10 },
+  }), [])
+
+  const effectiveSettings = settings ?? defaultSettings
+
+  const matches = useMemo(() => {
+    if (!recipes || loading) return []
+    return recommendRecipes(activeType, lots, basketIds, effectiveSettings, recipes, ingredientMap)
+  }, [recipes, activeType, lots, basketIds, effectiveSettings, ingredientMap, loading])
+
+  // AI prompt
+  const aiPrompt = useMemo(() => {
+    if (!aiPromptOpen) return ''
+    const basketLots = lots.filter(l => basketIds.has(l.id))
+    const priorityLots = lots.filter(l => !basketIds.has(l.id) && (l.priorityLevel === 3 || l.priorityLevel === 4))
+    const otherLots = lots.filter(l => !basketIds.has(l.id) && (!l.priorityLevel || l.priorityLevel <= 2))
+    const fmtLot = (l: StockLot) => `${l.icon} ${l.displayName}${l.quantityMode === 'rough' ? ` (${l.roughQuantity === 'little' ? '조금' : l.roughQuantity === 'some' ? '보통' : '많음'})` : l.amount !== null ? ` (${l.amount}${l.unit ?? ''})` : ''}`
+
+    return [
+      '아래 재료로 만들 수 있는 집밥 메뉴를 3개 추천해줘.',
+      '',
+      basketLots.length > 0 ? `[꼭 쓰고 싶은 재료(냉털 바구니)]\n${basketLots.map(fmtLot).join('\n')}` : '',
+      priorityLots.length > 0 ? `[빨리 먹어야 하는 재료]\n${priorityLots.map(fmtLot).join('\n')}` : '',
+      otherLots.length > 0 ? `[집에 있는 다른 재료]\n${otherLots.map(fmtLot).join('\n')}` : '',
+      effectiveSettings.stapleIngredients.length > 0 ? `[있는 양념·소스]\n${effectiveSettings.stapleIngredients.join(', ')}` : '',
+      effectiveSettings.allergens.length > 0 ? `[빼야 할 재료]\n${effectiveSettings.allergens.join(', ')}` : '',
+      aiUserRequest ? `[요청]\n${aiUserRequest}` : '',
+      '',
+      '조건: 위에 없는 재료는 \'추가 필요\'로 따로 표시해줘. 각 메뉴는 아래 JSON 형식으로 답해줘.',
+      '{"title":"","servings":0,"minutes":0,"ingredients":[{"name":"","amount":"","have":true}],"steps":[""],"tip":""}',
+    ].filter(Boolean).join('\n')
+  }, [aiPromptOpen, lots, basketIds, effectiveSettings, aiUserRequest])
+
+  if (loading) {
+    return (
+      <div className="page">
+        <header className="page-header">
+          <h1 className={styles.pageTitle}>📖 레시피</h1>
+        </header>
+        <div className={styles.loading}>레시피 불러오는 중…</div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="page">
+      <header className={styles.header}>
+        <h1 className={styles.pageTitle}>📖 레시피</h1>
+        <button className={styles.aiBtn} onClick={() => setAiPromptOpen(true)} title="AI 프롬프트 생성">
+          AI
+        </button>
+      </header>
+
+      {/* Type chips */}
+      <div className={styles.chips}>
+        {(Object.keys(TYPE_LABELS) as RecommendType[]).map(type => (
+          <button
+            key={type}
+            className={`${styles.chip} ${activeType === type ? styles.chipActive : ''}`}
+            onClick={() => setActiveType(type)}
+          >
+            {TYPE_LABELS[type]}
+          </button>
+        ))}
+      </div>
+
+      <div className="page-content">
+        {matches.length === 0 ? (
+          <div className={styles.empty}>
+            <span className={styles.emptyIcon}>🍳</span>
+            <p>조건에 맞는 레시피가 없어요</p>
+            <p className={styles.emptyHint}>
+              {activeType === 'basket' ? '냉털 바구니에 재료를 담아보세요' :
+               activeType === 'noShopping' ? '더 많은 재료를 등록하면 보여요' :
+               '다른 추천 유형을 시도해보세요'}
+            </p>
+          </div>
+        ) : (
+          <>
+            <p className={styles.resultCount}>{matches.length}개 레시피</p>
+            {matches.map(m => (
+              <RecipeCard key={m.recipe.id} match={m} onClick={() => setSelected(m)} />
+            ))}
+          </>
+        )}
+      </div>
+
+      {selected && (
+        <RecipeDetail
+          match={selected}
+          lots={lots}
+          onClose={() => setSelected(null)}
+        />
+      )}
+
+      {aiPromptOpen && (
+        <AiPromptModal
+          prompt={aiPrompt}
+          userRequest={aiUserRequest}
+          onUserRequestChange={setAiUserRequest}
+          onClose={() => setAiPromptOpen(false)}
+        />
+      )}
+    </div>
+  )
+}
+
+function RecipeCard({ match, onClick }: { match: RecipeMatch; onClick: () => void }) {
+  const { recipe, basketUsed, matchRate, missingCount, reasons } = match
+  const pct = Math.round(matchRate * 100)
+  const imgUrl = recipe.imageUrl?.replace('http://', 'https://')
+
+  return (
+    <div className={styles.card} onClick={onClick} role="button" tabIndex={0} onKeyDown={e => { if (e.key === 'Enter') onClick() }}>
+      {imgUrl && (
+        <div className={styles.cardImg}>
+          <img src={imgUrl} alt="" loading="lazy" onError={e => { (e.target as HTMLImageElement).style.display = 'none' }} />
+        </div>
+      )}
+      <div className={styles.cardBody}>
+        <div className={styles.cardTop}>
+          <span className={styles.cardTitle}>{recipe.title}</span>
+          <div className={styles.cardMeta}>
+            {recipe.minutes && <span>⏱ {recipe.minutes}분</span>}
+            {recipe.servings && <span>👥 {recipe.servings}인분</span>}
+            {recipe.difficulty && <span>{recipe.difficulty}</span>}
+          </div>
+        </div>
+        <div className={styles.cardStats}>
+          <span className={styles.statMatch} style={{ '--pct': `${pct}%` } as React.CSSProperties}>
+            보유 {pct}%
+          </span>
+          {basketUsed > 0 && <span className={styles.statBasket}>🧺 {basketUsed}개</span>}
+          {missingCount > 0 && <span className={styles.statMissing}>부족 {missingCount}개</span>}
+        </div>
+        {reasons.length > 0 && (
+          <p className={styles.cardReason}>{reasons[0]}</p>
+        )}
+        {recipe.dishType && (
+          <span className={styles.cardTag}>{recipe.dishType}</span>
+        )}
+      </div>
+    </div>
+  )
+}
+
+function RecipeDetail({ match, lots, onClose }: {
+  match: RecipeMatch
+  lots: ReturnType<typeof useStockLots>
+  onClose: () => void
+}) {
+  const { recipe, matches } = match
+  const imgUrl = recipe.imageUrl?.replace('http://', 'https://')
+
+  return (
+    <div className={styles.overlay} onClick={onClose}>
+      <div className={styles.detail} onClick={e => e.stopPropagation()}>
+        <div className={styles.detailHandle} />
+
+        {/* Header */}
+        {imgUrl && (
+          <div className={styles.detailImg}>
+            <img src={imgUrl} alt={recipe.title} onError={e => { (e.target as HTMLImageElement).parentElement!.style.display = 'none' }} />
+          </div>
+        )}
+        <div className={styles.detailHeader}>
+          <h2 className={styles.detailTitle}>{recipe.title}</h2>
+          <div className={styles.detailMeta}>
+            {recipe.minutes && <span>⏱ {recipe.minutes}분</span>}
+            {recipe.servings && <span>👥 {recipe.servings}인분</span>}
+            {recipe.difficulty && <span>난이도: {recipe.difficulty}</span>}
+            {recipe.calories && <span>{recipe.calories}kcal</span>}
+          </div>
+          {recipe.summary && <p className={styles.detailSummary}>{recipe.summary}</p>}
+        </div>
+
+        <div className={styles.detailContent}>
+          {/* Ingredients */}
+          <section className={styles.detailSection}>
+            <h3 className={styles.detailSectionTitle}>재료</h3>
+            {matches.map((m, i) => (
+              <IngredientLine key={i} match={m} lots={lots} />
+            ))}
+          </section>
+
+          {/* Steps */}
+          {recipe.steps.length > 0 && (
+            <section className={styles.detailSection}>
+              <h3 className={styles.detailSectionTitle}>만드는 법</h3>
+              {recipe.steps.map(step => (
+                <div key={step.order} className={styles.step}>
+                  <span className={styles.stepNum}>{step.order}</span>
+                  <p className={styles.stepText}>{step.text}</p>
+                </div>
+              ))}
+            </section>
+          )}
+
+          {/* Tip */}
+          {recipe.tip && (
+            <section className={styles.detailSection}>
+              <h3 className={styles.detailSectionTitle}>💡 Tip</h3>
+              <p className={styles.tipText}>{recipe.tip}</p>
+            </section>
+          )}
+
+          {/* Source */}
+          <p className={styles.detailSource}>출처: {recipe.source.sourceName ?? recipe.source.provider}</p>
+        </div>
+
+        <button className={styles.detailClose} onClick={onClose}>닫기</button>
+      </div>
+    </div>
+  )
+}
+
+function IngredientLine({ match, lots }: {
+  match: RecipeMatch['matches'][0]
+  lots: ReturnType<typeof useStockLots>
+}) {
+  const { ingredient: ing, status, lotId, substituteFor } = match
+  const lot = lotId ? lots.find(l => l.id === lotId) : undefined
+
+  const statusIcon = {
+    have: '✅',
+    substitute: '🔄',
+    missing: '❌',
+    staple: '🧂',
+    always: '💧',
+  }[status]
+
+  const statusClass = {
+    have: styles.ingHave,
+    substitute: styles.ingSub,
+    missing: styles.ingMissing,
+    staple: styles.ingStaple,
+    always: styles.ingHave,
+  }[status]
+
+  return (
+    <div className={`${styles.ingLine} ${statusClass}`}>
+      <span className={styles.ingStatus}>{statusIcon}</span>
+      <div className={styles.ingInfo}>
+        <span className={styles.ingName}>{ing.name}</span>
+        {ing.amountText && <span className={styles.ingAmount}>{ing.amountText}</span>}
+        {ing.group && <span className={styles.ingGroup}>({ing.group})</span>}
+        {status === 'substitute' && substituteFor && (
+          <span className={styles.ingSubNote}>대체 가능</span>
+        )}
+        {lot && (
+          <span className={styles.ingLot}>
+            {lot.icon} {lot.displayName}
+            {lot.priorityLevel && lot.priorityLevel >= 3 && <span className={styles.ingUrgent}> 🔥</span>}
+          </span>
+        )}
+      </div>
+    </div>
+  )
+}
+
+function AiPromptModal({ prompt, userRequest, onUserRequestChange, onClose }: {
+  prompt: string
+  userRequest: string
+  onUserRequestChange: (v: string) => void
+  onClose: () => void
+}) {
+  const [copied, setCopied] = useState(false)
+
+  async function handleCopy() {
+    await navigator.clipboard.writeText(prompt)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
+  }
+
+  return (
+    <div className={styles.overlay} onClick={onClose}>
+      <div className={styles.aiModal} onClick={e => e.stopPropagation()}>
+        <div className={styles.detailHandle} />
+        <h2 className={styles.aiTitle}>🤖 AI에게 물어보기</h2>
+        <p className={styles.aiDesc}>현재 재료로 AI 프롬프트를 생성해요. 복사해서 ChatGPT 등에 붙여넣으세요.</p>
+
+        <label className={styles.aiLabel}>추가 요청 (선택)</label>
+        <input
+          className={styles.aiInput}
+          value={userRequest}
+          onChange={e => onUserRequestChange(e.target.value)}
+          placeholder="예: 채식 메뉴만, 20분 이내, 간단한 것으로"
+        />
+
+        <div className={styles.aiPromptBox}>
+          <pre className={styles.aiPromptText}>{prompt}</pre>
+        </div>
+
+        <div className={styles.aiActions}>
+          <button className={styles.aiCopyBtn} onClick={handleCopy}>
+            {copied ? '✅ 복사됨' : '📋 복사'}
+          </button>
+          <button className={styles.aiCloseBtn} onClick={onClose}>닫기</button>
+        </div>
+      </div>
+    </div>
+  )
+}

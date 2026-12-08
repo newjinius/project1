@@ -1,0 +1,94 @@
+{
+  "_note": "2026-11-25 브라우저로 http://211.237.50.150:7080/openapi/sample/json/Grid_20150827000000000226_1/1/5 호출 결과 원문.",
+  "Grid_20150827000000000226_1": {
+    "totalCnt": 537,
+    "startRow": 1,
+    "endRow": 5,
+    "result": {
+      "code": "INFO-000",
+      "message": "정상 처리되었습니다."
+    },
+    "row": [
+      {
+        "ROW_NUM": 1,
+        "RECIPE_ID": 1,
+        "RECIPE_NM_KO": "나물비빔밥",
+        "SUMRY": "육수로 지은 밥에 야채를 듬뿍 넣은 영양만점 나물비빔밥!",
+        "NATION_CODE": "3020001",
+        "NATION_NM": "한식",
+        "TY_CODE": "3010001",
+        "TY_NM": "밥",
+        "COOKING_TIME": "60분",
+        "CALORIE": "580Kcal",
+        "QNT": "4인분",
+        "LEVEL_NM": "보통",
+        "IRDNT_CODE": "곡류",
+        "PC_NM": "5,000원"
+      },
+      {
+        "ROW_NUM": 2,
+        "RECIPE_ID": 2,
+        "RECIPE_NM_KO": "오곡밥",
+        "SUMRY": "정월대보름에 먹던 오곡밥! 영양을 한그릇에 담았습니다.",
+        "NATION_CODE": "3020001",
+        "NATION_NM": "한식",
+        "TY_CODE": "3010001",
+        "TY_NM": "밥",
+        "COOKING_TIME": "60분",
+        "CALORIE": "338Kcal",
+        "QNT": "4인분",
+        "LEVEL_NM": "보통",
+        "IRDNT_CODE": "곡류",
+        "PC_NM": "3,000원"
+      },
+      {
+        "ROW_NUM": 3,
+        "RECIPE_ID": 3,
+        "RECIPE_NM_KO": "잡채밥",
+        "SUMRY": "잡채밥 한 그릇이면 오늘 저녁 끝! 입 맛 없을 때 먹으면 그만이지요~",
+        "NATION_CODE": "3020004",
+        "NATION_NM": "중국",
+        "TY_CODE": "3010001",
+        "TY_NM": "밥",
+        "COOKING_TIME": "30분",
+        "CALORIE": "520Kcal",
+        "QNT": "4인분",
+        "LEVEL_NM": "보통",
+        "IRDNT_CODE": "곡류",
+        "PC_NM": ""
+      },
+      {
+        "ROW_NUM": 4,
+        "RECIPE_ID": 4,
+        "RECIPE_NM_KO": "콩나물밥",
+        "SUMRY": "다이어트에 으뜸인 콩나물밥. 밥 물 넣을때 평소보다 적게 넣는거 잊지마세요!",
+        "NATION_CODE": "3020001",
+        "NATION_NM": "한식",
+        "TY_CODE": "3010001",
+        "TY_NM": "밥",
+        "COOKING_TIME": "40분",
+        "CALORIE": "401Kcal",
+        "QNT": "4인분",
+        "LEVEL_NM": "초보환영",
+        "IRDNT_CODE": "곡류",
+        "PC_NM": ""
+      },
+      {
+        "ROW_NUM": 5,
+        "RECIPE_ID": 5,
+        "RECIPE_NM_KO": "약식",
+        "SUMRY": "집에서도 쉽게 만들어 맛있게 먹을 수 있답니다. 어려워 마시고 만들어 보세요~!",
+        "NATION_CODE": "3020001",
+        "NATION_NM": "한식",
+        "TY_CODE": "3010013",
+        "TY_NM": "떡/한과",
+        "COOKING_TIME": "60분",
+        "CALORIE": "259Kcal",
+        "QNT": "4인분",
+        "LEVEL_NM": "보통",
+        "IRDNT_CODE": "곡류",
+        "PC_NM": ""
+      }
+    ]
+  }
+}

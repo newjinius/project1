@@ -1,0 +1,433 @@
+.home {
+  background: var(--color-bg);
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+  max-width: var(--max-width);
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* ── Header ── */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-5) var(--space-4) var(--space-3);
+  flex-shrink: 0;
+  z-index: 10;
+}
+
+.title {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+}
+
+.subtitle {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  margin-top: 2px;
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.settingsBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  opacity: 0.6;
+  transition: opacity var(--transition-fast), background var(--transition-fast);
+}
+.settingsBtn:hover { opacity: 1; }
+
+.settingsIcon {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+
+
+/* ── Scene ── */
+.scene {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ── Wall section ── */
+.wallSection {
+  flex: 1.7;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.wall {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  background-color: #EDE7D5;
+  background-image:
+    linear-gradient(rgba(165, 145, 110, 0.18) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(165, 145, 110, 0.18) 1px, transparent 1px);
+  background-size: 36px 36px;
+  display: flex;
+  align-items: flex-end;
+  /* overflow: visible so label text at wall-floor boundary isn't clipped */
+  overflow: visible;
+}
+
+.wall::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(0,0,0,0.06) 0, transparent 80px);
+  pointer-events: none;
+}
+
+/* Appliance scroll row */
+.appliances {
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(10px, 4vw, 28px);
+  overflow-x: auto;
+  width: 100%;
+  padding: var(--space-5) var(--space-5) 32px;
+  scroll-padding-left: var(--space-5);
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
+  cursor: grab;
+  user-select: none;
+  position: relative;
+  /* no z-index — windowDecor appears before appliances in DOM so it's naturally behind */
+}
+.appliances::-webkit-scrollbar { display: none; }
+
+/* Left/right scroll nav buttons — no background, bold chevron arrows */
+.navBtn {
+  position: absolute;
+  top: 70%;
+  transform: translateY(-50%);
+  z-index: 10;
+  width: 48px;
+  height: 48px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: unset;
+  min-width: unset;
+  padding: 0;
+  opacity: 0.88;
+  transition: opacity var(--transition-fast), transform var(--transition-fast);
+}
+.navBtn:hover { opacity: 1; }
+.navBtnLeft  { left: 2px; }
+.navBtnLeft:hover { transform: translateY(-50%) translateX(-3px); }
+.navBtnRight { right: 2px; }
+.navBtnRight:hover { transform: translateY(-50%) translateX(3px); }
+
+/* Bold rounded chevron arrows */
+.navBtn::before {
+  content: '';
+  display: block;
+  width: 22px;
+  height: 22px;
+  border-top: 5px solid rgba(75,45,15,0.92);
+  border-right: 5px solid rgba(75,45,15,0.92);
+  border-radius: 3px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 1px 4px rgba(0,0,0,0.28));
+}
+.navBtnLeft::before  { transform: rotate(-135deg) translateX(-3px); }
+.navBtnRight::before { transform: rotate(45deg) translateX(-3px); }
+
+/* ── Window decoration in wall (behind fridges) ── */
+.windowDecor {
+  position: absolute;
+  top: 10%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(280px, 58vw);
+  height: auto;
+  pointer-events: none;
+  z-index: 0;
+  filter: drop-shadow(0 4px 14px rgba(0,0,0,0.14));
+  object-fit: contain;
+}
+
+/* ── Ground section: perspective tile floor + basket + shelf ── */
+.groundSection {
+  flex: 1;
+  position: relative;
+  background: #C8955A;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  /* padding-bottom lifts basket to shelf top; SVG bottom whitespace makes basket appear to sit on shelf */
+  padding-bottom: calc(var(--tab-bar-height) + var(--safe-bottom) + 34px);
+  overflow: hidden;
+}
+
+/* Perspective checkerboard floor tiles — covers full groundSection */
+.groundSection::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: -20%;
+  right: -20%;
+  height: 250%;
+  background:
+    repeating-conic-gradient(
+      rgba(255,255,255,0.14) 0% 25%,
+      rgba(0,0,0,0.05) 0% 50%
+    ) 0 0 / 110px 110px;
+  transform-origin: 50% 100%;
+  transform: perspective(700px) rotateX(30deg);
+  pointer-events: none;
+}
+
+/* ── Basket area (link: basket SVG + label only) ── */
+.basketArea {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--transition-fast);
+}
+.basketArea:hover { transform: translateY(-6px); }
+.basketArea:active { transform: translateY(-2px); }
+
+.basketWrap {
+  filter: drop-shadow(0 10px 20px rgba(0,0,0,0.30));
+  width: min(250px, 50vw, calc(49dvh - 120px));
+}
+.basketWrap svg {
+  width: 100% !important;
+  height: auto !important;
+  display: block;
+}
+
+/* Absolute so it doesn't affect basket SVG position */
+.basketLabel {
+  position: absolute;
+  top: calc(100% - 2px);
+  left: 0;
+  right: 0;
+  text-align: center;
+  margin-top: 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: rgba(255,255,255,0.90);
+  text-shadow: 0 1px 4px rgba(0,0,0,0.35);
+  letter-spacing: -0.2px;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* ── Shelf: fixed strip at groundSection bottom, independent of basket ── */
+.shelf {
+  position: absolute;
+  bottom: calc(var(--tab-bar-height) + var(--safe-bottom));
+  left: 0;
+  right: 0;
+  height: 56px;
+  z-index: 3;
+  pointer-events: none;
+}
+/* Shelf surface (top plank) */
+.shelf::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 12px;
+  background: linear-gradient(to bottom, #EDD598, #CCA84C);
+  border-radius: 2px 2px 0 0;
+  box-shadow:
+    inset 0 2px 0 rgba(255,255,255,0.28),
+    0 2px 0 rgba(0,0,0,0.12);
+}
+/* Shelf front panel */
+.shelf::after {
+  content: '';
+  position: absolute;
+  top: 12px; left: 0; right: 0;
+  height: 44px;
+  background: linear-gradient(to bottom, #CCA84C, #A88030);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.30);
+}
+
+/* ── Appliance wraps (direct scroll children, no label in slot) ── */
+.applianceWrap {
+  /* 26dvh - 20px: fridge scales at ~60% of wallSection height from 690px dvh downward */
+  width: min(160px, 34vw, calc(26dvh - 20px));
+  aspect-ratio: 110 / 162;
+  cursor: pointer;
+  filter: drop-shadow(0 6px 14px rgba(0,0,0,0.22));
+  transition: filter var(--transition-base), transform var(--transition-base);
+  flex-shrink: 0;
+  scroll-snap-align: start;
+}
+.applianceWrap:hover {
+  filter: drop-shadow(0 10px 20px rgba(0,0,0,0.30));
+  transform: translateY(-4px);
+}
+
+.applianceWrap.landscape {
+  width: min(220px, 46vw);
+  aspect-ratio: 160 / 112;
+}
+.applianceWrap.landscape:hover {
+  transform: translateY(-4px);
+}
+
+/* Labels row: baseboard strip — bottom aligns with wall/floor boundary */
+.labelsRow {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 32px;
+  overflow: hidden;
+  z-index: 4;
+  pointer-events: none;
+  background: #EAC97A;
+  border-top: 1.5px solid rgba(255,255,255,0.30);
+  box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+}
+.labelsInner {
+  display: flex;
+  gap: clamp(10px, 4vw, 28px);
+  padding: 0 var(--space-5);
+  align-items: center;
+  height: 100%;
+  will-change: transform;
+}
+.labelItem {
+  flex-shrink: 0;
+  width: min(160px, 34vw);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  pointer-events: auto;
+}
+.labelItemLandscape {
+  width: min(220px, 46vw);
+}
+.labelSpacer {
+  flex-shrink: 0;
+  width: 68px;
+}
+
+.applianceLabel {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-bottom: var(--space-2);
+  position: relative;
+  z-index: 2;
+}
+
+.applianceName {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: #5C3812;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.editBtn {
+  font-size: 11px;
+  opacity: 0.55;
+  padding: 2px 4px;
+  border-radius: 4px;
+  transition: opacity var(--transition-fast);
+  min-height: unset;
+  min-width: unset;
+}
+.editBtn:hover { opacity: 1; }
+
+/* Add storage slot */
+.addSlot {
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-end;
+  padding-bottom: var(--space-10);
+  scroll-snap-align: start;
+}
+
+.addSlotBtn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 68px;
+  height: 100px;
+  border: 2px dashed rgba(165,145,110,0.5);
+  border-radius: var(--radius-lg);
+  color: rgba(165,145,110,0.7);
+  transition: border-color var(--transition-fast), color var(--transition-fast);
+  min-height: unset;
+  min-width: unset;
+}
+.addSlotBtn:hover {
+  border-color: var(--color-sage);
+  color: var(--color-text-secondary);
+}
+
+.addSlotIcon { font-size: 22px; font-weight: 300; line-height: 1; }
+.addSlotLabel { font-size: 10px; font-weight: var(--font-weight-medium); text-align: center; word-break: keep-all; }
+
+/* Empty state */
+.emptyWall {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  padding: var(--space-8) var(--space-6);
+  text-align: center;
+  position: relative;
+  z-index: 1;
+}
+
+.emptyIllust { font-size: 48px; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.12)); }
+
+.emptyText {
+  font-size: var(--font-size-base);
+  color: var(--color-text-secondary);
+  line-height: var(--line-height-loose);
+}
+
+.emptyBtn {
+  background: var(--color-sage);
+  color: var(--color-text);
+  padding: var(--space-3) var(--space-6);
+  border-radius: var(--radius-full);
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-base);
+  box-shadow: var(--shadow-md);
+  transition: opacity var(--transition-fast), transform var(--transition-fast);
+}
+.emptyBtn:hover { opacity: 0.88; transform: translateY(-1px); }

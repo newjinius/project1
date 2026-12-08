@@ -1,0 +1,59 @@
+{
+  "_note": "2026-11-25 브라우저로 http://211.237.50.150:7080/openapi/sample/json/Grid_20150827000000000227_1/1/5 호출 결과 원문.",
+  "Grid_20150827000000000227_1": {
+    "totalCnt": 6104,
+    "startRow": 1,
+    "endRow": 5,
+    "result": {
+      "code": "INFO-000",
+      "message": "정상 처리되었습니다."
+    },
+    "row": [
+      {
+        "ROW_NUM": 1,
+        "RECIPE_ID": 1,
+        "IRDNT_SN": 1,
+        "IRDNT_NM": "쌀",
+        "IRDNT_CPCTY": "4컵",
+        "IRDNT_TY_CODE": "3060001",
+        "IRDNT_TY_NM": "주재료"
+      },
+      {
+        "ROW_NUM": 2,
+        "RECIPE_ID": 1,
+        "IRDNT_SN": 2,
+        "IRDNT_NM": "안심",
+        "IRDNT_CPCTY": "200g",
+        "IRDNT_TY_CODE": "3060001",
+        "IRDNT_TY_NM": "주재료"
+      },
+      {
+        "ROW_NUM": 3,
+        "RECIPE_ID": 1,
+        "IRDNT_SN": 3,
+        "IRDNT_NM": "콩나물",
+        "IRDNT_CPCTY": "20g",
+        "IRDNT_TY_CODE": "3060001",
+        "IRDNT_TY_NM": "주재료"
+      },
+      {
+        "ROW_NUM": 4,
+        "RECIPE_ID": 1,
+        "IRDNT_SN": 4,
+        "IRDNT_NM": "청포묵",
+        "IRDNT_CPCTY": "1/2모",
+        "IRDNT_TY_CODE": "3060001",
+        "IRDNT_TY_NM": "주재료"
+      },
+      {
+        "ROW_NUM": 5,
+        "RECIPE_ID": 1,
+        "IRDNT_SN": 5,
+        "IRDNT_NM": "미나리",
+        "IRDNT_CPCTY": "20g",
+        "IRDNT_TY_CODE": "3060001",
+        "IRDNT_TY_NM": "주재료"
+      }
+    ]
+  }
+}

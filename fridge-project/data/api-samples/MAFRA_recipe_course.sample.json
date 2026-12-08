@@ -1,0 +1,49 @@
+{
+  "_note": "2026-11-25 브라우저로 http://211.237.50.150:7080/openapi/sample/json/Grid_20150827000000000228_1/1/5 호출 결과 원문.",
+  "Grid_20150827000000000228_1": {
+    "totalCnt": 3022,
+    "startRow": 1,
+    "endRow": 5,
+    "result": {
+      "code": "INFO-000",
+      "message": "정상 처리되었습니다."
+    },
+    "row": [
+      {
+        "ROW_NUM": 1,
+        "RECIPE_ID": 1,
+        "COOKING_NO": 1,
+        "COOKING_DC": "양지머리로 육수를 낸 후 식혀 기름을 걷어낸 후, 불린 쌀을 넣어 고슬고슬하게 밥을 짓는다.",
+        "STEP_TIP": ""
+      },
+      {
+        "ROW_NUM": 2,
+        "RECIPE_ID": 1,
+        "COOKING_NO": 2,
+        "COOKING_DC": "안심은 불고기 양념하여 30분간 재워 국물 없이 구워 한 김 식으면 한입 크기로 자른다.",
+        "STEP_TIP": ""
+      },
+      {
+        "ROW_NUM": 3,
+        "RECIPE_ID": 1,
+        "COOKING_NO": 3,
+        "COOKING_DC": "청포묵은 고기와 비슷한 크기로 잘라 끓는 물에 데쳐내고 계란은 노른자와 흰자를 분리해 지단부쳐 곱게 채썬다.",
+        "STEP_TIP": ""
+      },
+      {
+        "ROW_NUM": 4,
+        "RECIPE_ID": 1,
+        "COOKING_NO": 4,
+        "COOKING_DC": "콩나물과 숙주, 미나리는 데쳐서 국간장과 참기름으로 간하고, 고사리와 도라지는 참기름을 두른 프라이팬에 살짝 볶아놓는다.",
+        "STEP_TIP": ""
+      },
+      {
+        "ROW_NUM": 5,
+        "RECIPE_ID": 1,
+        "COOKING_NO": 5,
+        "COOKING_DC": "밥을 참기름으로 무쳐 그릇에 담고 준비한 재료를 고루 얹는다.",
+        "STEP_TIP": ""
+      }
+    ]
+  }
+}

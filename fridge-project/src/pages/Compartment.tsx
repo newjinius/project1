@@ -1,0 +1,921 @@
+import { useState, useRef, useEffect } from 'react'
+import { useNavigate, useParams, Link } from 'react-router-dom'
+import { useLiveQuery } from 'dexie-react-hooks'
+import {
+  DndContext, PointerSensor, TouchSensor, KeyboardSensor,
+  useSensor, useSensors, type DragEndEvent, type DragStartEvent,
+  DragOverlay, useDroppable, pointerWithin, closestCenter, rectIntersection,
+} from '@dnd-kit/core'
+import {
+  SortableContext, useSortable, arrayMove,
+  rectSortingStrategy, verticalListSortingStrategy,
+} from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
+import { db } from '../db'
+import {
+  useStockLots, consumeStockLot, discardStockLot,
+  changePriority, reorderLots,
+} from '../hooks/useStockLots'
+import { addToBasket, removeFromBasket, reorderBasket, clearAllBasket, useBasketLotIds, useBasketEntries, useBasketLots } from '../hooks/useBasket'
+import { useCategories } from '../hooks/useStorages'
+import type { StockLot, PriorityLevel } from '../db/types'
+import { formatDate, formatDaysRemaining, formatRegisteredAt } from '../utils/date'
+import { BasketIllustration, type BasketItem } from '../components/basket/BasketIllustration'
+import styles from './Compartment.module.css'
+
+const PRIORITY_LABEL: Record<PriorityLevel, string> = {
+  1: '여유 있어요', 2: '천천히 먹어요', 3: '곧 먹어요', 4: '먼저 먹어요',
+}
+const PRIORITY_VAR: Record<PriorityLevel, string> = {
+  1: '--color-priority-1', 2: '--color-priority-2',
+  3: '--color-priority-3', 4: '--color-priority-4',
+}
+const PRIORITY_COLOR: Record<PriorityLevel, string> = {
+  1: 'var(--color-priority-1)', 2: 'var(--color-priority-2)',
+  3: 'var(--color-priority-3)', 4: 'var(--color-priority-4)',
+}
+
+export default function CompartmentPage() {
+  const navigate = useNavigate()
+  const { storageId, compartmentId } = useParams<{ storageId: string; compartmentId: string }>()
+
+  const compartment = useLiveQuery(
+    () => compartmentId ? db.compartments.get(compartmentId) : undefined,
+    [compartmentId]
+  )
+  const storage = useLiveQuery(
+    () => storageId ? db.storages.get(storageId) : undefined,
+    [storageId]
+  )
+  const rawLots = useStockLots(compartmentId)
+  const [removedIds, setRemovedIds] = useState<Set<string>>(new Set())
+  const [overrides, setOverrides] = useState<Map<string, Partial<StockLot>>>(new Map())
+  const lots = rawLots
+    .filter(l => !removedIds.has(l.id))
+    .map(l => overrides.has(l.id) ? { ...l, ...overrides.get(l.id) } : l)
+
+  useEffect(() => {
+    if (overrides.size === 0) return
+    setOverrides(prev => {
+      const n = new Map(prev)
+      let changed = false
+      for (const [id, changes] of n) {
+        const raw = rawLots.find(l => l.id === id)
+        if (!raw) continue
+        const synced = Object.entries(changes).every(([k, v]) => (raw as unknown as Record<string, unknown>)[k] === v)
+        if (synced) { n.delete(id); changed = true }
+      }
+      return changed ? n : prev
+    })
+  }, [rawLots])
+
+  const categories = useCategories()
+  const basketIds = useBasketLotIds()
+  const [viewMode, setViewMode] = useState<'category' | 'priority'>('priority')
+  const [search, setSearch] = useState('')
+  const [filterCat, setFilterCat] = useState('')
+  const [actionLot, setActionLot] = useState<StockLot | null>(null)
+  const [isDragging, setIsDragging] = useState(false)
+  const [basketPopupOpen, setBasketPopupOpen] = useState(false)
+  const [newBasketItem, setNewBasketItem] = useState<string | null>(null)
+  const [toast, setToast] = useState<{ msg: string; onUndo?: () => void } | null>(null)
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const newBasketTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const pendingOps = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map())
+
+  function triggerBasketAnim(lotId: string) {
+    if (newBasketTimer.current) clearTimeout(newBasketTimer.current)
+    setNewBasketItem(lotId)
+    newBasketTimer.current = setTimeout(() => setNewBasketItem(null), 700)
+  }
+
+  function dismissToast() {
+    if (toastTimer.current) clearTimeout(toastTimer.current)
+    setToast(null)
+  }
+
+  function showToast(msg: string, onUndo?: () => void) {
+    if (toastTimer.current) clearTimeout(toastTimer.current)
+    setToast({ msg, onUndo })
+    toastTimer.current = setTimeout(() => setToast(null), onUndo ? 4000 : 2000)
+  }
+
+  // dismiss on click/pointerdown outside the toast
+  useEffect(() => {
+    if (!toast) return
+    function onPointerDown(e: PointerEvent) {
+      if ((e.target as HTMLElement).closest('[data-toast]')) return
+      dismissToast()
+    }
+    document.addEventListener('pointerdown', onPointerDown, { capture: true })
+    return () => document.removeEventListener('pointerdown', onPointerDown, { capture: true })
+  }, [toast])
+
+  const filtered = lots.filter(l => {
+    const matchName = l.displayName.toLowerCase().includes(search.toLowerCase())
+    const matchCat = !filterCat || l.categoryId === filterCat
+    return matchName && matchCat
+  })
+
+  const grouped: Record<string, StockLot[]> = {}
+  for (const l of filtered) {
+    if (!grouped[l.categoryId]) grouped[l.categoryId] = []
+    grouped[l.categoryId].push(l)
+  }
+
+  function handleConsume(lot: StockLot) {
+    setRemovedIds(prev => new Set([...prev, lot.id]))
+    setActionLot(null)
+    const timer = setTimeout(() => {
+      consumeStockLot(lot.id)
+      pendingOps.current.delete(lot.id)
+    }, 4000)
+    pendingOps.current.set(lot.id, timer)
+    showToast(`✅ ${lot.displayName} 소비 완료`, () => {
+      clearTimeout(pendingOps.current.get(lot.id))
+      pendingOps.current.delete(lot.id)
+      setRemovedIds(prev => { const n = new Set(prev); n.delete(lot.id); return n })
+    })
+  }
+
+  function handleDiscard(lot: StockLot) {
+    setRemovedIds(prev => new Set([...prev, lot.id]))
+    setActionLot(null)
+    const timer = setTimeout(() => {
+      discardStockLot(lot.id)
+      pendingOps.current.delete(lot.id)
+    }, 4000)
+    pendingOps.current.set(lot.id, timer)
+    showToast(`🗑️ ${lot.displayName} 폐기됨`, () => {
+      clearTimeout(pendingOps.current.get(lot.id))
+      pendingOps.current.delete(lot.id)
+      setRemovedIds(prev => { const n = new Set(prev); n.delete(lot.id); return n })
+    })
+  }
+
+  function handlePriority(lot: StockLot, level: PriorityLevel) {
+    const oldLevel = lot.priorityLevel as PriorityLevel
+    setOverrides(prev => new Map(prev).set(lot.id, { priorityLevel: level }))
+    setActionLot(null)
+    changePriority(lot.id, level).catch(() => {
+      setOverrides(prev => { const n = new Map(prev); n.delete(lot.id); return n })
+    })
+    showToast(
+      `${lot.displayName} → ${PRIORITY_LABEL[level]}`,
+      () => {
+        setOverrides(prev => new Map(prev).set(lot.id, { priorityLevel: oldLevel }))
+        changePriority(lot.id, oldLevel).catch(() => {
+          setOverrides(prev => { const n = new Map(prev); n.delete(lot.id); return n })
+        })
+      },
+    )
+  }
+
+  async function handleBasketToggle(lot: StockLot) {
+    if (basketIds.has(lot.id)) {
+      await removeFromBasket(lot.id)
+      setActionLot(null)
+      showToast(`${lot.displayName} 바구니에서 제거됨`, () => addToBasket(lot.id))
+    } else {
+      const result = await addToBasket(lot.id)
+      setActionLot(null)
+      if (result === 'duplicate') {
+        showToast('이미 바구니에 있어요')
+      } else {
+        triggerBasketAnim(lot.id)
+        showToast(`🧺 ${lot.displayName} 담김`, () => removeFromBasket(lot.id))
+      }
+    }
+  }
+
+  return (
+    <div className={`page ${styles.page}`}>
+      <header className="page-header">
+        <button onClick={() => navigate('/')} className={styles.backBtn} aria-label="홈으로">←</button>
+        <div>
+          <div className={styles.storageName}>{storage?.name}</div>
+          <h1 className={styles.compName}>{compartment?.name}</h1>
+        </div>
+      </header>
+
+      <div className={styles.filterBar}>
+        <div className={styles.viewToggle} role="tablist">
+          <button
+            role="tab" aria-selected={viewMode === 'priority'}
+            className={`${styles.viewBtn} ${viewMode === 'priority' ? styles.viewBtnActive : ''}`}
+            onClick={() => setViewMode('priority')}
+          >등급별</button>
+          <button
+            role="tab" aria-selected={viewMode === 'category'}
+            className={`${styles.viewBtn} ${viewMode === 'category' ? styles.viewBtnActive : ''}`}
+            onClick={() => setViewMode('category')}
+          >카테고리별</button>
+        </div>
+        {viewMode === 'category' && (
+          <>
+            <input
+              className={styles.search}
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              placeholder="🔍 재료 검색"
+              aria-label="재료 검색"
+            />
+            <div className={styles.catChips}>
+              <button
+                className={`${styles.chip} ${!filterCat ? styles.chipActive : ''}`}
+                onClick={() => setFilterCat('')}
+              >전체</button>
+              {categories
+                .filter(c => grouped[c.id]?.length > 0 || filterCat === c.id)
+                .map(c => (
+                  <button
+                    key={c.id}
+                    className={`${styles.chip} ${filterCat === c.id ? styles.chipActive : ''}`}
+                    onClick={() => setFilterCat(c.id)}
+                  >
+                    {c.icon} {c.name}
+                  </button>
+                ))}
+            </div>
+          </>
+        )}
+      </div>
+
+      <div className="page-content">
+        {lots.length === 0 ? (
+          <div className={styles.empty}>
+            <p>재료가 없습니다.</p>
+            <Link to={`/stock/add?compartmentId=${compartmentId}&storageId=${storageId}`} className={styles.emptyAdd}>
+              + 재료 추가
+            </Link>
+          </div>
+        ) : viewMode === 'priority' ? (
+          <PriorityBoard
+            lots={lots}
+            basketIds={basketIds}
+            onAction={setActionLot}
+            showToast={showToast}
+            onDragChange={setIsDragging}
+            onBasketAdd={triggerBasketAnim}
+            onOverride={(id, changes) => {
+              setOverrides(prev => {
+                const n = new Map(prev)
+                if (changes) n.set(id, changes); else n.delete(id)
+                return n
+              })
+            }}
+          />
+        ) : filtered.length === 0 ? (
+          <div className={styles.empty}><p>검색 결과 없음</p></div>
+        ) : (
+          <>
+            {categories
+              .filter(c => grouped[c.id]?.length > 0)
+              .map(c => (
+                <section key={c.id} className={styles.catSection}>
+                  <h2 className={styles.catHeader}>
+                    <span>{c.icon} {c.name}</span>
+                    <button
+                      className={styles.zoneQuickAdd}
+                      onClick={() => navigate(`/stock/add?compartmentId=${compartmentId}&storageId=${storageId}&categoryId=${c.id}`)}
+                      aria-label={`${c.name} 재료 추가`}
+                    >+</button>
+                  </h2>
+                  {grouped[c.id].map(lot => (
+                    <LotRow
+                      key={lot.id}
+                      lot={lot}
+                      inBasket={basketIds.has(lot.id)}
+                      onAction={() => setActionLot(lot)}
+                    />
+                  ))}
+                </section>
+              ))}
+          </>
+        )}
+        <div className={styles.boardSpacer} aria-hidden="true" />
+      </div>
+
+      {/* FAB */}
+      <Link
+        to={`/stock/add?compartmentId=${compartmentId}&storageId=${storageId}`}
+        className={`${styles.fab} ${isDragging ? styles.fabHidden : ''}`}
+        aria-label="재료 추가"
+        aria-hidden={isDragging}
+      >
+        <span className={styles.fabIcon}>+</span>
+        <span className={styles.fabLabel}>재료 추가</span>
+      </Link>
+
+      {/* Floating basket button (normal state) */}
+      <button
+        className={`${styles.basketBtn} ${isDragging ? styles.basketBtnHidden : ''}`}
+        onClick={() => setBasketPopupOpen(true)}
+        aria-label={`냉털 바구니 열기 (${basketIds.size}개)`}
+        aria-hidden={isDragging}
+      >
+        <BasketIllustration
+          items={[]}
+          width={62}
+          newItemId={newBasketItem}
+          maxIcons={0}
+        />
+        {basketIds.size > 0 && (
+          <span className={styles.basketBadge}>{basketIds.size}</span>
+        )}
+      </button>
+
+      {basketPopupOpen && (
+        <BasketPopup onClose={() => setBasketPopupOpen(false)} />
+      )}
+
+      {/* Unified action sheet */}
+      {actionLot && (
+        <div className={styles.overlay} onClick={() => setActionLot(null)}>
+          <div className={styles.sheet} onClick={e => e.stopPropagation()}>
+            <div className={styles.sheetHandle} />
+            <div className={styles.sheetTitleRow}>
+              <p className={styles.sheetTitle}>{actionLot.icon} {actionLot.displayName}</p>
+              <Link
+                to={`/stock/${actionLot.id}/edit`}
+                state={{ lot: actionLot }}
+                className={styles.sheetEditBtn}
+                onClick={() => setActionLot(null)}
+                aria-label="편집"
+              >✏️ 수정</Link>
+            </div>
+
+            <p className={styles.sheetSectionLabel}>소비 순서 변경</p>
+            <div className={styles.sheetPriorityGrid}>
+              {([4, 3, 2, 1] as PriorityLevel[]).map(lv => (
+                <button
+                  key={lv}
+                  className={`${styles.sheetPriorityItem} ${actionLot.priorityLevel === lv ? styles.sheetPriorityItemActive : ''}`}
+                  style={{ '--p-color': `var(${PRIORITY_VAR[lv]})` } as React.CSSProperties}
+                  onClick={() => handlePriority(actionLot, lv)}
+                >
+                  {PRIORITY_LABEL[lv]}{actionLot.priorityLevel === lv ? ' ✓' : ''}
+                </button>
+              ))}
+            </div>
+
+            {/* Basket toggle */}
+            <div className={styles.basketToggleRow}>
+              <span className={styles.basketToggleLabel}>🧺 냉털 바구니</span>
+              <button
+                className={`${styles.toggle} ${basketIds.has(actionLot.id) ? styles.toggleOn : ''}`}
+                onClick={() => handleBasketToggle(actionLot)}
+                aria-pressed={basketIds.has(actionLot.id)}
+                aria-label="냉털 바구니 토글"
+              >
+                <span className={styles.toggleThumb} />
+              </button>
+            </div>
+
+            {/* Consume / discard row */}
+            <div className={styles.sheetActionRow}>
+              <button className={`${styles.sheetActionBtn} ${styles.sheetActionConsume}`} onClick={() => handleConsume(actionLot)}>
+                소비
+              </button>
+              <button className={`${styles.sheetActionBtn} ${styles.sheetActionDiscard}`} onClick={() => handleDiscard(actionLot)}>
+                폐기
+              </button>
+            </div>
+
+            <button className={styles.sheetCancel} onClick={() => setActionLot(null)}>취소</button>
+          </div>
+        </div>
+      )}
+
+      {toast && (
+        <div className={styles.toast} role="status" aria-live="polite" data-toast>
+          <span>{toast.msg}</span>
+          {toast.onUndo && (
+            <button className={styles.toastUndo} onClick={() => { toast.onUndo?.(); setToast(null) }}>
+              취소
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
+/* basket-drop uses rectIntersection (forgiving: chip rect overlaps zone rect)
+   priority zones use pointerWithin (precise: pointer must be inside zone) */
+function basketAwareCollision(args: Parameters<typeof pointerWithin>[0]) {
+  const basketContainers = args.droppableContainers.filter(c => c.id === 'basket-drop')
+  if (basketContainers.length > 0) {
+    const hit = rectIntersection({ ...args, droppableContainers: basketContainers })
+    if (hit.length > 0) return hit
+  }
+  return pointerWithin(args)
+}
+
+/* ── Priority Board ── */
+
+function PriorityBoard({ lots, basketIds, onAction, showToast, onDragChange, onBasketAdd, onOverride }: {
+  lots: StockLot[]
+  basketIds: Set<string>
+  onAction: (lot: StockLot) => void
+  showToast: (msg: string, onUndo?: () => void) => void
+  onDragChange: (v: boolean) => void
+  onBasketAdd: (lotId: string) => void
+  onOverride: (id: string, changes: Partial<StockLot> | null) => void
+}) {
+  const [activeId, setActiveId] = useState<string | null>(null)
+  const [dragNewItem, setDragNewItem] = useState<string | null>(null)
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 25 } }),
+    useSensor(KeyboardSensor),
+  )
+
+  const priorityLots = lots.filter(l => l.priorityLevel !== null)
+  const unassigned = lots.filter(l => l.priorityLevel === null)
+
+  const byLevel: Record<string, StockLot[]> = { '4': [], '3': [], '2': [], '1': [] }
+  for (const l of priorityLots) byLevel[String(l.priorityLevel)].push(l)
+
+  function handleDragStart(event: DragStartEvent) {
+    setActiveId(String(event.active.id))
+    onDragChange(true)
+  }
+
+  async function handleDragEnd(event: DragEndEvent) {
+    const { active, over } = event
+    setActiveId(null)
+    onDragChange(false)
+    if (!over) return
+
+    const overId = String(over.id)
+    const activeIdStr = String(active.id)
+
+    if (overId === 'basket-drop') {
+      const srcLot = lots.find(l => l.id === activeIdStr)
+      if (!srcLot) return
+      const result = await addToBasket(srcLot.id)
+      if (result === 'added') {
+        setDragNewItem(srcLot.id)
+        setTimeout(() => setDragNewItem(null), 700)
+        onBasketAdd(srcLot.id)
+      }
+      showToast(
+        result === 'duplicate' ? '이미 바구니에 있어요' : `🧺 ${srcLot.displayName} 담김`,
+        result === 'duplicate' ? undefined : () => removeFromBasket(srcLot.id),
+      )
+      return
+    }
+
+    const srcLot = lots.find(l => l.id === activeIdStr)
+    if (!srcLot) return
+    const srcContainer = srcLot.priorityLevel ? String(srcLot.priorityLevel) : 'none'
+
+    let targetContainer: string
+    const zoneMatch = overId.match(/^zone-(\d)$/)
+    if (zoneMatch) {
+      targetContainer = zoneMatch[1]
+    } else {
+      const targetLot = lots.find(l => l.id === overId)
+      if (!targetLot) return
+      targetContainer = targetLot.priorityLevel ? String(targetLot.priorityLevel) : 'none'
+    }
+
+    if (srcContainer === targetContainer && srcContainer !== 'none') {
+      const zoneItems = byLevel[srcContainer]
+      const ids = zoneItems.map(l => l.id)
+      const oldIdx = ids.indexOf(activeIdStr)
+      const newIdx = overId.startsWith('zone-') ? ids.length - 1 : ids.indexOf(overId)
+      if (oldIdx !== -1 && newIdx !== -1 && oldIdx !== newIdx) {
+        await reorderLots(arrayMove(ids, oldIdx, newIdx))
+      }
+    } else if (targetContainer !== 'none' && srcContainer !== targetContainer) {
+      const newLevel = Number(targetContainer) as PriorityLevel
+      const oldLevel = srcLot.priorityLevel as PriorityLevel
+      onOverride(activeIdStr, { priorityLevel: newLevel })
+      changePriority(activeIdStr, newLevel)
+        .then(() => onOverride(activeIdStr, null))
+        .catch(() => onOverride(activeIdStr, null))
+      showToast(
+        `${srcLot.displayName} → ${PRIORITY_LABEL[newLevel]}`,
+        () => {
+          onOverride(activeIdStr, { priorityLevel: oldLevel })
+          changePriority(activeIdStr, oldLevel)
+            .then(() => onOverride(activeIdStr, null))
+            .catch(() => onOverride(activeIdStr, null))
+        },
+      )
+    }
+  }
+
+  function handleDragCancel() {
+    setActiveId(null)
+    onDragChange(false)
+  }
+
+  const activeLot = activeId ? lots.find(l => l.id === activeId) : null
+
+  return (
+    <DndContext
+      sensors={sensors}
+      collisionDetection={basketAwareCollision}
+      autoScroll={false}
+      onDragStart={handleDragStart}
+      onDragEnd={handleDragEnd}
+      onDragCancel={handleDragCancel}
+    >
+      <div className={styles.board}>
+        {([4, 3, 2, 1] as PriorityLevel[]).map(lv => (
+          <PriorityZone
+            key={lv}
+            level={lv}
+            lots={byLevel[String(lv)]}
+            basketIds={basketIds}
+            onAction={onAction}
+          />
+        ))}
+        {unassigned.length > 0 && (
+          <div className={styles.zone}>
+            <div className={styles.zoneHeader} style={{ background: 'var(--color-border-light)' }}>
+              <span>미지정</span>
+              <span className={styles.zoneCount}>{unassigned.length}</span>
+            </div>
+            <div className={styles.zoneBody}>
+              {unassigned.map(lot => (
+                <div key={lot.id} className={styles.lotChip} onClick={() => onAction(lot)}>
+                  <span className={styles.lotChipIcon}>{lot.icon}</span>
+                  <span className={styles.lotChipName}>{lot.displayName}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {activeId && <FloatingBasketZone newItemId={dragNewItem} />}
+      </div>
+
+      <DragOverlay dropAnimation={null}>
+        {activeLot ? (
+          <div className={styles.lotChipOverlay}>
+            <span>{activeLot.icon}</span>
+            <span>{activeLot.displayName}</span>
+          </div>
+        ) : null}
+      </DragOverlay>
+    </DndContext>
+  )
+}
+
+/* ── Priority Zone ── */
+
+function PriorityZone({ level, lots, basketIds, onAction }: {
+  level: PriorityLevel
+  lots: StockLot[]
+  basketIds: Set<string>
+  onAction: (lot: StockLot) => void
+}) {
+  const { storageId, compartmentId } = useParams<{ storageId: string; compartmentId: string }>()
+  const navigate = useNavigate()
+  const { setNodeRef, isOver } = useDroppable({ id: `zone-${level}` })
+  const sortedIds = lots.map(l => l.id)
+
+  return (
+    <div
+      ref={setNodeRef}
+      className={`${styles.zone} ${isOver ? styles.zoneOver : ''}`}
+    >
+      <div className={styles.zoneHeader} style={{ background: PRIORITY_COLOR[level] }}>
+        <span>{PRIORITY_LABEL[level]}</span>
+        <div className={styles.zoneHeaderRight}>
+          <span className={styles.zoneCount}>{lots.length}</span>
+          <button
+            className={styles.zoneQuickAdd}
+            onClick={() => navigate(`/stock/add?compartmentId=${compartmentId}&storageId=${storageId}&defaultPriority=${level}`)}
+            aria-label={`${PRIORITY_LABEL[level]} 재료 추가`}
+          >+</button>
+        </div>
+      </div>
+      <div className={styles.zoneBody}>
+        {lots.length === 0 && (
+          <p className={styles.zoneEmpty}>여기로 드래그하거나 + 버튼으로 추가</p>
+        )}
+        <SortableContext items={sortedIds} strategy={rectSortingStrategy}>
+          {lots.map(lot => (
+            <SortableLotChip
+              key={lot.id}
+              lot={lot}
+              inBasket={basketIds.has(lot.id)}
+              onAction={onAction}
+            />
+          ))}
+        </SortableContext>
+      </div>
+    </div>
+  )
+}
+
+/* ── Sortable Chip ── */
+
+function SortableLotChip({ lot, inBasket, onAction }: {
+  lot: StockLot
+  inBasket: boolean
+  onAction: (lot: StockLot) => void
+}) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: lot.id })
+  const style = {
+    transform: CSS.Translate.toString(transform),
+    transition,
+  }
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      className={`${styles.lotChip} ${isDragging ? styles.lotChipDragging : ''}`}
+      onClick={() => onAction(lot)}
+      {...attributes}
+      {...listeners}
+    >
+      <span className={styles.lotChipIcon}>{lot.icon}</span>
+      <span className={styles.lotChipName}>{lot.displayName}</span>
+      {inBasket && <span className={styles.lotChipBasket} aria-label="바구니에 담김">🧺</span>}
+    </div>
+  )
+}
+
+/* ── Floating Basket Zone (shown during drag) ── */
+
+function FloatingBasketZone({ newItemId }: { newItemId: string | null }) {
+  const { setNodeRef, isOver } = useDroppable({ id: 'basket-drop' })
+  const basketEntries = useBasketEntries()
+  const basketLots = useBasketLots(basketEntries)
+  const items: BasketItem[] = basketLots.map(l => ({ id: l.id, icon: l.icon }))
+  return (
+    // Outer: position:fixed left:0 right:0 flex-center — NO transform on droppable
+    <div className={styles.basketFloatOuter}>
+      <div className={styles.basketFloat}>
+        <span className={styles.basketFloatLabel}>
+          {isOver ? '✓ 놓아서 담기' : '냉털 바구니에 담기'}
+        </span>
+        {/* Droppable wraps SVG only — label excluded from BCR */}
+        <div
+          ref={setNodeRef}
+          className={`${styles.basketFloatDrop} ${isOver ? styles.basketFloatOver : ''}`}
+        >
+          <BasketIllustration
+            items={items}
+            width={260}
+            isDragOver={isOver}
+            newItemId={newItemId}
+            maxIcons={3}
+          />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/* ── Basket Popup ── */
+
+type BasketViewMode = 'grid' | 'list'
+
+function BasketPopup({ onClose }: { onClose: () => void }) {
+  const [viewMode, setViewMode] = useState<BasketViewMode>('grid')
+  const entries = useBasketEntries()
+  const categories = useCategories()
+  const lots = useBasketLots(entries)
+
+  // maintain entry sort order
+  const orderedLots = entries
+    .map(e => lots.find(l => l.id === e.lotId))
+    .filter((l): l is StockLot => l !== undefined)
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 25 } }),
+  )
+
+  async function handleDragEnd(event: DragEndEvent) {
+    const { active, over } = event
+    if (!over || active.id === over.id) return
+    const ids = orderedLots.map(l => l.id)
+    const oldIdx = ids.indexOf(String(active.id))
+    const newIdx = ids.indexOf(String(over.id))
+    if (oldIdx !== -1 && newIdx !== -1) {
+      await reorderBasket(arrayMove(ids, oldIdx, newIdx))
+    }
+  }
+
+  // group by category for list mode
+  const catMap = new Map(categories.map(c => [c.id, c]))
+  const grouped: Map<string, StockLot[]> = new Map()
+  for (const lot of orderedLots) {
+    if (!grouped.has(lot.categoryId)) grouped.set(lot.categoryId, [])
+    grouped.get(lot.categoryId)!.push(lot)
+  }
+
+  return (
+    <div className={styles.overlay} onClick={onClose}>
+      <div className={styles.basketPopup} onClick={e => e.stopPropagation()}>
+        <div className={styles.sheetHandle} />
+
+        {/* Header */}
+        <div className={styles.basketPopupHeader}>
+          <div className={styles.basketPopupTitleRow}>
+            <BasketIllustration items={[]} width={40} maxIcons={0} />
+            <span className={styles.basketPopupTitle}>냉털 바구니</span>
+            <span className={styles.basketPopupCount}>{entries.length}개</span>
+          </div>
+          <div className={styles.viewToggleGroup}>
+            <button
+              className={`${styles.viewToggleBtn} ${styles.viewToggleBtnGrid} ${viewMode === 'grid' ? styles.viewToggleBtnActive : ''}`}
+              onClick={() => setViewMode('grid')}
+              aria-label="그리드 보기"
+              aria-pressed={viewMode === 'grid'}
+            />
+            <button
+              className={`${styles.viewToggleBtn} ${styles.viewToggleBtnList} ${viewMode === 'list' ? styles.viewToggleBtnActive : ''}`}
+              onClick={() => setViewMode('list')}
+              aria-label="리스트 보기"
+              aria-pressed={viewMode === 'list'}
+            />
+          </div>
+        </div>
+
+        {orderedLots.length === 0 ? (
+          <p className={styles.basketPopupEmpty}>아직 담긴 재료가 없어요</p>
+        ) : (
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            onDragEnd={handleDragEnd}
+          >
+            <div className={styles.basketPopupContent}>
+              {viewMode === 'grid' ? (
+                <SortableContext items={orderedLots.map(l => l.id)} strategy={rectSortingStrategy}>
+                  <div className={styles.basketGrid}>
+                    {orderedLots.map(lot => (
+                      <SortableBasketGridItem
+                        key={lot.id}
+                        lot={lot}
+                        onRemove={() => removeFromBasket(lot.id)}
+                      />
+                    ))}
+                  </div>
+                </SortableContext>
+              ) : (
+                <SortableContext items={orderedLots.map(l => l.id)} strategy={verticalListSortingStrategy}>
+                  {Array.from(grouped.entries()).map(([catId, catLots]) => {
+                    const cat = catMap.get(catId)
+                    return (
+                      <div key={catId} className={styles.basketCatGroup}>
+                        <div className={styles.basketCatHeader}>
+                          {cat?.icon} {cat?.name ?? '기타'}
+                        </div>
+                        {catLots.map(lot => (
+                          <SortableBasketListItem
+                            key={lot.id}
+                            lot={lot}
+                            onRemove={() => removeFromBasket(lot.id)}
+                          />
+                        ))}
+                      </div>
+                    )
+                  })}
+                </SortableContext>
+              )}
+            </div>
+          </DndContext>
+        )}
+
+        <div className={styles.basketPopupActions}>
+          <button
+            className={styles.basketPopupClear}
+            onClick={async () => { await clearAllBasket(); onClose() }}
+            disabled={orderedLots.length === 0}
+          >
+            비우기
+          </button>
+          <Link to="/basket" className={styles.basketPopupLink} onClick={onClose}>
+            전체 보기 →
+          </Link>
+          <button className={styles.basketPopupClose} onClick={onClose}>닫기</button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function SortableBasketGridItem({ lot, onRemove }: { lot: StockLot; onRemove: () => void }) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: lot.id })
+  return (
+    <div
+      ref={setNodeRef}
+      style={{ transform: CSS.Translate.toString(transform), transition }}
+      className={`${styles.basketGridItem} ${isDragging ? styles.basketGridItemDragging : ''}`}
+      {...attributes}
+      {...listeners}
+    >
+      <button
+        className={styles.basketGridRemove}
+        onPointerDown={e => e.stopPropagation()}
+        onClick={e => { e.stopPropagation(); onRemove() }}
+        aria-label={`${lot.displayName} 제거`}
+      >×</button>
+      <span className={styles.basketGridIcon}>{lot.icon}</span>
+      <span className={styles.basketGridName}>{lot.displayName}</span>
+    </div>
+  )
+}
+
+function SortableBasketListItem({ lot, onRemove }: { lot: StockLot; onRemove: () => void }) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: lot.id })
+  return (
+    <div
+      ref={setNodeRef}
+      style={{ transform: CSS.Translate.toString(transform), transition }}
+      className={`${styles.basketListItem} ${isDragging ? styles.basketListItemDragging : ''}`}
+    >
+      <span className={styles.basketListHandle} {...attributes} {...listeners} aria-label="순서 변경">⠿</span>
+      <span className={styles.basketListIcon}>{lot.icon}</span>
+      <span className={styles.basketListName}>{lot.displayName}</span>
+      <button
+        className={styles.basketListRemove}
+        onClick={onRemove}
+        aria-label={`${lot.displayName} 제거`}
+      >×</button>
+    </div>
+  )
+}
+
+/* ── Category View: Lot Row ── */
+
+function LotRow({ lot, inBasket, onAction }: {
+  lot: StockLot
+  inBasket: boolean
+  onAction: () => void
+}) {
+  const isInventoryOnly = useLiveQuery(
+    () => db.categories.get(lot.categoryId).then(c => c?.managementMode === 'inventoryOnly'),
+    [lot.categoryId], false
+  )
+
+  const hasDate = Boolean(lot.dateValue)
+  const dateLabel = hasDate && lot.dateValue
+    ? `${lot.dateKind === 'useBy' ? '소비' : '유통'} ${formatDate(lot.dateValue)} (${formatDaysRemaining(lot.dateValue)})`
+    : ''
+  const daysLeft = lot.dateValue
+    ? Math.floor((new Date(lot.dateValue).getTime() - Date.now()) / 86400000)
+    : null
+
+  const isSafetyNeeded = lot.safetyCheck === 'needed'
+  const isExpiredBest = hasDate && lot.dateKind === 'bestBefore' && daysLeft !== null && daysLeft < 0
+
+  const qtyLabel = lot.quantityMode === 'rough'
+    ? (lot.roughQuantity === 'little' ? '조금' : lot.roughQuantity === 'some' ? '보통' : '많음')
+    : lot.amount !== null ? `${lot.amount}${lot.unit ?? ''}` : ''
+
+  return (
+    <div
+      className={`${styles.lotRow} ${isSafetyNeeded ? styles.lotSafety : ''}`}
+      onClick={onAction}
+      role="button"
+      tabIndex={0}
+      onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') onAction() }}
+    >
+      {isSafetyNeeded && (
+        <div className={styles.safetyBanner}>⚠️ 소비기한 경과 — 상태 확인 필요</div>
+      )}
+      {isExpiredBest && !isSafetyNeeded && (
+        <div className={styles.bestBeforeBadge}>유통기한 지남</div>
+      )}
+      <div className={styles.lotMain}>
+        <span className={styles.lotIcon}>{lot.icon}</span>
+        <div className={styles.lotInfo}>
+          <span className={styles.lotName}>{lot.displayName}</span>
+          <div className={styles.lotMeta}>
+            {qtyLabel && <span>{qtyLabel}</span>}
+            {hasDate ? (
+              <span className={daysLeft !== null && daysLeft <= 2 ? styles.urgent : ''}>{dateLabel}</span>
+            ) : (
+              <span className={styles.regDate}>{formatRegisteredAt(lot.createdAt)}</span>
+            )}
+          </div>
+        </div>
+        <div className={styles.lotActions}>
+          {inBasket && <span className={styles.basketIndicator} title="바구니에 담김">🧺</span>}
+          {!isInventoryOnly && lot.priorityLevel && (
+            <span
+              className={styles.priorityTag}
+              style={{ background: `var(${PRIORITY_VAR[lot.priorityLevel as PriorityLevel]})` }}
+            >
+              {PRIORITY_LABEL[lot.priorityLevel as PriorityLevel]}
+              {lot.prioritySource === 'auto' && <span className={styles.autoTag}> 자동</span>}
+            </span>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}

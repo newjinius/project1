@@ -1,0 +1,953 @@
+.page { background: var(--color-bg); }
+
+.backBtn {
+  font-size: var(--font-size-lg);
+  padding: var(--space-2) var(--space-3);
+  margin-right: var(--space-2);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  min-height: 44px; min-width: 44px;
+}
+.backBtn:hover { background: var(--color-border-light); }
+
+.storageName { font-size: var(--font-size-xs); color: var(--color-text-muted); }
+.compName { font-size: var(--font-size-lg); font-weight: var(--font-weight-semibold); }
+
+.filterBar {
+  padding: var(--space-3) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  position: sticky;
+  top: var(--header-height);
+  background: var(--color-bg);
+  z-index: 9;
+  border-bottom: 1px solid var(--color-border-light);
+}
+
+.search {
+  width: 100%;
+  padding: var(--space-2) var(--space-4);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  font-size: var(--font-size-sm);
+  min-height: 40px;
+}
+.search:focus { outline: none; border-color: var(--color-sage); }
+
+.catChips {
+  display: flex;
+  gap: var(--space-2);
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+.catChips::-webkit-scrollbar { display: none; }
+
+.chip {
+  flex-shrink: 0;
+  padding: var(--space-1) var(--space-3);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+  min-height: 32px; min-width: unset;
+}
+.chip:hover { border-color: var(--color-sage); }
+.chipActive { border-color: var(--color-sage); background: #EEF5ED; color: var(--color-text); }
+
+.catSection { margin-bottom: var(--space-5); }
+
+.catHeader {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-secondary);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-border-light);
+  margin-bottom: var(--space-2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.lotRow {
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--space-2);
+  overflow: hidden;
+  border: 1px solid var(--color-border-light);
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+.lotRow:hover { background: color-mix(in srgb, var(--color-surface) 92%, var(--color-sage)); }
+.lotRow:active { background: color-mix(in srgb, var(--color-surface) 85%, var(--color-sage)); }
+
+.lotSafety { border-color: var(--color-warning); }
+
+.safetyBanner {
+  background: #FFF3CD;
+  color: #856404;
+  font-size: var(--font-size-xs);
+  padding: var(--space-1) var(--space-3);
+  font-weight: var(--font-weight-medium);
+}
+
+.bestBeforeBadge {
+  background: var(--color-border-light);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  padding: 2px var(--space-3);
+}
+
+.lotMain {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-3);
+}
+
+.lotIcon { font-size: 24px; flex-shrink: 0; }
+
+.lotInfo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lotName {
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-medium);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lotMeta {
+  display: flex;
+  gap: var(--space-3);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  flex-wrap: wrap;
+}
+
+.urgent { color: var(--color-danger); font-weight: var(--font-weight-semibold); }
+
+.regDate { color: var(--color-text-muted); }
+
+.lotActions { display: flex; align-items: center; gap: var(--space-2); flex-shrink: 0; }
+
+.priorityTag {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  padding: 3px var(--space-2);
+  border-radius: var(--radius-sm);
+  min-height: unset; min-width: unset;
+  display: inline-block;
+}
+
+.autoTag { font-weight: var(--font-weight-normal); opacity: 0.7; }
+
+.basketIndicator {
+  font-size: 14px;
+  opacity: 0.7;
+  flex-shrink: 0;
+  min-height: unset; min-width: unset;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-12) var(--space-6);
+  color: var(--color-text-secondary);
+}
+
+.emptyAdd {
+  background: var(--color-sage);
+  color: var(--color-text);
+  padding: var(--space-3) var(--space-6);
+  border-radius: var(--radius-full);
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-base);
+  min-height: unset;
+}
+
+/* ── Bottom sheet ── */
+.overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.4);
+  z-index: 200;
+  display: flex; align-items: flex-end;
+}
+
+.sheet {
+  width: 100%;
+  background: var(--color-surface);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  padding: var(--space-3);
+  padding-bottom: calc(var(--space-4) + var(--safe-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: var(--max-width);
+  margin: 0 auto;
+  max-height: 80dvh;
+  overflow-y: auto;
+}
+
+.sheetHandle {
+  width: 36px; height: 4px;
+  background: var(--color-border);
+  border-radius: var(--radius-full);
+  margin: 0 auto var(--space-2);
+  flex-shrink: 0;
+}
+
+.sheetTitleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-1);
+  flex-shrink: 0;
+}
+
+.sheetTitle {
+  font-weight: var(--font-weight-semibold);
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sheetEditBtn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  border-radius: var(--radius-md);
+  background: var(--color-border-light);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+  flex-shrink: 0;
+  transition: background var(--transition-fast);
+  min-height: unset;
+}
+.sheetEditBtn:hover { background: var(--color-border); }
+
+.sheetSectionLabel {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-muted);
+  letter-spacing: 0.04em;
+  margin-top: var(--space-1);
+  flex-shrink: 0;
+}
+
+.sheetPriorityGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+  margin-bottom: var(--space-1);
+  flex-shrink: 0;
+}
+
+.sheetPriorityItem {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  min-height: 36px;
+  font-weight: var(--font-weight-medium);
+  text-align: center;
+  background: var(--p-color);
+  transition: opacity var(--transition-fast);
+}
+.sheetPriorityItem:hover { opacity: 0.8; }
+.sheetPriorityItemActive {
+  box-shadow: inset 0 0 0 2.5px rgba(0,0,0,0.25);
+  font-weight: var(--font-weight-bold);
+}
+
+
+/* ── Basket toggle ── */
+.basketToggleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-bg);
+  border-radius: var(--radius-md);
+  flex-shrink: 0;
+}
+
+.basketToggleLabel {
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-medium);
+}
+
+.toggle {
+  position: relative;
+  width: 48px;
+  height: 28px;
+  border-radius: var(--radius-full);
+  background: var(--color-border);
+  transition: background var(--transition-fast);
+  flex-shrink: 0;
+  min-height: unset; min-width: unset;
+}
+.toggleOn { background: var(--color-sage); }
+
+.toggleThumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-full);
+  background: white;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.20);
+  transition: transform var(--transition-fast);
+  pointer-events: none;
+}
+.toggleOn .toggleThumb { transform: translateX(20px); }
+
+/* ── Consume / discard row ── */
+.sheetActionRow {
+  display: flex;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+.sheetActionBtn {
+  flex: 1;
+  padding: var(--space-2) var(--space-2);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  text-align: center;
+  min-height: 42px;
+  transition: opacity var(--transition-fast);
+}
+.sheetActionBtn:hover { opacity: 0.82; }
+
+.sheetActionConsume {
+  background: #5A9E6F;
+  color: #fff;
+}
+
+.sheetActionDiscard {
+  background: #C4635A;
+  color: #fff;
+}
+
+.sheetCancel {
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  text-align: center;
+  min-height: 40px;
+  border: 1px solid var(--color-border);
+  flex-shrink: 0;
+}
+
+/* ── View toggle ── */
+.viewToggle {
+  display: flex;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.viewBtn {
+  flex: 1;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  min-height: 36px; min-width: unset;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+.viewBtn:not(:last-child) { border-right: 1.5px solid var(--color-border); }
+.viewBtnActive { background: var(--color-sage); color: var(--color-text); }
+
+/* ── Priority board ── */
+.board {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.zone {
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--color-border-light);
+  overflow: hidden;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+.zoneOver {
+  border-color: var(--color-sage);
+  box-shadow: 0 0 0 3px rgba(167,189,160,0.3);
+}
+
+.zoneHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.zoneHeaderRight {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.zoneCount {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-normal);
+  opacity: 0.7;
+}
+
+.zoneQuickAdd {
+  width: 24px; height: 24px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: var(--radius-full);
+  background: rgba(0,0,0,0.12);
+  font-size: 18px;
+  font-weight: var(--font-weight-bold);
+  min-height: unset; min-width: unset;
+  transition: background var(--transition-fast);
+  line-height: 1;
+}
+.zoneQuickAdd:hover { background: rgba(0,0,0,0.22); }
+
+.zoneBody {
+  padding: var(--space-2) var(--space-3);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 52px;
+  align-content: flex-start;
+}
+
+.zoneEmpty {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  width: 100%;
+  text-align: center;
+  padding: var(--space-2) 0;
+}
+
+/* ── Lot chip (compact, sortable) ── */
+.lotChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-full);
+  padding: 6px 12px;
+  font-size: var(--font-size-sm);
+  touch-action: none;
+  cursor: pointer;
+  user-select: none;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow 0.1s, opacity 0.1s;
+  min-height: unset; min-width: unset;
+}
+.lotChip:hover { box-shadow: var(--shadow-md); }
+.lotChip:active { box-shadow: none; opacity: 0.85; }
+.lotChipDragging { opacity: 0.3; box-shadow: none; }
+
+.lotChipHandle {
+  font-size: 12px; color: var(--color-text-tertiary); cursor: grab;
+  padding: 0 2px; touch-action: none; user-select: none; flex-shrink: 0;
+}
+.lotChipHandle:active { cursor: grabbing; }
+.lotChipIcon { font-size: 16px; line-height: 1; }
+.lotChipName { font-weight: var(--font-weight-medium); }
+.lotChipBasket { font-size: 12px; opacity: 0.75; min-height: unset; min-width: unset; }
+
+/* Drag overlay chip */
+.lotChipOverlay {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-sage);
+  border-radius: var(--radius-full);
+  padding: 6px 12px;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  box-shadow: var(--shadow-lg);
+  cursor: grabbing;
+  pointer-events: none;
+}
+
+/* ── Floating basket zone (shown during drag) ── */
+
+/* Outer: position:fixed spans full width, centers inner via flex — no transform */
+.basketFloatOuter {
+  position: fixed;
+  bottom: calc(var(--safe-bottom) - 50px);
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  z-index: 150;
+  pointer-events: none;
+  overflow: visible;
+}
+
+/* Layout wrapper — label above, droppable SVG below */
+.basketFloat {
+  width: min(300px, calc(100vw * 0.72 - 16px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  overflow: visible;
+  pointer-events: none; /* children opt in individually */
+}
+
+/*
+  Actual droppable: SVG only — label excluded so BCR matches basket graphic.
+  position:relative for debug label; no transform so BCR stays exact.
+*/
+.basketFloatDrop {
+  position: relative;
+  width: 100%;
+  pointer-events: auto;
+  overflow: visible;
+}
+
+.basketFloatDrop svg {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 768 / 580;
+}
+
+.basketFloatOver {
+  /* BasketIllustration handles visual feedback via isDragOver prop */
+}
+
+
+.basketFloatLabel {
+  background: rgba(255,250,236,0.92);
+  border: 1.5px solid #D5B17A;
+  border-radius: var(--radius-full);
+  padding: 4px 14px;
+  font-size: 11px;
+  font-weight: var(--font-weight-semibold);
+  color: #7A5520;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(139,98,48,0.15);
+  backdrop-filter: blur(4px);
+}
+
+/* ── Floating basket button (normal state) ── */
+.basketBtn {
+  position: fixed;
+  bottom: calc(var(--safe-bottom) + 16px);
+  /* Constrain within app container on wide screens */
+  left: max(16px, calc((100vw - var(--max-width)) / 2 + 16px));
+  width: 68px; height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-surface);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-md);
+  z-index: 100;
+  min-height: unset; min-width: unset;
+  transition: opacity 0.2s, transform 0.2s;
+  border: 1.5px solid var(--color-border-light);
+}
+.basketBtn:hover { transform: scale(1.06); }
+.basketBtnHidden { opacity: 0 !important; pointer-events: none !important; transform: scale(0.8); }
+
+.basketBadge {
+  position: absolute;
+  top: -5px; right: -5px;
+  min-width: 20px; height: 20px;
+  background: var(--color-sage);
+  border-radius: var(--radius-full);
+  font-size: 11px;
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+  display: flex; align-items: center; justify-content: center;
+  padding: 0 5px;
+  border: 2px solid var(--color-bg);
+  min-height: unset; min-width: unset;
+}
+
+/* ── Basket popup ── */
+.basketPopup {
+  width: 100%;
+  background: var(--color-surface);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  padding: var(--space-4);
+  padding-bottom: calc(var(--space-6) + var(--safe-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: var(--max-width);
+  margin: 0 auto;
+  max-height: 78dvh;
+}
+
+.basketPopupHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.basketPopupTitleRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.basketPopupTitle {
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+}
+
+.basketPopupCount {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  background: var(--color-border-light);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-full);
+}
+
+.viewToggleGroup {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  background: var(--color-border-light);
+  border-radius: var(--radius-md);
+  padding: 2px;
+  flex-shrink: 0;
+}
+
+.viewToggleBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 26px;
+  padding: 0;
+  border-radius: calc(var(--radius-md) - 2px);
+  color: var(--color-text-secondary);
+  transition: background var(--transition-fast), color var(--transition-fast);
+  min-height: unset; min-width: unset;
+}
+
+/* CSS-drawn grid icon (2×2 squares) */
+.viewToggleBtnGrid::before {
+  content: '';
+  display: block;
+  width: 13px;
+  height: 13px;
+  background:
+    linear-gradient(currentColor 0 0) 0 0 / 5px 5px,
+    linear-gradient(currentColor 0 0) 8px 0 / 5px 5px,
+    linear-gradient(currentColor 0 0) 0 8px / 5px 5px,
+    linear-gradient(currentColor 0 0) 8px 8px / 5px 5px;
+  background-repeat: no-repeat;
+}
+
+/* CSS-drawn list icon (3 horizontal lines) */
+.viewToggleBtnList::before {
+  content: '';
+  display: block;
+  width: 13px;
+  height: 11px;
+  background:
+    linear-gradient(currentColor 0 0) 0 0 / 13px 2px,
+    linear-gradient(currentColor 0 0) 0 50% / 13px 2px,
+    linear-gradient(currentColor 0 0) 0 100% / 13px 2px;
+  background-repeat: no-repeat;
+}
+.viewToggleBtn:hover { color: var(--color-text); }
+
+.viewToggleBtnActive {
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+}
+
+/* Scrollable content area */
+.basketPopupContent {
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+}
+
+/* ── Grid mode ── */
+.basketGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-2);
+  padding: 2px;
+}
+
+.basketGridItem {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: var(--space-3) var(--space-2) var(--space-2);
+  background: var(--color-bg);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: grab;
+  user-select: none;
+  transition: box-shadow 0.1s, opacity 0.1s, border-color 0.1s;
+  aspect-ratio: 1;
+  min-height: unset; min-width: unset;
+}
+.basketGridItem:hover { border-color: var(--color-sage); box-shadow: var(--shadow-sm); }
+.basketGridItemDragging { opacity: 0.3; box-shadow: none; }
+
+.basketGridRemove {
+  position: absolute;
+  top: 4px; right: 4px;
+  width: 18px; height: 18px;
+  border-radius: var(--radius-full);
+  background: rgba(255,255,255,0.80);
+  color: #8B6240;
+  font-size: 12px;
+  font-weight: var(--font-weight-bold);
+  display: flex; align-items: center; justify-content: center;
+  line-height: 1;
+  min-height: unset; min-width: unset;
+  transition: background var(--transition-fast), color var(--transition-fast);
+  z-index: 1;
+}
+.basketGridRemove:hover { background: var(--color-danger); color: white; }
+
+.basketGridHandle {
+  position: absolute; top: 4px; left: 4px;
+  font-size: 11px; color: var(--color-text-tertiary); cursor: grab;
+  touch-action: none; user-select: none; line-height: 1;
+}
+.basketGridHandle:active { cursor: grabbing; }
+
+.basketGridIcon { font-size: 28px; line-height: 1; }
+
+.basketGridName {
+  font-size: 10px;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  width: 100%;
+  max-width: 100%;
+}
+
+/* ── List mode ── */
+.basketCatGroup { margin-bottom: var(--space-2); }
+
+.basketCatHeader {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-muted);
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--color-border-light);
+  margin-bottom: 2px;
+}
+
+.basketListItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 5px var(--space-1);
+  border-radius: var(--radius-sm);
+  transition: background var(--transition-fast);
+}
+.basketListItem:hover { background: var(--color-bg); }
+.basketListItemDragging { opacity: 0.3; }
+
+.basketListHandle {
+  display: inline-flex;
+  align-items: center;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--color-border);
+  cursor: grab;
+  touch-action: none;
+  padding: 0 var(--space-1);
+  flex-shrink: 0;
+  user-select: none;
+  min-height: unset; min-width: unset;
+}
+.basketListHandle:hover { color: var(--color-text-muted); }
+
+.basketListIcon { font-size: 18px; flex-shrink: 0; }
+
+.basketListName {
+  flex: 1;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.basketListRemove {
+  flex-shrink: 0;
+  width: 24px; height: 24px;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  font-weight: var(--font-weight-bold);
+  display: flex; align-items: center; justify-content: center;
+  min-height: unset; min-width: unset;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+.basketListRemove:hover { background: #FFF0F0; color: var(--color-danger); }
+
+.basketPopupEmpty {
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  padding: var(--space-6) 0;
+  flex-shrink: 0;
+}
+
+.basketPopupLink {
+  display: block;
+  text-align: center;
+  padding: var(--space-3);
+  background: var(--color-sage);
+  color: var(--color-text);
+  border-radius: var(--radius-md);
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-sm);
+  transition: opacity var(--transition-fast);
+}
+.basketPopupLink:hover { opacity: 0.85; }
+
+/* Popup action row */
+.basketPopupActions {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  padding-top: var(--space-1);
+  flex-shrink: 0;
+}
+
+.basketPopupClear {
+  padding: 7px 14px;
+  border: 1.5px solid var(--color-danger);
+  border-radius: var(--radius-md);
+  color: var(--color-danger);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  background: transparent;
+  transition: background var(--transition-fast);
+  min-height: unset;
+}
+.basketPopupClear:hover:not(:disabled) { background: rgba(220,53,53,0.07); }
+.basketPopupClear:disabled { opacity: 0.35; cursor: default; }
+
+.basketPopupActions .basketPopupLink {
+  flex: 1;
+  padding: 7px 10px;
+  font-size: var(--font-size-xs);
+}
+
+.basketPopupClose {
+  padding: 7px 14px;
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  background: var(--color-border-light);
+  min-height: unset;
+  transition: background var(--transition-fast);
+}
+.basketPopupClose:hover { background: var(--color-border); }
+
+/* ── FAB ── */
+.fab {
+  position: fixed;
+  bottom: calc(var(--safe-bottom) + 16px);
+  /* Constrain within app container on wide screens */
+  right: max(16px, calc((100vw - var(--max-width)) / 2 + 16px));
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--color-sage);
+  color: var(--color-text);
+  border-radius: var(--radius-full);
+  padding: 12px 18px 12px 14px;
+  box-shadow: var(--shadow-md);
+  z-index: 100;
+  transition: opacity 0.2s, transform 0.2s;
+  text-decoration: none;
+  font-weight: var(--font-weight-semibold);
+  min-height: unset; min-width: unset;
+}
+.fab:hover { opacity: 0.9; }
+.fabHidden { opacity: 0 !important; pointer-events: none !important; transform: scale(0.8); }
+.fabIcon { font-size: 22px; font-weight: var(--font-weight-bold); line-height: 1; }
+.fabLabel { font-size: var(--font-size-sm); }
+
+/* ── Bottom spacer (so FAB doesn't cover last item) ── */
+.boardSpacer { height: 100px; }
+
+/* ── Toast ── */
+.toast {
+  position: fixed;
+  bottom: calc(var(--tab-bar-height) + var(--safe-bottom) + 70px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(44,44,44,0.92);
+  color: white;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-5);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+  z-index: 300;
+  animation: fadeUp 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.toastUndo {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-sage);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid rgba(167,189,160,0.5);
+  border-radius: var(--radius-full);
+  min-height: unset; min-width: unset;
+  transition: background var(--transition-fast);
+}
+.toastUndo:hover { background: rgba(167,189,160,0.15); }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateX(-50%) translateY(8px); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}

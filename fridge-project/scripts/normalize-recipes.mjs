@@ -1,0 +1,331 @@
+// 레시피 원본 데이터 정규화 스크립트
+// 사용법: node scripts/normalize-recipes.mjs
+// - data/raw/mfds/COOKRCP01.json  (fetch-recipes.mjs 로 수집)
+// - data/raw/mafra/info.json, irdnt.json (동일)
+// → data/recipes.json (앱 번들에 포함)
+// → data/recipes.report.json (파싱 검수용)
+import { readFileSync, writeFileSync, existsSync } from 'node:fs'
+
+// ── 로드 ──
+
+function loadJson(path) {
+  if (!existsSync(path)) return null
+  return JSON.parse(readFileSync(path, 'utf8'))
+}
+
+const mfdsRaw = loadJson('data/raw/mfds/COOKRCP01.json')
+const mafraInfo = loadJson('data/raw/mafra/info.json')
+const mafraIrdnt = loadJson('data/raw/mafra/irdnt.json')
+const seedRaw = loadJson('data/ingredients.seed.json')
+const seed = seedRaw?.ingredients ?? []
+
+// ── 식재료 사전 조회 맵 ──
+
+const nameToId = new Map()
+for (const ing of seed) {
+  nameToId.set(norm(ing.name), ing.id)
+  for (const a of ing.aliases) nameToId.set(norm(a), ing.id)
+}
+
+// formOf 역방향: "다진 마늘" → 마늘 ID
+const formOfMap = new Map()
+for (const ing of seed) {
+  if (ing.formOf) formOfMap.set(ing.id, ing.formOf)
+}
+
+function norm(s) {
+  return s
+    .replace(/\s+/g, '')
+    .replace(/[·•●▶◆◇○□■]/g, '')
+    .toLowerCase()
+}
+
+function matchIngredient(rawName) {
+  if (!rawName) return undefined
+  const n = norm(rawName)
+  if (nameToId.has(n)) return nameToId.get(n)
+  // Try stripping common prep words
+  const stripped = n
+    .replace(/다진|채썬|슬라이스|얇게썬|반으로자른|냉동|삶은|구운|손질한|볶은|불린|으깬|굵게썬|잘게썬|편썬|큼직하게썬|데친/g, '')
+  if (stripped !== n && nameToId.has(stripped)) return nameToId.get(stripped)
+  return undefined
+}
+
+// ── MFDS 재료 파싱 ──
+
+function isSectionHeader(line, title) {
+  if (!line) return false
+  const t = line.trim()
+  if (!t) return false
+  if (t === title) return true
+  if (/^[·•●▶◆◇○□■]/.test(t)) return true
+  if (t.endsWith(':') || t.endsWith(' :')) return true
+  if (/^\[.*\]$/.test(t)) return true
+  // Short line without digits or commas → header
+  if (t.length <= 15 && !/\d/.test(t) && !t.includes(',')) return true
+  return false
+}
+
+function splitAmountFromName(text) {
+  const t = text.trim()
+  if (!t) return null
+
+  // "name (measure)" or "name(measure)" — amount starts with (
+  const parenOnly = t.match(/^([^\d(]+?)\((.+)\)$/)
+  if (parenOnly) return { name: parenOnly[1].trim(), amountText: `(${parenOnly[2]})` }
+
+  // "name<space>amount" — amount starts with digit
+  const spaceDigit = t.match(/^(.+?)\s+(\d[\s\S]*)$/)
+  if (spaceDigit) return { name: spaceDigit[1].trim(), amountText: spaceDigit[2].trim() }
+
+  // Keyword amounts at end
+  const kwMatch = t.match(/^(.+?)\s+(약간|적당량|소량|기호에\s*따라|한\s*꼬집|조금|약|½|¼|¾)(.*)$/)
+  if (kwMatch) return { name: kwMatch[1].trim(), amountText: (kwMatch[2] + kwMatch[3]).trim() }
+
+  return { name: t, amountText: undefined }
+}
+
+function parseMfdsIngredients(partsText, recipeTitle) {
+  if (!partsText) return []
+  const ingredients = []
+  let currentGroup = undefined
+
+  // Handle <br> tags as newlines
+  const cleaned = partsText.replace(/<br\s*\/?>/gi, '\n')
+  const lines = cleaned.split(/\r?\n/)
+
+  for (const rawLine of lines) {
+    const line = rawLine.trim().replace(/\s+/g, ' ')
+    if (!line) continue
+
+    if (isSectionHeader(line, recipeTitle)) {
+      // Extract group name: strip leading symbols, trailing colon
+      const g = line.replace(/^[·•●▶◆◇○□■\s]+/, '').replace(/\s*:$/, '').trim()
+      // Skip if the group name normalizes to the recipe title (title repeated as first line)
+      currentGroup = (g && norm(g) !== norm(recipeTitle)) ? g : undefined
+      continue
+    }
+
+    // Split by comma to get individual items
+    const items = line.split(',')
+    for (const rawItem of items) {
+      const item = rawItem.trim()
+      if (!item) continue
+
+      const parsed = splitAmountFromName(item)
+      if (!parsed || !parsed.name || parsed.name.length > 20) continue
+
+      const ingredientId = matchIngredient(parsed.name)
+      // Only use group if it's a semantic group (not the recipe title)
+      const effectiveGroup = (currentGroup && norm(currentGroup) !== norm(recipeTitle)) ? currentGroup : undefined
+      const ing = {
+        raw: item,
+        name: parsed.name,
+        ...(parsed.amountText ? { amountText: parsed.amountText } : {}),
+        ...(effectiveGroup ? { group: effectiveGroup } : {}),
+        role: effectiveGroup
+          ? (/(양념|소스|간장|된장|고추장|설탕|소금|식초|참기름|후추|청주|맛술)/.test(effectiveGroup) ? 'seasoning' : effectiveGroup === '고명' ? 'garnish' : 'sub')
+          : 'main',
+        ...(ingredientId ? { ingredientId } : {}),
+      }
+      ingredients.push(ing)
+    }
+  }
+
+  return ingredients
+}
+
+function parseMfdsSteps(row) {
+  const steps = []
+  for (let i = 1; i <= 20; i++) {
+    const key = `MANUAL${String(i).padStart(2, '0')}`
+    const imgKey = `MANUAL_IMG${String(i).padStart(2, '0')}`
+    let text = row[key]?.trim()
+    if (!text) continue
+    // Remove leading "N. "
+    text = text.replace(/^\d+\.\s*/, '')
+    // Remove trailing single lowercase letter marker
+    text = text.replace(/[a-z]$/, '')
+    const imgUrl = row[imgKey]?.trim() || undefined
+    steps.push({ order: steps.length + 1, text, ...(imgUrl ? { imageUrl: imgUrl } : {}) })
+  }
+  return steps
+}
+
+const warnings = []
+
+function parseMfdsRow(row) {
+  const id = `mfds:${row.RCP_SEQ}`
+  const title = row.RCP_NM?.trim()
+  if (!title) return null
+
+  const ingredients = parseMfdsIngredients(row.RCP_PARTS_DTLS, title)
+  const steps = parseMfdsSteps(row)
+  const tags = row.HASH_TAG ? row.HASH_TAG.split(/[,#\s]+/).filter(Boolean) : []
+
+  if (ingredients.length === 0) {
+    warnings.push({ id, msg: 'no ingredients parsed' })
+  }
+
+  const recipe = {
+    id,
+    source: { provider: 'mfds', originalId: row.RCP_SEQ, sourceName: '식품의약품안전처 조리식품 레시피 DB' },
+    title,
+    ...(row.RCP_WAY2 ? { method: row.RCP_WAY2 } : {}),
+    ...(row.RCP_PAT2 ? { dishType: row.RCP_PAT2 } : {}),
+    ...(row.INFO_ENG && Number(row.INFO_ENG) > 0 ? { calories: Number(row.INFO_ENG) } : {}),
+    ...(row.INFO_CAR || row.INFO_PRO || row.INFO_FAT || row.INFO_NA ? {
+      nutrition: {
+        ...(row.INFO_CAR ? { carb: Number(row.INFO_CAR) } : {}),
+        ...(row.INFO_PRO ? { protein: Number(row.INFO_PRO) } : {}),
+        ...(row.INFO_FAT ? { fat: Number(row.INFO_FAT) } : {}),
+        ...(row.INFO_NA ? { sodium: Number(row.INFO_NA) } : {}),
+      }
+    } : {}),
+    ...(row.ATT_FILE_NO_MK ? { imageUrl: row.ATT_FILE_NO_MK } : {}),
+    ...(tags.length > 0 ? { tags } : {}),
+    ...(row.RCP_NA_TIP ? { tip: row.RCP_NA_TIP } : {}),
+    ingredients,
+    steps,
+  }
+  return recipe
+}
+
+// ── MAFRA 재료 파싱 ──
+
+function parseMafraRole(tyNm) {
+  if (!tyNm) return 'unknown'
+  if (tyNm === '주재료') return 'main'
+  if (/(양념|소스)/.test(tyNm)) return 'seasoning'
+  return 'sub'
+}
+
+function parseMafraIngredient(row) {
+  const name = row.IRDNT_NM?.trim()
+  if (!name) return null
+  const ingredientId = matchIngredient(name)
+  return {
+    raw: `${name} ${row.IRDNT_CPCTY ?? ''}`.trim(),
+    name,
+    ...(row.IRDNT_CPCTY ? { amountText: row.IRDNT_CPCTY } : {}),
+    role: parseMafraRole(row.IRDNT_TY_NM),
+    ...(ingredientId ? { ingredientId } : {}),
+  }
+}
+
+function parseMafraRecipe(infoRow, irdntRows) {
+  const id = `mafra:${infoRow.RECIPE_ID}`
+  const title = infoRow.RECIPE_NM_KO?.trim()
+  if (!title) return null
+
+  const minutesMatch = infoRow.COOKING_TIME?.match(/(\d+)/)
+  const servingsMatch = infoRow.QNT?.match(/(\d+)/)
+  const calMatch = infoRow.CALORIE?.match(/(\d+)/)
+
+  const ingredients = irdntRows
+    .sort((a, b) => a.IRDNT_SN - b.IRDNT_SN)
+    .map(parseMafraIngredient)
+    .filter(Boolean)
+
+  if (ingredients.length === 0) warnings.push({ id, msg: 'no ingredients parsed' })
+
+  return {
+    id,
+    source: { provider: 'mafra', originalId: String(infoRow.RECIPE_ID), sourceName: '농림수산식품교육문화정보원' },
+    title,
+    ...(infoRow.NATION_NM ? { cuisine: infoRow.NATION_NM } : {}),
+    ...(infoRow.TY_NM ? { dishType: infoRow.TY_NM } : {}),
+    ...(minutesMatch ? { minutes: Number(minutesMatch[1]) } : {}),
+    ...(servingsMatch ? { servings: Number(servingsMatch[1]) } : {}),
+    ...(infoRow.LEVEL_NM ? { difficulty: infoRow.LEVEL_NM } : {}),
+    ...(calMatch ? { calories: Number(calMatch[1]) } : {}),
+    tags: [],
+    ingredients,
+    steps: [], // course.json 없음 (MAFRA_API_KEY 필요)
+  }
+}
+
+// ── 중복 감지 ──
+
+function normalizeTitle(t) {
+  return t.replace(/[\s\-_·•]/g, '').toLowerCase()
+}
+
+function jaccard(setA, setB) {
+  if (setA.size === 0 && setB.size === 0) return 0
+  const intersection = [...setA].filter(x => setB.has(x)).length
+  const union = new Set([...setA, ...setB]).size
+  return intersection / union
+}
+
+function dedup(recipes) {
+  const groups = new Map() // normTitle → first recipe id
+  const result = []
+
+  for (const recipe of recipes) {
+    const nt = normalizeTitle(recipe.title)
+    if (groups.has(nt)) {
+      recipe.duplicateGroupId = groups.get(nt)
+    } else {
+      groups.set(nt, recipe.id)
+    }
+    result.push(recipe)
+  }
+
+  // Second pass: Jaccard similarity on ingredient names for same-title groups
+  // (Already handled by exact title match above for now)
+  return result
+}
+
+// ── 메인 ──
+
+const recipes = []
+
+if (mfdsRaw?.row) {
+  console.log(`MFDS: ${mfdsRaw.row.length}건 처리 중...`)
+  for (const row of mfdsRaw.row) {
+    const r = parseMfdsRow(row)
+    if (r) recipes.push(r)
+  }
+  console.log(`MFDS: ${recipes.length}건 변환 완료`)
+} else {
+  console.log('MFDS 원본 없음: data/raw/mfds/COOKRCP01.json')
+}
+
+const mfdsCount = recipes.length
+
+if (mafraInfo?.row && mafraIrdnt?.row) {
+  console.log(`MAFRA: ${mafraInfo.row.length}건 처리 중...`)
+  const irdntByRecipe = new Map()
+  for (const row of mafraIrdnt.row) {
+    const id = row.RECIPE_ID
+    if (!irdntByRecipe.has(id)) irdntByRecipe.set(id, [])
+    irdntByRecipe.get(id).push(row)
+  }
+  let mafraCount = 0
+  for (const infoRow of mafraInfo.row) {
+    const irdntRows = irdntByRecipe.get(infoRow.RECIPE_ID) ?? []
+    const r = parseMafraRecipe(infoRow, irdntRows)
+    if (r) { recipes.push(r); mafraCount++ }
+  }
+  console.log(`MAFRA: ${mafraCount}건 변환 완료`)
+} else {
+  console.log('MAFRA 원본 없음: data/raw/mafra/info.json, irdnt.json')
+}
+
+const withDuplicates = dedup(recipes)
+
+// 통계
+const totalIngredients = recipes.reduce((s, r) => s + r.ingredients.length, 0)
+const withIngredientId = recipes.reduce((s, r) => s + r.ingredients.filter(i => i.ingredientId).length, 0)
+const matchRate = totalIngredients > 0 ? (withIngredientId / totalIngredients * 100).toFixed(1) : 0
+const dups = withDuplicates.filter(r => r.duplicateGroupId).length
+
+console.log(`\n결과: 총 ${withDuplicates.length}건 (MFDS ${mfdsCount}, MAFRA ${withDuplicates.length - mfdsCount})`)
+console.log(`재료 매칭률: ${matchRate}% (${withIngredientId}/${totalIngredients})`)
+console.log(`중복 그룹: ${dups}건`)
+console.log(`파싱 경고: ${warnings.length}건`)
+
+writeFileSync('data/recipes.json', JSON.stringify(withDuplicates))
+writeFileSync('data/recipes.report.json', JSON.stringify({ matchRate: Number(matchRate), warnings }, null, 2))
+console.log(`\n저장 완료: data/recipes.json, data/recipes.report.json`)

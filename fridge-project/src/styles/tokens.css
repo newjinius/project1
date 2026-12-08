@@ -1,0 +1,90 @@
+/* Design tokens — UX.md 팔레트 */
+:root {
+  /* Color palette */
+  --color-cream: #FAF6EC;
+  --color-sage: #A7BDA0;
+  --color-ice-blue: #B0CAD8;
+  --color-peach: #DEB4A3;
+  --color-wood: #D5B17A;
+
+  /* Semantic colors */
+  --color-primary: #5A9E6F;
+  --color-bg: var(--color-cream);
+  --color-surface: #FFFFFF;
+  --color-surface-alt: #F4EFE3;
+  --color-text: #2C2C2C;
+  --color-text-secondary: #6B6B6B;
+  --color-text-muted: #9E9E9E;
+  --color-border: #E0D8C8;
+  --color-border-light: #EDE8DC;
+
+  /* Priority level colors */
+  --color-priority-1: var(--color-sage);       /* 여유롭게 */
+  --color-priority-2: var(--color-ice-blue);   /* 슬슬 먹기 */
+  --color-priority-3: var(--color-wood);       /* 이번 주 냉털 */
+  --color-priority-4: var(--color-peach);      /* 지금 냉털 */
+
+  /* Status */
+  --color-danger: #D94F4F;
+  --color-warning: #E8A020;
+  --color-success: #4CAF7D;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* Border radius */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  /* Typography */
+  --font-family: -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', BlinkMacSystemFont, sans-serif;
+  --font-size-xs: 11px;
+  --font-size-sm: 13px;
+  --font-size-base: 15px;
+  --font-size-md: 16px;
+  --font-size-lg: 18px;
+  --font-size-xl: 20px;
+  --font-size-2xl: 24px;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --line-height-tight: 1.3;
+  --line-height-base: 1.5;
+  --line-height-loose: 1.7;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.10);
+  --shadow-lg: 0 8px 24px rgba(0,0,0,0.12);
+
+  /* Transitions */
+  --transition-fast: 150ms ease;
+  --transition-base: 250ms ease;
+  --transition-slow: 400ms ease;
+
+  /* Layout */
+  --tab-bar-height: 64px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --header-height: 56px;
+  --max-width: 480px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --transition-fast: 0ms;
+    --transition-base: 0ms;
+    --transition-slow: 0ms;
+  }
+}

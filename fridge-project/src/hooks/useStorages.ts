@@ -1,0 +1,145 @@
+import { useLiveQuery } from 'dexie-react-hooks'
+import { useEffect, useState } from 'react'
+import { db } from '../db'
+import { supabase } from '../lib/supabase'
+import {
+  cloudGetStorages, cloudGetCompartments, cloudGetCategories,
+  cloudAddStorage, cloudUpdateStorage, cloudDeleteStorage,
+  cloudAddCompartment, cloudUpdateCompartment, cloudDeleteCompartment,
+} from '../lib/cloudDb'
+import { useAuth } from '../contexts/AuthContext'
+import type { Storage, Compartment, Category, StorageType, CompartmentMode } from '../db/types'
+import { nanoid } from '../utils/nanoid'
+
+export function useStorages(): Storage[] {
+  const { user } = useAuth()
+  const local = useLiveQuery(() => db.storages.orderBy('order').toArray(), [], [])
+  const [cloud, setCloud] = useState<Storage[]>([])
+
+  useEffect(() => {
+    if (!user) return
+    const fetch = () => cloudGetStorages().then(setCloud).catch(() => setTimeout(fetch, 1000))
+    fetch()
+    const ch = supabase.channel(`storages:${user.id}:${Date.now()}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'fridge_storages', filter: `user_id=eq.${user.id}` },
+        () => cloudGetStorages().then(setCloud).catch(() => {}))
+      .subscribe()
+    return () => { supabase.removeChannel(ch) }
+  }, [user?.id])
+
+  return user ? cloud : (local ?? [])
+}
+
+export function useCompartments(storageId?: string): Compartment[] {
+  const { user } = useAuth()
+  const local = useLiveQuery(
+    () => storageId
+      ? db.compartments.where('storageId').equals(storageId).sortBy('order')
+      : db.compartments.orderBy('order').toArray(),
+    [storageId], []
+  )
+  const [cloud, setCloud] = useState<Compartment[]>([])
+
+  useEffect(() => {
+    if (!user) return
+    const fetch = () => cloudGetCompartments(storageId).then(setCloud).catch(() => setTimeout(fetch, 1000))
+    fetch()
+    const ch = supabase.channel(`compartments:${user.id}:${storageId ?? 'all'}:${Date.now()}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'fridge_compartments', filter: `user_id=eq.${user.id}` },
+        () => cloudGetCompartments(storageId).then(setCloud).catch(() => {}))
+      .subscribe()
+    return () => { supabase.removeChannel(ch) }
+  }, [user?.id, storageId])
+
+  return user ? cloud : (local ?? [])
+}
+
+export function useCategories(): Category[] {
+  const { user } = useAuth()
+  const local = useLiveQuery(() => db.categories.orderBy('order').toArray(), [], [])
+  const [cloud, setCloud] = useState<Category[]>([])
+
+  useEffect(() => {
+    if (!user) return
+    const fetch = () => cloudGetCategories().then(setCloud).catch(() => setTimeout(fetch, 1000))
+    fetch()
+    const ch = supabase.channel(`categories:${user.id}:${Date.now()}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'fridge_categories', filter: `user_id=eq.${user.id}` },
+        () => cloudGetCategories().then(setCloud).catch(() => {}))
+      .subscribe()
+    return () => { supabase.removeChannel(ch) }
+  }, [user?.id])
+
+  return user ? cloud : (local ?? [])
+}
+
+export async function addStorage(params: {
+  name: string; type: StorageType; color: string; layoutPreset: string
+}): Promise<Storage> {
+  const { data: { user } } = await supabase.auth.getUser()
+  if (user) return cloudAddStorage(params)
+
+  const all = await db.storages.orderBy('order').toArray()
+  const maxOrder = all.length > 0 ? Math.max(...all.map(s => s.order)) : -1
+  const storage: Storage = {
+    id: nanoid(), name: params.name, type: params.type, color: params.color,
+    order: maxOrder + 1, layoutPreset: params.layoutPreset, createdAt: Date.now(),
+  }
+  await db.storages.add(storage)
+  return storage
+}
+
+export async function updateStorage(id: string, changes: Partial<Omit<Storage, 'id' | 'createdAt'>>) {
+  const { data: { user } } = await supabase.auth.getUser()
+  if (user) return cloudUpdateStorage(id, changes)
+  await db.storages.update(id, changes)
+}
+
+export async function deleteStorage(id: string) {
+  const { data: { user } } = await supabase.auth.getUser()
+  if (user) return cloudDeleteStorage(id)
+
+  const compartments = await db.compartments.where('storageId').equals(id).toArray()
+  const compartmentIds = compartments.map(c => c.id)
+  if (compartmentIds.length > 0) {
+    const lots = await db.stockLots
+      .where('compartmentId').anyOf(compartmentIds)
+      .and(l => l.status === 'active').count()
+    if (lots > 0) throw new Error(`재고가 있는 칸이 있어 삭제할 수 없습니다. (${lots}개 재고)`)
+    await db.compartments.bulkDelete(compartmentIds)
+  }
+  await db.storages.delete(id)
+}
+
+export async function addCompartment(params: {
+  storageId: string; name: string; mode: CompartmentMode
+}): Promise<Compartment> {
+  const { data: { user } } = await supabase.auth.getUser()
+  if (user) return cloudAddCompartment(params)
+
+  const existing = await db.compartments.where('storageId').equals(params.storageId).toArray()
+  const maxOrder = existing.length > 0 ? Math.max(...existing.map(c => c.order)) : -1
+  const compartment: Compartment = {
+    id: nanoid(), storageId: params.storageId, name: params.name,
+    mode: params.mode, order: maxOrder + 1,
+  }
+  await db.compartments.add(compartment)
+  return compartment
+}
+
+export async function updateCompartment(id: string, changes: Partial<Omit<Compartment, 'id'>>) {
+  const { data: { user } } = await supabase.auth.getUser()
+  if (user) return cloudUpdateCompartment(id, changes)
+  await db.compartments.update(id, changes)
+}
+
+export async function deleteCompartment(id: string) {
+  const { data: { user } } = await supabase.auth.getUser()
+  if (user) return cloudDeleteCompartment(id)
+
+  const lots = await db.stockLots
+    .where('compartmentId').equals(id)
+    .and(l => l.status === 'active').count()
+  if (lots > 0) throw new Error(`재고가 있는 칸입니다. (${lots}개 재고)`)
+  await db.compartments.delete(id)
+}

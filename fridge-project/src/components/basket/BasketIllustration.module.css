@@ -1,0 +1,44 @@
+/* SVG root */
+.basket {
+  transform-origin: 50% 90%;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+              filter 0.2s ease;
+  overflow: visible;
+  display: block;
+}
+
+.expanded {
+  transform: scale(1.08);
+}
+
+.dragOver {
+  transform: scale(1.14);
+  filter: drop-shadow(0 4px 14px rgba(167,189,160,0.55));
+}
+
+/* Squash & stretch on new item added */
+@keyframes basketBounce {
+  0%   { transform: scaleY(1)    scaleX(1); }
+  20%  { transform: scaleY(0.88) scaleX(1.10); }
+  45%  { transform: scaleY(1.09) scaleX(0.94); }
+  65%  { transform: scaleY(0.97) scaleX(1.03); }
+  82%  { transform: scaleY(1.02) scaleX(0.99); }
+  100% { transform: scaleY(1)    scaleX(1); }
+}
+
+.bounce {
+  animation: basketBounce 0.52s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+/* Item pop-in */
+@keyframes itemPopIn {
+  0%   { transform: scale(0) translateY(6px); opacity: 0; }
+  60%  { transform: scale(1.25) translateY(-2px); opacity: 1; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+.itemPopIn {
+  animation: itemPopIn 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  transform-origin: center;
+  transform-box: fill-box;
+}

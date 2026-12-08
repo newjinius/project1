@@ -1,0 +1,216 @@
+import { useLiveQuery } from 'dexie-react-hooks'
+import { useEffect, useState } from 'react'
+import { db } from '../db'
+import { supabase } from '../lib/supabase'
+import {
+  cloudGetStockLots, cloudGetStockLot, cloudAddStockLot,
+  cloudUpdateStockLot, cloudConsumeStockLot, cloudDiscardStockLot,
+  cloudReorderLots, cloudChangePriority, cloudRunAutoPriorityUpgrade,
+} from '../lib/cloudDb'
+import { useAuth } from '../contexts/AuthContext'
+import type { StockLot, PriorityLevel, StockStatus } from '../db/types'
+import { nanoid } from '../utils/nanoid'
+import { getToday } from '../utils/date'
+
+export function useStockLots(compartmentId?: string): StockLot[] {
+  const { user } = useAuth()
+  const local = useLiveQuery(
+    () => compartmentId
+      ? db.stockLots.where('compartmentId').equals(compartmentId).and(l => l.status === 'active').sortBy('sortOrder')
+      : db.stockLots.where('status').equals('active').sortBy('sortOrder'),
+    [compartmentId], []
+  )
+  const [cloud, setCloud] = useState<StockLot[]>([])
+
+  useEffect(() => {
+    if (!user) return
+    const fetch = () => cloudGetStockLots(compartmentId).then(setCloud).catch(() => setTimeout(fetch, 1000))
+    fetch()
+    const ch = supabase.channel(`stocklots:${user.id}:${compartmentId ?? 'all'}:${Date.now()}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'fridge_stock_lots', filter: `user_id=eq.${user.id}` },
+        () => cloudGetStockLots(compartmentId).then(setCloud).catch(() => {}))
+      .subscribe()
+    return () => { supabase.removeChannel(ch) }
+  }, [user?.id, compartmentId])
+
+  return user ? cloud : (local ?? [])
+}
+
+export function useStockLot(id: string): { lot: StockLot | undefined; loading: boolean } {
+  const { user } = useAuth()
+  const local = useLiveQuery(() => db.stockLots.get(id), [id])
+  const [cloud, setCloud] = useState<StockLot | undefined>(undefined)
+  const [fetched, setFetched] = useState(false)
+
+  // Track local Dexie query completion (useLiveQuery can't distinguish pending vs not-found)
+  useEffect(() => {
+    setFetched(false)
+    if (user) return
+    db.stockLots.get(id).then(() => setFetched(true))
+  }, [!!user, id])
+
+  useEffect(() => {
+    if (!user) return
+    setCloud(undefined)
+    setFetched(false)
+    const fetch = () => cloudGetStockLot(id)
+      .then(lot => { setCloud(lot); setFetched(true) })
+      .catch(() => setTimeout(fetch, 1000))
+    fetch()
+    const ch = supabase.channel(`stocklot:${id}:${Date.now()}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'fridge_stock_lots', filter: `id=eq.${id}` },
+        () => cloudGetStockLot(id).then(setCloud).catch(() => {}))
+      .subscribe()
+    return () => { supabase.removeChannel(ch) }
+  }, [user?.id, id])
+
+  const lot = user ? (cloud ?? local) : local
+  return { lot, loading: !fetched && lot === undefined }
+}
+
+type AddLotParams = Pick<StockLot,
+  'ingredientId' | 'displayName' | 'compartmentId' | 'categoryId' | 'icon'
+  | 'quantityMode' | 'amount' | 'unit' | 'roughQuantity'
+  | 'storedAt' | 'dateKind' | 'dateValue' | 'openedAt'
+  | 'state' | 'note'
+> & { priorityLevel?: PriorityLevel | null }
+
+export async function addStockLot(params: AddLotParams): Promise<StockLot> {
+  const { data: { user } } = await supabase.auth.getUser()
+  if (user) return cloudAddStockLot(params)
+
+  const existing = await db.stockLots.where('status').equals('active').count()
+  const priorityLevel = params.priorityLevel ?? deriveDefaultPriority(params)
+  const lot: StockLot = {
+    id: nanoid(), ingredientId: params.ingredientId, displayName: params.displayName,
+    compartmentId: params.compartmentId, categoryId: params.categoryId, icon: params.icon,
+    quantityMode: params.quantityMode, amount: params.amount, unit: params.unit,
+    roughQuantity: params.roughQuantity, createdAt: Date.now(), storedAt: params.storedAt,
+    dateKind: params.dateKind, dateValue: params.dateValue, openedAt: params.openedAt,
+    state: params.state, note: params.note, priorityLevel, prioritySource: 'default',
+    safetyCheck: 'none', sortOrder: existing, status: 'active',
+  }
+  await db.stockLots.add(lot)
+  await db.stockEvents.add({
+    id: nanoid(), lotId: lot.id, eventType: 'created', timestamp: Date.now(),
+    before: null, after: { priorityLevel: lot.priorityLevel },
+    recipeId: null, transactionId: nanoid(), actor: 'user',
+  })
+  return lot
+}
+
+export async function updateStockLot(id: string, changes: Partial<Omit<StockLot, 'id' | 'createdAt'>>) {
+  const { data: { user } } = await supabase.auth.getUser()
+  if (user) return cloudUpdateStockLot(id, changes)
+  await db.stockLots.update(id, changes)
+}
+
+export async function consumeStockLot(id: string, partial?: { amount: number | null; unit: string | null }) {
+  const { data: { user } } = await supabase.auth.getUser()
+  if (user) return cloudConsumeStockLot(id, partial)
+
+  const lot = await db.stockLots.get(id)
+  if (!lot) return
+  const before = { status: lot.status, amount: lot.amount }
+  if (partial) {
+    await db.stockLots.update(id, { amount: partial.amount, unit: partial.unit })
+    await db.stockEvents.add({
+      id: nanoid(), lotId: id, eventType: 'consumed', timestamp: Date.now(),
+      before, after: { partial: true, ...partial }, recipeId: null, transactionId: nanoid(), actor: 'user',
+    })
+  } else {
+    await db.stockLots.update(id, { status: 'consumed' as StockStatus })
+    await db.basketEntries.delete(id)
+    await db.stockEvents.add({
+      id: nanoid(), lotId: id, eventType: 'consumed', timestamp: Date.now(),
+      before, after: { status: 'consumed' }, recipeId: null, transactionId: nanoid(), actor: 'user',
+    })
+  }
+}
+
+export async function discardStockLot(id: string) {
+  const { data: { user } } = await supabase.auth.getUser()
+  if (user) return cloudDiscardStockLot(id)
+
+  const lot = await db.stockLots.get(id)
+  if (!lot) return
+  await db.stockLots.update(id, { status: 'discarded' as StockStatus })
+  await db.basketEntries.delete(id)
+  await db.stockEvents.add({
+    id: nanoid(), lotId: id, eventType: 'discarded', timestamp: Date.now(),
+    before: { status: lot.status }, after: { status: 'discarded' },
+    recipeId: null, transactionId: nanoid(), actor: 'user',
+  })
+}
+
+export async function reorderLots(orderedIds: string[]) {
+  const { data: { user } } = await supabase.auth.getUser()
+  if (user) return cloudReorderLots(orderedIds)
+  await db.transaction('rw', db.stockLots, async () => {
+    for (let i = 0; i < orderedIds.length; i++) {
+      await db.stockLots.update(orderedIds[i], { sortOrder: i * 10 })
+    }
+  })
+}
+
+export async function changePriority(id: string, level: PriorityLevel) {
+  const { data: { user } } = await supabase.auth.getUser()
+  if (user) return cloudChangePriority(id, level)
+
+  const lot = await db.stockLots.get(id)
+  if (!lot) return
+  await db.stockLots.update(id, { priorityLevel: level, prioritySource: 'manual' })
+  await db.stockEvents.add({
+    id: nanoid(), lotId: id, eventType: 'priority_changed', timestamp: Date.now(),
+    before: { priorityLevel: lot.priorityLevel, prioritySource: lot.prioritySource },
+    after: { priorityLevel: level, prioritySource: 'manual' },
+    recipeId: null, transactionId: nanoid(), actor: 'user',
+  })
+}
+
+export async function runAutoPriorityUpgrade() {
+  const { data: { user } } = await supabase.auth.getUser()
+  if (user) return cloudRunAutoPriorityUpgrade()
+
+  const settings = await db.settings.get(1)
+  if (!settings?.autoPriorityEnabled) return
+  const today = getToday()
+  const lots = await db.stockLots
+    .where('status').equals('active')
+    .and(l => l.dateValue !== null && l.prioritySource !== 'manual')
+    .toArray()
+  const updates: Array<{ id: string; priorityLevel: PriorityLevel }> = []
+  for (const lot of lots) {
+    if (!lot.dateValue || !lot.priorityLevel) continue
+    const r = Math.floor((new Date(lot.dateValue).getTime() - today.getTime()) / 86400000)
+    let rulePriority: PriorityLevel | null = null
+    if (r >= 0 && r <= 2) rulePriority = 4
+    else if (r >= 3 && r <= 7) rulePriority = 3
+    else if (r >= 8 && r <= 14) rulePriority = 2
+    if (rulePriority !== null && rulePriority > lot.priorityLevel) updates.push({ id: lot.id, priorityLevel: rulePriority })
+    if (r < 0 && lot.dateKind === 'useBy' && lot.safetyCheck === 'none') {
+      await db.stockLots.update(lot.id, { safetyCheck: 'needed' })
+    }
+  }
+  for (const u of updates) {
+    const lot = await db.stockLots.get(u.id)
+    if (!lot) continue
+    await db.stockLots.update(u.id, { priorityLevel: u.priorityLevel, prioritySource: 'auto' })
+    await db.stockEvents.add({
+      id: nanoid(), lotId: u.id, eventType: 'priority_changed', timestamp: Date.now(),
+      before: { priorityLevel: lot.priorityLevel, prioritySource: lot.prioritySource },
+      after: { priorityLevel: u.priorityLevel, prioritySource: 'auto' },
+      recipeId: null, transactionId: nanoid(), actor: 'auto',
+    })
+  }
+}
+
+function deriveDefaultPriority(params: AddLotParams): PriorityLevel | null {
+  if (params.dateValue) {
+    const r = Math.floor((new Date(params.dateValue).getTime() - Date.now()) / 86400000)
+    if (r >= 0 && r <= 2) return 4
+    if (r >= 3 && r <= 7) return 3
+    if (r >= 8 && r <= 14) return 2
+  }
+  return 1
+}

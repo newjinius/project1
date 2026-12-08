@@ -1,0 +1,3352 @@
+{
+  "_meta": {
+    "version": "0.2.0-draft",
+    "createdAt": "2026-11-25",
+    "status": "초안. Claude가 일반 지식으로 작성한 데이터이며 공식 자료가 아님. 사용자 테스트 피드백으로 검수 후 review 값을 'checked'로 바꾼다.",
+    "fields": {
+      "id": "고유 ID(영문 슬러그, 변경 금지)",
+      "name": "표준명",
+      "aliases": "유사어·표기 변형(매칭용)",
+      "category": "앱 기본 카테고리",
+      "group": "상위 분류(같은 그룹은 정렬·필터용, 자동 대체 아님)",
+      "icon": "기본 아이콘",
+      "perishable": "신선식품 여부(기한 미입력 시 초기 등급 '슬슬 먹기' 제안에 사용)",
+      "formOf": "손질·가공 형태의 원재료 ID(예: 다진 마늘 → 마늘). 레시피 매칭 시 '형태 일치'로 보유 처리",
+      "substitutes": "대체 가능 재료 ID. 매칭 시 '대체 가능'으로만 표시하고 보유로 보지 않음",
+      "inventoryOnly": "재고 전용(소스·조미료). 기한·등급·바구니·냉털 점수 제외",
+      "stapleCandidate": "설정의 기본 보유 양념 후보",
+      "alwaysAvailable": "재고 없이 항상 보유로 간주(물)",
+      "review": "draft | checked"
+    },
+    "categories": [
+      "채소·과일",
+      "육류",
+      "수산물",
+      "가공·냉동",
+      "유제품·달걀",
+      "반찬·김치",
+      "소스·조미료",
+      "곡류·면류",
+      "손질·소분",
+      "기타"
+    ],
+    "changelog": [
+      "0.1.0 (2026-11-25): 일반 지식 기반 초안 137개",
+      "0.2.0 (2026-11-25): COOKRCP01 전체 1,156건 재료 빈도 분석으로 미매칭 상위 재료 추가 및 유사어 보강"
+    ]
+  },
+  "ingredients": [
+    {
+      "id": "green_onion",
+      "name": "대파",
+      "aliases": [
+        "파",
+        "대파 흰부분"
+      ],
+      "category": "채소·과일",
+      "group": "파류",
+      "icon": "🌿",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [
+        "chive_scallion"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "chive_scallion",
+      "name": "쪽파",
+      "aliases": [
+        "실파"
+      ],
+      "category": "채소·과일",
+      "group": "파류",
+      "icon": "🌿",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [
+        "green_onion"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "buchu",
+      "name": "부추",
+      "aliases": [
+        "정구지",
+        "조선부추",
+        "영양부추"
+      ],
+      "category": "채소·과일",
+      "group": "잎채소",
+      "icon": "🌿",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "onion",
+      "name": "양파",
+      "aliases": [],
+      "category": "채소·과일",
+      "group": "구근채소",
+      "icon": "🧅",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "garlic",
+      "name": "마늘",
+      "aliases": [
+        "깐마늘",
+        "통마늘"
+      ],
+      "category": "채소·과일",
+      "group": "구근채소",
+      "icon": "🧄",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "ginger",
+      "name": "생강",
+      "aliases": [],
+      "category": "채소·과일",
+      "group": "구근채소",
+      "icon": "🫚",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "potato",
+      "name": "감자",
+      "aliases": [],
+      "category": "채소·과일",
+      "group": "뿌리채소",
+      "icon": "🥔",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "sweet_potato",
+      "name": "고구마",
+      "aliases": [],
+      "category": "채소·과일",
+      "group": "뿌리채소",
+      "icon": "🍠",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "carrot",
+      "name": "당근",
+      "aliases": [],
+      "category": "채소·과일",
+      "group": "뿌리채소",
+      "icon": "🥕",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "radish",
+      "name": "무",
+      "aliases": [
+        "무우"
+      ],
+      "category": "채소·과일",
+      "group": "뿌리채소",
+      "icon": "🥬",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "napa_cabbage",
+      "name": "배추",
+      "aliases": [
+        "통배추"
+      ],
+      "category": "채소·과일",
+      "group": "잎채소",
+      "icon": "🥬",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [
+        "baby_napa"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "baby_napa",
+      "name": "알배추",
+      "aliases": [
+        "알배기배추",
+        "쌈배추"
+      ],
+      "category": "채소·과일",
+      "group": "잎채소",
+      "icon": "🥬",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [
+        "napa_cabbage"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "cabbage",
+      "name": "양배추",
+      "aliases": [],
+      "category": "채소·과일",
+      "group": "잎채소",
+      "icon": "🥬",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "lettuce",
+      "name": "상추",
+      "aliases": [],
+      "category": "채소·과일",
+      "group": "잎채소",
+      "icon": "🥬",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "perilla_leaf",
+      "name": "깻잎",
+      "aliases": [],
+      "category": "채소·과일",
+      "group": "잎채소",
+      "icon": "🌿",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "spinach",
+      "name": "시금치",
+      "aliases": [],
+      "category": "채소·과일",
+      "group": "잎채소",
+      "icon": "🥬",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "bean_sprout",
+      "name": "콩나물",
+      "aliases": [],
+      "category": "채소·과일",
+      "group": "나물류",
+      "icon": "🌱",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [
+        "mung_bean_sprout"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "mung_bean_sprout",
+      "name": "숙주",
+      "aliases": [
+        "숙주나물"
+      ],
+      "category": "채소·과일",
+      "group": "나물류",
+      "icon": "🌱",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [
+        "bean_sprout"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "minari",
+      "name": "미나리",
+      "aliases": [],
+      "category": "채소·과일",
+      "group": "잎채소",
+      "icon": "🌿",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "bok_choy",
+      "name": "청경채",
+      "aliases": [],
+      "category": "채소·과일",
+      "group": "잎채소",
+      "icon": "🥬",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "zucchini",
+      "name": "애호박",
+      "aliases": [
+        "호박"
+      ],
+      "category": "채소·과일",
+      "group": "열매채소",
+      "icon": "🥒",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [
+        "zucchini_green"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "zucchini_green",
+      "name": "주키니",
+      "aliases": [
+        "돼지호박"
+      ],
+      "category": "채소·과일",
+      "group": "열매채소",
+      "icon": "🥒",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [
+        "zucchini"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "kabocha",
+      "name": "단호박",
+      "aliases": [],
+      "category": "채소·과일",
+      "group": "열매채소",
+      "icon": "🎃",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "cucumber",
+      "name": "오이",
+      "aliases": [],
+      "category": "채소·과일",
+      "group": "열매채소",
+      "icon": "🥒",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "eggplant",
+      "name": "가지",
+      "aliases": [],
+      "category": "채소·과일",
+      "group": "열매채소",
+      "icon": "🍆",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "tomato",
+      "name": "토마토",
+      "aliases": [],
+      "category": "채소·과일",
+      "group": "열매채소",
+      "icon": "🍅",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [
+        "cherry_tomato"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "cherry_tomato",
+      "name": "방울토마토",
+      "aliases": [],
+      "category": "채소·과일",
+      "group": "열매채소",
+      "icon": "🍅",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [
+        "tomato"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "paprika",
+      "name": "파프리카",
+      "aliases": [
+        "노랑파프리카",
+        "빨강파프리카",
+        "주황파프리카"
+      ],
+      "category": "채소·과일",
+      "group": "열매채소",
+      "icon": "🫑",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [
+        "bell_pepper"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "bell_pepper",
+      "name": "피망",
+      "aliases": [
+        "청피망",
+        "홍피망"
+      ],
+      "category": "채소·과일",
+      "group": "열매채소",
+      "icon": "🫑",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [
+        "paprika"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "cheongyang_pepper",
+      "name": "청양고추",
+      "aliases": [],
+      "category": "채소·과일",
+      "group": "고추류",
+      "icon": "🌶️",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [
+        "green_chili"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "green_chili",
+      "name": "풋고추",
+      "aliases": [
+        "고추",
+        "오이고추",
+        "청고추"
+      ],
+      "category": "채소·과일",
+      "group": "고추류",
+      "icon": "🌶️",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [
+        "cheongyang_pepper"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "broccoli",
+      "name": "브로콜리",
+      "aliases": [
+        "브로컬리"
+      ],
+      "category": "채소·과일",
+      "group": "잎채소",
+      "icon": "🥦",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "shiitake",
+      "name": "표고버섯",
+      "aliases": [
+        "표고"
+      ],
+      "category": "채소·과일",
+      "group": "버섯류",
+      "icon": "🍄",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [
+        "king_oyster",
+        "oyster_mushroom"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "king_oyster",
+      "name": "새송이버섯",
+      "aliases": [
+        "새송이"
+      ],
+      "category": "채소·과일",
+      "group": "버섯류",
+      "icon": "🍄",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [
+        "shiitake",
+        "oyster_mushroom"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "enoki",
+      "name": "팽이버섯",
+      "aliases": [
+        "팽이"
+      ],
+      "category": "채소·과일",
+      "group": "버섯류",
+      "icon": "🍄",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "oyster_mushroom",
+      "name": "느타리버섯",
+      "aliases": [
+        "느타리"
+      ],
+      "category": "채소·과일",
+      "group": "버섯류",
+      "icon": "🍄",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [
+        "king_oyster",
+        "shiitake"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "button_mushroom",
+      "name": "양송이버섯",
+      "aliases": [
+        "양송이"
+      ],
+      "category": "채소·과일",
+      "group": "버섯류",
+      "icon": "🍄",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "lotus_root",
+      "name": "연근",
+      "aliases": [],
+      "category": "채소·과일",
+      "group": "뿌리채소",
+      "icon": "🪷",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "burdock",
+      "name": "우엉",
+      "aliases": [],
+      "category": "채소·과일",
+      "group": "뿌리채소",
+      "icon": "🪵",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "apple",
+      "name": "사과",
+      "aliases": [],
+      "category": "채소·과일",
+      "group": "과일",
+      "icon": "🍎",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "banana",
+      "name": "바나나",
+      "aliases": [],
+      "category": "채소·과일",
+      "group": "과일",
+      "icon": "🍌",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "lemon",
+      "name": "레몬",
+      "aliases": [],
+      "category": "채소·과일",
+      "group": "과일",
+      "icon": "🍋",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "avocado",
+      "name": "아보카도",
+      "aliases": [],
+      "category": "채소·과일",
+      "group": "과일",
+      "icon": "🥑",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "beef",
+      "name": "소고기",
+      "aliases": [
+        "쇠고기",
+        "우육"
+      ],
+      "category": "육류",
+      "group": "소고기",
+      "icon": "🥩",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "beef_flat_iron",
+      "name": "부채살",
+      "aliases": [
+        "소고기 부채살"
+      ],
+      "category": "육류",
+      "group": "소고기",
+      "icon": "🥩",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [
+        "beef"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "beef_brisket",
+      "name": "양지",
+      "aliases": [
+        "양지머리"
+      ],
+      "category": "육류",
+      "group": "소고기",
+      "icon": "🥩",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [
+        "beef"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "beef_tenderloin",
+      "name": "안심",
+      "aliases": [
+        "소고기 안심"
+      ],
+      "category": "육류",
+      "group": "소고기",
+      "icon": "🥩",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [
+        "beef"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "beef_bulgogi",
+      "name": "불고기용 소고기",
+      "aliases": [
+        "불고기감"
+      ],
+      "category": "육류",
+      "group": "소고기",
+      "icon": "🥩",
+      "perishable": true,
+      "formOf": "beef",
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "ground_beef",
+      "name": "소고기 다짐육",
+      "aliases": [
+        "다진 소고기",
+        "간 소고기"
+      ],
+      "category": "육류",
+      "group": "소고기",
+      "icon": "🥩",
+      "perishable": true,
+      "formOf": "beef",
+      "substitutes": [
+        "ground_pork"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "pork",
+      "name": "돼지고기",
+      "aliases": [
+        "돈육"
+      ],
+      "category": "육류",
+      "group": "돼지고기",
+      "icon": "🥓",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "pork_belly",
+      "name": "삼겹살",
+      "aliases": [
+        "돼지 삼겹살"
+      ],
+      "category": "육류",
+      "group": "돼지고기",
+      "icon": "🥓",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [
+        "pork"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "pork_neck",
+      "name": "목살",
+      "aliases": [
+        "돼지 목살"
+      ],
+      "category": "육류",
+      "group": "돼지고기",
+      "icon": "🥓",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [
+        "pork"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "pork_shoulder",
+      "name": "앞다리살",
+      "aliases": [
+        "돼지 앞다리"
+      ],
+      "category": "육류",
+      "group": "돼지고기",
+      "icon": "🥓",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [
+        "pork"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "ground_pork",
+      "name": "돼지고기 다짐육",
+      "aliases": [
+        "다진 돼지고기",
+        "간 돼지고기"
+      ],
+      "category": "육류",
+      "group": "돼지고기",
+      "icon": "🥓",
+      "perishable": true,
+      "formOf": "pork",
+      "substitutes": [
+        "ground_beef"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "chicken",
+      "name": "닭고기",
+      "aliases": [
+        "닭",
+        "생닭"
+      ],
+      "category": "육류",
+      "group": "닭고기",
+      "icon": "🍗",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "chicken_breast",
+      "name": "닭가슴살",
+      "aliases": [],
+      "category": "육류",
+      "group": "닭고기",
+      "icon": "🍗",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [
+        "chicken_thigh"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "chicken_thigh",
+      "name": "닭다리살",
+      "aliases": [
+        "닭정육"
+      ],
+      "category": "육류",
+      "group": "닭고기",
+      "icon": "🍗",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [
+        "chicken_breast"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "shrimp",
+      "name": "새우",
+      "aliases": [
+        "칵테일새우",
+        "냉동새우",
+        "생새우"
+      ],
+      "category": "수산물",
+      "group": "갑각류",
+      "icon": "🦐",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "squid",
+      "name": "오징어",
+      "aliases": [],
+      "category": "수산물",
+      "group": "연체류",
+      "icon": "🦑",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "mackerel",
+      "name": "고등어",
+      "aliases": [],
+      "category": "수산물",
+      "group": "생선",
+      "icon": "🐟",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "salmon",
+      "name": "연어",
+      "aliases": [],
+      "category": "수산물",
+      "group": "생선",
+      "icon": "🐟",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "clam",
+      "name": "바지락",
+      "aliases": [
+        "조개"
+      ],
+      "category": "수산물",
+      "group": "조개류",
+      "icon": "🦪",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [
+        "mussel"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "mussel",
+      "name": "홍합",
+      "aliases": [],
+      "category": "수산물",
+      "group": "조개류",
+      "icon": "🦪",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [
+        "clam"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "blue_crab",
+      "name": "꽃게",
+      "aliases": [
+        "게"
+      ],
+      "category": "수산물",
+      "group": "갑각류",
+      "icon": "🦀",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "dried_pollack",
+      "name": "북어채",
+      "aliases": [
+        "북어",
+        "황태채",
+        "황태"
+      ],
+      "category": "수산물",
+      "group": "건어물",
+      "icon": "🐟",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "anchovy",
+      "name": "멸치",
+      "aliases": [
+        "국물멸치",
+        "볶음멸치",
+        "잔멸치"
+      ],
+      "category": "수산물",
+      "group": "건어물",
+      "icon": "🐟",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "laver",
+      "name": "김",
+      "aliases": [
+        "조미김",
+        "김밥김"
+      ],
+      "category": "수산물",
+      "group": "해조류",
+      "icon": "🟩",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "seaweed",
+      "name": "미역",
+      "aliases": [
+        "건미역"
+      ],
+      "category": "수산물",
+      "group": "해조류",
+      "icon": "🟩",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "kelp",
+      "name": "다시마",
+      "aliases": [],
+      "category": "수산물",
+      "group": "해조류",
+      "icon": "🟩",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "fishcake",
+      "name": "어묵",
+      "aliases": [
+        "오뎅"
+      ],
+      "category": "가공·냉동",
+      "group": "수산가공",
+      "icon": "🍢",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "canned_tuna",
+      "name": "참치캔",
+      "aliases": [
+        "참치",
+        "참치통조림"
+      ],
+      "category": "가공·냉동",
+      "group": "통조림",
+      "icon": "🥫",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "bacon",
+      "name": "베이컨",
+      "aliases": [],
+      "category": "가공·냉동",
+      "group": "육가공",
+      "icon": "🥓",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [
+        "ham"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "ham",
+      "name": "햄",
+      "aliases": [
+        "슬라이스햄",
+        "통조림햄"
+      ],
+      "category": "가공·냉동",
+      "group": "육가공",
+      "icon": "🥫",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [
+        "sausage"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "sausage",
+      "name": "소시지",
+      "aliases": [
+        "비엔나소시지"
+      ],
+      "category": "가공·냉동",
+      "group": "육가공",
+      "icon": "🌭",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [
+        "ham"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "dumpling",
+      "name": "만두",
+      "aliases": [
+        "냉동만두",
+        "물만두"
+      ],
+      "category": "가공·냉동",
+      "group": "냉동식품",
+      "icon": "🥟",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "tofu",
+      "name": "두부",
+      "aliases": [
+        "부침두부",
+        "찌개두부"
+      ],
+      "category": "가공·냉동",
+      "group": "두부류",
+      "icon": "⬜",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [
+        "soft_tofu"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "soft_tofu",
+      "name": "순두부",
+      "aliases": [],
+      "category": "가공·냉동",
+      "group": "두부류",
+      "icon": "⬜",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [
+        "silken_tofu"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "silken_tofu",
+      "name": "연두부",
+      "aliases": [],
+      "category": "가공·냉동",
+      "group": "두부류",
+      "icon": "⬜",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [
+        "soft_tofu"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "fried_tofu",
+      "name": "유부",
+      "aliases": [],
+      "category": "가공·냉동",
+      "group": "두부류",
+      "icon": "⬜",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "egg",
+      "name": "달걀",
+      "aliases": [
+        "계란",
+        "달걀흰자",
+        "달걀노른자"
+      ],
+      "category": "유제품·달걀",
+      "group": "알류",
+      "icon": "🥚",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "quail_egg",
+      "name": "메추리알",
+      "aliases": [],
+      "category": "유제품·달걀",
+      "group": "알류",
+      "icon": "🥚",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "milk",
+      "name": "우유",
+      "aliases": [],
+      "category": "유제품·달걀",
+      "group": "유제품",
+      "icon": "🥛",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "cheddar",
+      "name": "체다치즈",
+      "aliases": [
+        "슬라이스치즈",
+        "치즈"
+      ],
+      "category": "유제품·달걀",
+      "group": "치즈",
+      "icon": "🧀",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [
+        "mozzarella"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "mozzarella",
+      "name": "모차렐라치즈",
+      "aliases": [
+        "피자치즈",
+        "모짜렐라치즈"
+      ],
+      "category": "유제품·달걀",
+      "group": "치즈",
+      "icon": "🧀",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [
+        "cheddar"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "butter",
+      "name": "버터",
+      "aliases": [
+        "무염버터",
+        "가염버터"
+      ],
+      "category": "유제품·달걀",
+      "group": "유제품",
+      "icon": "🧈",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [
+        "cooking_oil"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "cream",
+      "name": "생크림",
+      "aliases": [
+        "휘핑크림"
+      ],
+      "category": "유제품·달걀",
+      "group": "유제품",
+      "icon": "🥛",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [
+        "milk"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "yogurt",
+      "name": "플레인요거트",
+      "aliases": [
+        "요거트",
+        "요구르트"
+      ],
+      "category": "유제품·달걀",
+      "group": "유제품",
+      "icon": "🥛",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "kimchi",
+      "name": "배추김치",
+      "aliases": [
+        "김치",
+        "포기김치"
+      ],
+      "category": "반찬·김치",
+      "group": "김치",
+      "icon": "🥬",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "kkakdugi",
+      "name": "깍두기",
+      "aliases": [],
+      "category": "반찬·김치",
+      "group": "김치",
+      "icon": "🥬",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "danmuji",
+      "name": "단무지",
+      "aliases": [],
+      "category": "반찬·김치",
+      "group": "절임",
+      "icon": "🟨",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "jangajji",
+      "name": "장아찌",
+      "aliases": [],
+      "category": "반찬·김치",
+      "group": "절임",
+      "icon": "🫙",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "salt",
+      "name": "소금",
+      "aliases": [
+        "천일염",
+        "꽃소금",
+        "함초소금",
+        "볶은소금"
+      ],
+      "category": "소스·조미료",
+      "group": "기본양념",
+      "icon": "🧂",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": true,
+      "stapleCandidate": true,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "sugar",
+      "name": "설탕",
+      "aliases": [
+        "백설탕",
+        "황설탕"
+      ],
+      "category": "소스·조미료",
+      "group": "기본양념",
+      "icon": "🍬",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [
+        "corn_syrup"
+      ],
+      "inventoryOnly": true,
+      "stapleCandidate": true,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "black_pepper",
+      "name": "후추",
+      "aliases": [
+        "후춧가루",
+        "흰후추",
+        "통후추"
+      ],
+      "category": "소스·조미료",
+      "group": "기본양념",
+      "icon": "🧂",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": true,
+      "stapleCandidate": true,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "soy_sauce",
+      "name": "간장",
+      "aliases": [
+        "진간장",
+        "양조간장",
+        "저염간장"
+      ],
+      "category": "소스·조미료",
+      "group": "장류",
+      "icon": "🫙",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [
+        "soup_soy"
+      ],
+      "inventoryOnly": true,
+      "stapleCandidate": true,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "soup_soy",
+      "name": "국간장",
+      "aliases": [
+        "조선간장"
+      ],
+      "category": "소스·조미료",
+      "group": "장류",
+      "icon": "🫙",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [
+        "soy_sauce"
+      ],
+      "inventoryOnly": true,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "gochujang",
+      "name": "고추장",
+      "aliases": [],
+      "category": "소스·조미료",
+      "group": "장류",
+      "icon": "🫙",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": true,
+      "stapleCandidate": true,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "doenjang",
+      "name": "된장",
+      "aliases": [
+        "저염된장"
+      ],
+      "category": "소스·조미료",
+      "group": "장류",
+      "icon": "🫙",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": true,
+      "stapleCandidate": true,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "ssamjang",
+      "name": "쌈장",
+      "aliases": [],
+      "category": "소스·조미료",
+      "group": "장류",
+      "icon": "🫙",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": true,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "gochugaru",
+      "name": "고춧가루",
+      "aliases": [],
+      "category": "소스·조미료",
+      "group": "기본양념",
+      "icon": "🌶️",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": true,
+      "stapleCandidate": true,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "sesame_oil",
+      "name": "참기름",
+      "aliases": [],
+      "category": "소스·조미료",
+      "group": "기름",
+      "icon": "🫙",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [
+        "perilla_oil"
+      ],
+      "inventoryOnly": true,
+      "stapleCandidate": true,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "perilla_oil",
+      "name": "들기름",
+      "aliases": [],
+      "category": "소스·조미료",
+      "group": "기름",
+      "icon": "🫙",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [
+        "sesame_oil"
+      ],
+      "inventoryOnly": true,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "cooking_oil",
+      "name": "식용유",
+      "aliases": [
+        "콩기름",
+        "카놀라유",
+        "포도씨유",
+        "튀김기름"
+      ],
+      "category": "소스·조미료",
+      "group": "기름",
+      "icon": "🫙",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [
+        "olive_oil"
+      ],
+      "inventoryOnly": true,
+      "stapleCandidate": true,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "olive_oil",
+      "name": "올리브유",
+      "aliases": [
+        "올리브오일"
+      ],
+      "category": "소스·조미료",
+      "group": "기름",
+      "icon": "🫒",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [
+        "cooking_oil"
+      ],
+      "inventoryOnly": true,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "vinegar",
+      "name": "식초",
+      "aliases": [],
+      "category": "소스·조미료",
+      "group": "기본양념",
+      "icon": "🫙",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": true,
+      "stapleCandidate": true,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "mirin",
+      "name": "맛술",
+      "aliases": [
+        "미림"
+      ],
+      "category": "소스·조미료",
+      "group": "조미주",
+      "icon": "🍶",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [
+        "cooking_wine"
+      ],
+      "inventoryOnly": true,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "cooking_wine",
+      "name": "청주",
+      "aliases": [
+        "요리술",
+        "정종"
+      ],
+      "category": "소스·조미료",
+      "group": "조미주",
+      "icon": "🍶",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [
+        "mirin"
+      ],
+      "inventoryOnly": true,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "oyster_sauce",
+      "name": "굴소스",
+      "aliases": [],
+      "category": "소스·조미료",
+      "group": "소스",
+      "icon": "🫙",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": true,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "fish_sauce",
+      "name": "멸치액젓",
+      "aliases": [
+        "액젓",
+        "까나리액젓"
+      ],
+      "category": "소스·조미료",
+      "group": "젓갈·액젓",
+      "icon": "🫙",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": true,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "corn_syrup",
+      "name": "물엿",
+      "aliases": [
+        "올리고당",
+        "요리당",
+        "조청"
+      ],
+      "category": "소스·조미료",
+      "group": "당류",
+      "icon": "🍯",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [
+        "sugar"
+      ],
+      "inventoryOnly": true,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "maesil",
+      "name": "매실액",
+      "aliases": [
+        "매실청"
+      ],
+      "category": "소스·조미료",
+      "group": "당류",
+      "icon": "🫙",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": true,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "ketchup",
+      "name": "케첩",
+      "aliases": [
+        "토마토케첩"
+      ],
+      "category": "소스·조미료",
+      "group": "소스",
+      "icon": "🥫",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": true,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "mayo",
+      "name": "마요네즈",
+      "aliases": [],
+      "category": "소스·조미료",
+      "group": "소스",
+      "icon": "🫙",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": true,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "tomato_sauce",
+      "name": "토마토소스",
+      "aliases": [
+        "파스타소스"
+      ],
+      "category": "소스·조미료",
+      "group": "소스",
+      "icon": "🥫",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": true,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "chicken_stock",
+      "name": "치킨스톡",
+      "aliases": [
+        "치킨스톡큐브"
+      ],
+      "category": "소스·조미료",
+      "group": "육수재료",
+      "icon": "🧊",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": true,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "sesame",
+      "name": "참깨",
+      "aliases": [
+        "통깨",
+        "깨소금",
+        "깨"
+      ],
+      "category": "소스·조미료",
+      "group": "기본양념",
+      "icon": "🌾",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": true,
+      "stapleCandidate": true,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "rice",
+      "name": "쌀",
+      "aliases": [
+        "백미",
+        "멥쌀"
+      ],
+      "category": "곡류·면류",
+      "group": "곡류",
+      "icon": "🍚",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "glutinous_rice",
+      "name": "찹쌀",
+      "aliases": [],
+      "category": "곡류·면류",
+      "group": "곡류",
+      "icon": "🍚",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [
+        "rice"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "cooked_rice",
+      "name": "밥",
+      "aliases": [
+        "즉석밥",
+        "흰밥"
+      ],
+      "category": "곡류·면류",
+      "group": "곡류",
+      "icon": "🍚",
+      "perishable": true,
+      "formOf": "rice",
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "nurungji",
+      "name": "누룽지",
+      "aliases": [],
+      "category": "곡류·면류",
+      "group": "곡류",
+      "icon": "🍚",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "pasta",
+      "name": "파스타면",
+      "aliases": [
+        "스파게티면",
+        "파스타"
+      ],
+      "category": "곡류·면류",
+      "group": "면류",
+      "icon": "🍝",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "somyeon",
+      "name": "소면",
+      "aliases": [
+        "국수",
+        "국수면"
+      ],
+      "category": "곡류·면류",
+      "group": "면류",
+      "icon": "🍜",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "ramyeon",
+      "name": "라면",
+      "aliases": [],
+      "category": "곡류·면류",
+      "group": "면류",
+      "icon": "🍜",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "dangmyeon",
+      "name": "당면",
+      "aliases": [],
+      "category": "곡류·면류",
+      "group": "면류",
+      "icon": "🍜",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "rice_cake",
+      "name": "떡",
+      "aliases": [
+        "떡볶이떡",
+        "가래떡",
+        "떡국떡"
+      ],
+      "category": "곡류·면류",
+      "group": "떡",
+      "icon": "🍡",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "flour",
+      "name": "밀가루",
+      "aliases": [
+        "중력분",
+        "박력분",
+        "강력분"
+      ],
+      "category": "곡류·면류",
+      "group": "가루",
+      "icon": "🌾",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [
+        "pancake_mix"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "pancake_mix",
+      "name": "부침가루",
+      "aliases": [],
+      "category": "곡류·면류",
+      "group": "가루",
+      "icon": "🌾",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [
+        "flour"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "breadcrumbs",
+      "name": "빵가루",
+      "aliases": [],
+      "category": "곡류·면류",
+      "group": "가루",
+      "icon": "🌾",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "bread",
+      "name": "식빵",
+      "aliases": [
+        "빵"
+      ],
+      "category": "곡류·면류",
+      "group": "빵",
+      "icon": "🍞",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "minced_garlic",
+      "name": "다진 마늘",
+      "aliases": [
+        "간마늘",
+        "마늘 다진것",
+        "양념 다진 마늘"
+      ],
+      "category": "손질·소분",
+      "group": "손질 채소",
+      "icon": "🧄",
+      "perishable": false,
+      "formOf": "garlic",
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "minced_green_onion",
+      "name": "다진 파",
+      "aliases": [
+        "송송 썬 파",
+        "다진 대파"
+      ],
+      "category": "손질·소분",
+      "group": "손질 채소",
+      "icon": "🌿",
+      "perishable": true,
+      "formOf": "green_onion",
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "veg_cube",
+      "name": "야채 큐브",
+      "aliases": [
+        "채소 큐브",
+        "냉동 야채"
+      ],
+      "category": "손질·소분",
+      "group": "소분 냉동",
+      "icon": "🧊",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "stock_cube",
+      "name": "육수 큐브",
+      "aliases": [
+        "냉동 육수",
+        "소분 육수"
+      ],
+      "category": "손질·소분",
+      "group": "소분 냉동",
+      "icon": "🧊",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [
+        "chicken_stock"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "water",
+      "name": "물",
+      "aliases": [
+        "생수",
+        "찬물",
+        "끓는 물"
+      ],
+      "category": "기타",
+      "group": "기본",
+      "icon": "💧",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": true,
+      "review": "draft"
+    },
+    {
+      "id": "peanut",
+      "name": "땅콩",
+      "aliases": [
+        "다진 땅콩"
+      ],
+      "category": "기타",
+      "group": "견과",
+      "icon": "🥜",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "pine_nut",
+      "name": "잣",
+      "aliases": [],
+      "category": "기타",
+      "group": "견과",
+      "icon": "🌰",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "soybean_flour",
+      "name": "날콩가루",
+      "aliases": [
+        "콩가루"
+      ],
+      "category": "기타",
+      "group": "가루",
+      "icon": "🌾",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "red_chili",
+      "name": "홍고추",
+      "aliases": [
+        "붉은고추",
+        "빨간고추"
+      ],
+      "category": "채소·과일",
+      "group": "고추류",
+      "icon": "🌶️",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [
+        "green_chili"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "lemon_juice",
+      "name": "레몬즙",
+      "aliases": [],
+      "category": "소스·조미료",
+      "group": "산미",
+      "icon": "🍋",
+      "perishable": false,
+      "formOf": "lemon",
+      "substitutes": [
+        "vinegar"
+      ],
+      "inventoryOnly": true,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "honey",
+      "name": "꿀",
+      "aliases": [],
+      "category": "소스·조미료",
+      "group": "당류",
+      "icon": "🍯",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [
+        "corn_syrup",
+        "sugar"
+      ],
+      "inventoryOnly": true,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "pear",
+      "name": "배",
+      "aliases": [],
+      "category": "채소·과일",
+      "group": "과일",
+      "icon": "🍐",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [
+        "apple"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "glutinous_rice_flour",
+      "name": "찹쌀가루",
+      "aliases": [],
+      "category": "곡류·면류",
+      "group": "가루",
+      "icon": "🌾",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "walnut",
+      "name": "호두",
+      "aliases": [],
+      "category": "기타",
+      "group": "견과",
+      "icon": "🌰",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [
+        "mixed_nuts"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "jujube",
+      "name": "대추",
+      "aliases": [
+        "건대추"
+      ],
+      "category": "기타",
+      "group": "건과",
+      "icon": "🟤",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "starch",
+      "name": "전분",
+      "aliases": [
+        "녹말가루",
+        "감자전분",
+        "녹말"
+      ],
+      "category": "곡류·면류",
+      "group": "가루",
+      "icon": "🌾",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "yuja",
+      "name": "유자청",
+      "aliases": [],
+      "category": "소스·조미료",
+      "group": "당류",
+      "icon": "🍊",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [
+        "maesil"
+      ],
+      "inventoryOnly": true,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "minced_onion",
+      "name": "다진 양파",
+      "aliases": [
+        "양파 다진것"
+      ],
+      "category": "손질·소분",
+      "group": "손질 채소",
+      "icon": "🧅",
+      "perishable": true,
+      "formOf": "onion",
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "seasoned_soy",
+      "name": "맛간장",
+      "aliases": [],
+      "category": "소스·조미료",
+      "group": "장류",
+      "icon": "🫙",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [
+        "soy_sauce"
+      ],
+      "inventoryOnly": true,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "curry_powder",
+      "name": "카레가루",
+      "aliases": [
+        "카레"
+      ],
+      "category": "소스·조미료",
+      "group": "향신료",
+      "icon": "🍛",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": true,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "basil",
+      "name": "바질",
+      "aliases": [],
+      "category": "채소·과일",
+      "group": "허브",
+      "icon": "🌿",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "parsley_flakes",
+      "name": "파슬리가루",
+      "aliases": [],
+      "category": "소스·조미료",
+      "group": "향신료",
+      "icon": "🌿",
+      "perishable": false,
+      "formOf": "parsley",
+      "substitutes": [],
+      "inventoryOnly": true,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "parsley",
+      "name": "파슬리",
+      "aliases": [],
+      "category": "채소·과일",
+      "group": "허브",
+      "icon": "🌿",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "bay_leaf",
+      "name": "월계수잎",
+      "aliases": [],
+      "category": "소스·조미료",
+      "group": "향신료",
+      "icon": "🍃",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": true,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "iceberg",
+      "name": "양상추",
+      "aliases": [],
+      "category": "채소·과일",
+      "group": "잎채소",
+      "icon": "🥬",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [
+        "lettuce"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "almond",
+      "name": "아몬드",
+      "aliases": [],
+      "category": "기타",
+      "group": "견과",
+      "icon": "🌰",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [
+        "mixed_nuts"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "orange",
+      "name": "오렌지",
+      "aliases": [],
+      "category": "채소·과일",
+      "group": "과일",
+      "icon": "🍊",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "rosemary",
+      "name": "로즈마리",
+      "aliases": [],
+      "category": "채소·과일",
+      "group": "허브",
+      "icon": "🌿",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "broth",
+      "name": "육수",
+      "aliases": [
+        "멸치육수",
+        "다시마육수",
+        "닭육수",
+        "채수"
+      ],
+      "category": "손질·소분",
+      "group": "육수",
+      "icon": "🍲",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [
+        "stock_cube",
+        "chicken_stock"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "asparagus",
+      "name": "아스파라거스",
+      "aliases": [],
+      "category": "채소·과일",
+      "group": "줄기채소",
+      "icon": "🌱",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "black_sesame",
+      "name": "흑임자",
+      "aliases": [
+        "검은깨"
+      ],
+      "category": "소스·조미료",
+      "group": "기본양념",
+      "icon": "🌾",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [
+        "sesame"
+      ],
+      "inventoryOnly": true,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "beet",
+      "name": "비트",
+      "aliases": [],
+      "category": "채소·과일",
+      "group": "뿌리채소",
+      "icon": "🟣",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "baby_greens",
+      "name": "어린잎",
+      "aliases": [
+        "어린잎채소",
+        "새싹채소"
+      ],
+      "category": "채소·과일",
+      "group": "잎채소",
+      "icon": "🌱",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "ginger_juice",
+      "name": "생강즙",
+      "aliases": [],
+      "category": "손질·소분",
+      "group": "손질 채소",
+      "icon": "🫚",
+      "perishable": false,
+      "formOf": "ginger",
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "minced_ginger",
+      "name": "다진 생강",
+      "aliases": [],
+      "category": "손질·소분",
+      "group": "손질 채소",
+      "icon": "🫚",
+      "perishable": false,
+      "formOf": "ginger",
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "pineapple",
+      "name": "파인애플",
+      "aliases": [],
+      "category": "채소·과일",
+      "group": "과일",
+      "icon": "🍍",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "crown_daisy",
+      "name": "쑥갓",
+      "aliases": [],
+      "category": "채소·과일",
+      "group": "잎채소",
+      "icon": "🌿",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "balsamic",
+      "name": "발사믹식초",
+      "aliases": [
+        "발사믹"
+      ],
+      "category": "소스·조미료",
+      "group": "산미",
+      "icon": "🫙",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [
+        "vinegar"
+      ],
+      "inventoryOnly": true,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "ginger_syrup",
+      "name": "생강청",
+      "aliases": [],
+      "category": "소스·조미료",
+      "group": "당류",
+      "icon": "🫙",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": true,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "soy_milk",
+      "name": "두유",
+      "aliases": [],
+      "category": "유제품·달걀",
+      "group": "유제품",
+      "icon": "🥛",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [
+        "milk"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "radish_sprout",
+      "name": "무순",
+      "aliases": [],
+      "category": "채소·과일",
+      "group": "잎채소",
+      "icon": "🌱",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [
+        "baby_greens"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "perilla_powder",
+      "name": "들깻가루",
+      "aliases": [
+        "들깨가루"
+      ],
+      "category": "소스·조미료",
+      "group": "기본양념",
+      "icon": "🌾",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": true,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "celery",
+      "name": "샐러리",
+      "aliases": [
+        "셀러리"
+      ],
+      "category": "채소·과일",
+      "group": "줄기채소",
+      "icon": "🥬",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "chestnut",
+      "name": "밤",
+      "aliases": [
+        "깐밤"
+      ],
+      "category": "기타",
+      "group": "견과",
+      "icon": "🌰",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "green_pea",
+      "name": "완두콩",
+      "aliases": [],
+      "category": "채소·과일",
+      "group": "콩류",
+      "icon": "🫛",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "dried_shrimp",
+      "name": "건새우",
+      "aliases": [
+        "마른새우"
+      ],
+      "category": "수산물",
+      "group": "건어물",
+      "icon": "🦐",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "chamnamul",
+      "name": "참나물",
+      "aliases": [],
+      "category": "채소·과일",
+      "group": "잎채소",
+      "icon": "🌿",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "webfoot_octopus",
+      "name": "주꾸미",
+      "aliases": [
+        "쭈꾸미"
+      ],
+      "category": "수산물",
+      "group": "연체류",
+      "icon": "🐙",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [
+        "squid"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "parmesan",
+      "name": "파마산치즈",
+      "aliases": [
+        "파르메산치즈"
+      ],
+      "category": "유제품·달걀",
+      "group": "치즈",
+      "icon": "🧀",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "cinnamon",
+      "name": "계피가루",
+      "aliases": [
+        "시나몬가루",
+        "시나몬"
+      ],
+      "category": "소스·조미료",
+      "group": "향신료",
+      "icon": "🟤",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": true,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "frying_mix",
+      "name": "튀김가루",
+      "aliases": [],
+      "category": "곡류·면류",
+      "group": "가루",
+      "icon": "🌾",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [
+        "flour"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "brown_rice",
+      "name": "현미",
+      "aliases": [],
+      "category": "곡류·면류",
+      "group": "곡류",
+      "icon": "🍚",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [
+        "rice"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "white_wine",
+      "name": "화이트와인",
+      "aliases": [],
+      "category": "소스·조미료",
+      "group": "조미주",
+      "icon": "🍷",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [
+        "cooking_wine"
+      ],
+      "inventoryOnly": true,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "abalone",
+      "name": "전복",
+      "aliases": [],
+      "category": "수산물",
+      "group": "조개류",
+      "icon": "🐚",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "blueberry",
+      "name": "블루베리",
+      "aliases": [],
+      "category": "채소·과일",
+      "group": "과일",
+      "icon": "🫐",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "kiwi",
+      "name": "키위",
+      "aliases": [],
+      "category": "채소·과일",
+      "group": "과일",
+      "icon": "🥝",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "cranberry",
+      "name": "크랜베리",
+      "aliases": [
+        "건크랜베리"
+      ],
+      "category": "기타",
+      "group": "건과",
+      "icon": "🔴",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [
+        "raisin"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "raisin",
+      "name": "건포도",
+      "aliases": [],
+      "category": "기타",
+      "group": "건과",
+      "icon": "🟤",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [
+        "cranberry"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "konjac_noodle",
+      "name": "실곤약",
+      "aliases": [
+        "곤약면"
+      ],
+      "category": "곡류·면류",
+      "group": "면류",
+      "icon": "🍜",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "mixed_nuts",
+      "name": "견과류",
+      "aliases": [
+        "믹스넛"
+      ],
+      "category": "기타",
+      "group": "견과",
+      "icon": "🥜",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [
+        "walnut",
+        "almond"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "chicory",
+      "name": "치커리",
+      "aliases": [],
+      "category": "채소·과일",
+      "group": "잎채소",
+      "icon": "🥬",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "yam",
+      "name": "마",
+      "aliases": [],
+      "category": "채소·과일",
+      "group": "뿌리채소",
+      "icon": "🥔",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "ginseng",
+      "name": "인삼",
+      "aliases": [
+        "수삼"
+      ],
+      "category": "채소·과일",
+      "group": "뿌리채소",
+      "icon": "🫚",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    }
+  ]
+}
