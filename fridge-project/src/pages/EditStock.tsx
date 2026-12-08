@@ -81,7 +81,13 @@ export default function EditStockPage() {
         state,
         note,
       })
-      navigate(-1)
+      const compartment = compartments.find(c => c.id === lot?.compartmentId)
+      const storage = compartment ? storages.find(s => s.id === compartment.storageId) : undefined
+      if (compartment && storage) {
+        navigate(`/storage/${storage.id}/compartment/${compartment.id}`, { replace: true })
+      } else {
+        navigate('/', { replace: true })
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : '저장 오류')
     } finally {

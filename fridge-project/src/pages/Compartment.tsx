@@ -76,7 +76,7 @@ export default function CompartmentPage() {
   const [search, setSearch] = useState('')
   const [filterCat, setFilterCat] = useState('')
   const [actionLot, setActionLot] = useState<StockLot | null>(null)
-  const { panelRef: sheetRef, handleProps: sheetHandleProps } = useDragToClose(() => setActionLot(null))
+  const { panelRef: sheetRef, handleRef: sheetHandleRef, handleClick: sheetHandleClick } = useDragToClose(() => setActionLot(null))
   const [isDragging, setIsDragging] = useState(false)
   const [basketPopupOpen, setBasketPopupOpen] = useState(false)
   const [newBasketItem, setNewBasketItem] = useState<string | null>(null)
@@ -247,9 +247,9 @@ export default function CompartmentPage() {
         {lots.length === 0 ? (
           <div className={styles.empty}>
             <p>재료가 없습니다.</p>
-            <Link to={`/stock/add?compartmentId=${compartmentId}&storageId=${storageId}`} className={styles.emptyAdd}>
+            <button className={styles.emptyAdd} onClick={() => navigate(`/stock/add?compartmentId=${compartmentId}&storageId=${storageId}`, { replace: true })}>
               + 재료 추가
-            </Link>
+            </button>
           </div>
         ) : viewMode === 'priority' ? (
           <PriorityBoard
@@ -279,7 +279,7 @@ export default function CompartmentPage() {
                     <span>{c.icon} {c.name}</span>
                     <button
                       className={styles.zoneQuickAdd}
-                      onClick={() => navigate(`/stock/add?compartmentId=${compartmentId}&storageId=${storageId}&categoryId=${c.id}`)}
+                      onClick={() => navigate(`/stock/add?compartmentId=${compartmentId}&storageId=${storageId}&categoryId=${c.id}`, { replace: true })}
                       aria-label={`${c.name} 재료 추가`}
                     >+</button>
                   </h2>
@@ -335,12 +335,13 @@ export default function CompartmentPage() {
       {actionLot && (
         <div className={styles.overlay} onClick={() => setActionLot(null)}>
           <div className={styles.sheet} ref={sheetRef} onClick={e => e.stopPropagation()}>
-            <div className={styles.sheetHandle} onClick={() => setActionLot(null)} {...sheetHandleProps} />
+            <div className={styles.sheetHandle} ref={sheetHandleRef} onClick={sheetHandleClick} />
             <div className={styles.sheetTitleRow}>
               <p className={styles.sheetTitle}>{actionLot.icon} {actionLot.displayName}</p>
               <Link
                 to={`/stock/${actionLot.id}/edit`}
                 state={{ lot: actionLot }}
+                replace
                 className={styles.sheetEditBtn}
                 onClick={() => setActionLot(null)}
                 aria-label="편집"
@@ -593,7 +594,7 @@ function PriorityZone({ level, lots, basketIds, onAction }: {
           <span className={styles.zoneCount}>{lots.length}</span>
           <button
             className={styles.zoneQuickAdd}
-            onClick={() => navigate(`/stock/add?compartmentId=${compartmentId}&storageId=${storageId}&defaultPriority=${level}`)}
+            onClick={() => navigate(`/stock/add?compartmentId=${compartmentId}&storageId=${storageId}&defaultPriority=${level}`, { replace: true })}
             aria-label={`${PRIORITY_LABEL[level]} 재료 추가`}
           >+</button>
         </div>

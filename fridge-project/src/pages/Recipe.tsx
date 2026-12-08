@@ -227,12 +227,12 @@ function RecipeDetail({ match, lots, onClose }: {
 }) {
   const { recipe, matches } = match
   const imgUrl = recipe.imageUrl?.replace('http://', 'https://')
-  const { panelRef, handleProps } = useDragToClose(onClose)
+  const { panelRef, handleRef, handleClick } = useDragToClose(onClose)
 
   return (
     <div className={styles.overlay} onClick={onClose}>
       <div className={styles.detail} ref={panelRef} onClick={e => e.stopPropagation()}>
-        <div className={styles.detailHandle} onClick={onClose} {...handleProps} />
+        <div className={styles.detailHandle} ref={handleRef} onClick={handleClick} />
 
         {/* Header */}
         {imgUrl && (
@@ -376,7 +376,7 @@ function AiPromptModal({ prompt, userRequest, onUserRequestChange, onClose }: {
   onClose: () => void
 }) {
   const [copied, setCopied] = useState(false)
-  const { panelRef, handleProps } = useDragToClose(onClose)
+  const { panelRef, handleRef, handleClick } = useDragToClose(onClose)
 
   async function handleCopy() {
     await navigator.clipboard.writeText(prompt)
@@ -387,7 +387,7 @@ function AiPromptModal({ prompt, userRequest, onUserRequestChange, onClose }: {
   return (
     <div className={styles.overlay} onClick={onClose}>
       <div className={styles.aiModal} ref={panelRef} onClick={e => e.stopPropagation()}>
-        <div className={styles.detailHandle} onClick={onClose} {...handleProps} />
+        <div className={styles.detailHandle} ref={handleRef} onClick={handleClick} />
         <h2 className={styles.aiTitle}>🤖 AI에게 물어보기</h2>
         <p className={styles.aiDesc}>현재 재료로 AI 프롬프트를 생성해요. 복사해서 ChatGPT 등에 붙여넣으세요.</p>
 

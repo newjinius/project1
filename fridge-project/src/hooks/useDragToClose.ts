@@ -1,37 +1,59 @@
-import { useRef, useCallback } from 'react'
+import { useRef, useCallback, useEffect } from 'react'
 
-const CLOSE_THRESHOLD = 80  // px drag-down to trigger close
-const DAMPING = 0.5         // resistance factor while dragging
+const CLOSE_THRESHOLD = 80
+const DAMPING = 0.5
 
 export function useDragToClose(onClose: () => void) {
   const panelRef = useRef<HTMLDivElement>(null)
+  const handleRef = useRef<HTMLDivElement>(null)
   const state = useRef({ startY: 0, dragging: false })
+  const onCloseRef = useRef(onClose)
+  onCloseRef.current = onClose
 
-  const onTouchStart = useCallback((e: React.TouchEvent) => {
-    state.current = { startY: e.touches[0].clientY, dragging: true }
-  }, [])
+  // Native (non-passive) listeners so preventDefault() actually works
+  useEffect(() => {
+    const handle = handleRef.current
+    const panel = panelRef.current
+    if (!handle || !panel) return
 
-  const onTouchMove = useCallback((e: React.TouchEvent) => {
-    if (!state.current.dragging || !panelRef.current) return
-    const dy = (e.touches[0].clientY - state.current.startY) * DAMPING
-    if (dy > 0) {
-      panelRef.current.style.transform = `translateY(${dy}px)`
-      panelRef.current.style.transition = 'none'
+    function onTouchStart(e: TouchEvent) {
+      state.current = { startY: e.touches[0].clientY, dragging: true }
     }
-  }, [])
-
-  const onTouchEnd = useCallback((e: React.TouchEvent) => {
-    if (!state.current.dragging || !panelRef.current) return
-    state.current.dragging = false
-    const dy = e.changedTouches[0].clientY - state.current.startY
-    if (dy > CLOSE_THRESHOLD) {
-      onClose()
-    } else {
-      panelRef.current.style.transform = ''
-      panelRef.current.style.transition = 'transform 0.25s ease'
-      setTimeout(() => { if (panelRef.current) panelRef.current.style.transition = '' }, 260)
+    function onTouchMove(e: TouchEvent) {
+      if (!state.current.dragging) return
+      const dy = (e.touches[0].clientY - state.current.startY) * DAMPING
+      if (dy > 0) {
+        e.preventDefault()   // block pull-to-refresh / overscroll
+        panel.style.transform = `translateY(${dy}px)`
+        panel.style.transition = 'none'
+      }
     }
-  }, [onClose])
+    function onTouchEnd(e: TouchEvent) {
+      if (!state.current.dragging) return
+      state.current.dragging = false
+      const dy = e.changedTouches[0].clientY - state.current.startY
+      if (dy > CLOSE_THRESHOLD) {
+        panel.style.transform = ''
+        panel.style.transition = ''
+        onCloseRef.current()
+      } else {
+        panel.style.transform = ''
+        panel.style.transition = 'transform 0.25s ease'
+        setTimeout(() => { panel.style.transition = '' }, 260)
+      }
+    }
 
-  return { panelRef, handleProps: { onTouchStart, onTouchMove, onTouchEnd } }
+    handle.addEventListener('touchstart', onTouchStart, { passive: true })
+    handle.addEventListener('touchmove', onTouchMove, { passive: false })  // must be non-passive for preventDefault
+    handle.addEventListener('touchend', onTouchEnd, { passive: true })
+    return () => {
+      handle.removeEventListener('touchstart', onTouchStart)
+      handle.removeEventListener('touchmove', onTouchMove)
+      handle.removeEventListener('touchend', onTouchEnd)
+    }
+  }, [])  // stable refs — no deps needed
+
+  const handleClick = useCallback(() => onCloseRef.current(), [])
+
+  return { panelRef, handleRef, handleClick }
 }

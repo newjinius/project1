@@ -84,16 +84,16 @@ export default function AddStockPage() {
         note,
         priorityLevel: defaultPriorityParam ? (Number(defaultPriorityParam) as import('../db/types').PriorityLevel) : undefined,
       })
-      /* Navigate back to compartment or home */
+      /* Replace AddStock in history so back-button skips it */
       if (compartmentId && defaultStorageId) {
-        navigate(`/storage/${defaultStorageId}/compartment/${compartmentId}`)
+        navigate(`/storage/${defaultStorageId}/compartment/${compartmentId}`, { replace: true })
       } else {
         const target = compartments.find(c => c.id === compartmentId)
         if (target) {
           const storage = storages.find(s => s.id === target.storageId)
-          if (storage) navigate(`/storage/${storage.id}/compartment/${compartmentId}`)
-          else navigate('/')
-        } else navigate('/')
+          if (storage) navigate(`/storage/${storage.id}/compartment/${compartmentId}`, { replace: true })
+          else navigate('/', { replace: true })
+        } else navigate('/', { replace: true })
       }
       void lot
     } catch (e) {
