@@ -33,7 +33,7 @@ import AddStockPage from './pages/AddStock'
 import EditStockPage from './pages/EditStock'
 import SettingsPage from './pages/Settings'
 import LoginPage from './pages/Login'
-import { runAutoPriorityUpgrade } from './hooks/useStockLots'
+import { runAutoPriorityUpgrade, runIngredientIdBackfill } from './hooks/useStockLots'
 import styles from './App.module.css'
 
 function MigrationModal({ userId, onDone }: { userId: string; onDone: () => void }) {
@@ -86,6 +86,7 @@ function AppInner() {
 
   useEffect(() => {
     runAutoPriorityUpgrade()
+    runIngredientIdBackfill()
   }, [])
 
   /* Check if migration should be offered on first login */

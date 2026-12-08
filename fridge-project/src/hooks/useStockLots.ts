@@ -11,6 +11,7 @@ import { useAuth } from '../contexts/AuthContext'
 import type { StockLot, PriorityLevel, StockStatus } from '../db/types'
 import { nanoid } from '../utils/nanoid'
 import { getToday } from '../utils/date'
+import { findIngredientByName } from './useIngredients'
 
 export function useStockLots(compartmentId?: string): StockLot[] {
   const { user } = useAuth()
@@ -202,6 +203,27 @@ export async function runAutoPriorityUpgrade() {
       after: { priorityLevel: u.priorityLevel, prioritySource: 'auto' },
       recipeId: null, transactionId: nanoid(), actor: 'auto',
     })
+  }
+}
+
+// Back-fill ingredientId for lots that were saved before seed had the entry.
+// Runs once per session; skips lots that already have an id.
+export async function runIngredientIdBackfill() {
+  const { data: { user } } = await supabase.auth.getUser()
+  const lots = user
+    ? (await supabase.from('fridge_stock_lots').select('id, display_name').eq('user_id', user.id).is('ingredient_id', null)).data ?? []
+    : await db.stockLots.filter(l => !l.ingredientId).toArray()
+
+  for (const lot of lots) {
+    const name = (lot as { display_name?: string; displayName?: string }).display_name ?? (lot as { displayName?: string }).displayName
+    if (!name) continue
+    const match = findIngredientByName(name)
+    if (!match) continue
+    if (user) {
+      await supabase.from('fridge_stock_lots').update({ ingredient_id: match.id }).eq('id', lot.id)
+    } else {
+      await db.stockLots.update(lot.id, { ingredientId: match.id })
+    }
   }
 }
 
