@@ -189,6 +189,8 @@ export function recommendRecipes(
   const lotIdx = buildLotIndex(lots)
 
   const filtered = recipes.filter(recipe => {
+    // 재료 없는 레시피 제외
+    if (recipe.ingredients.length === 0) return false
     // Exclude if safety-needed lot is a required ingredient
     for (const ing of recipe.ingredients) {
       if (!ing.ingredientId) continue
