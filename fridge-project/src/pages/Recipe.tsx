@@ -4,6 +4,7 @@ import { db } from '../db'
 import { useStockLots } from '../hooks/useStockLots'
 import { useBasketLotIds } from '../hooks/useBasket'
 import { recommendRecipes, type RecommendType, type RecipeMatch } from '../lib/recipeEngine'
+import { useDragToClose } from '../hooks/useDragToClose'
 import type { Recipe, IngredientDef, AppSettings, StockLot } from '../db/types'
 import styles from './Recipe.module.css'
 
@@ -226,11 +227,12 @@ function RecipeDetail({ match, lots, onClose }: {
 }) {
   const { recipe, matches } = match
   const imgUrl = recipe.imageUrl?.replace('http://', 'https://')
+  const { panelRef, handleProps } = useDragToClose(onClose)
 
   return (
     <div className={styles.overlay} onClick={onClose}>
-      <div className={styles.detail} onClick={e => e.stopPropagation()}>
-        <div className={styles.detailHandle} />
+      <div className={styles.detail} ref={panelRef} onClick={e => e.stopPropagation()}>
+        <div className={styles.detailHandle} onClick={onClose} {...handleProps} />
 
         {/* Header */}
         {imgUrl && (
@@ -374,6 +376,7 @@ function AiPromptModal({ prompt, userRequest, onUserRequestChange, onClose }: {
   onClose: () => void
 }) {
   const [copied, setCopied] = useState(false)
+  const { panelRef, handleProps } = useDragToClose(onClose)
 
   async function handleCopy() {
     await navigator.clipboard.writeText(prompt)
@@ -383,8 +386,8 @@ function AiPromptModal({ prompt, userRequest, onUserRequestChange, onClose }: {
 
   return (
     <div className={styles.overlay} onClick={onClose}>
-      <div className={styles.aiModal} onClick={e => e.stopPropagation()}>
-        <div className={styles.detailHandle} />
+      <div className={styles.aiModal} ref={panelRef} onClick={e => e.stopPropagation()}>
+        <div className={styles.detailHandle} onClick={onClose} {...handleProps} />
         <h2 className={styles.aiTitle}>🤖 AI에게 물어보기</h2>
         <p className={styles.aiDesc}>현재 재료로 AI 프롬프트를 생성해요. 복사해서 ChatGPT 등에 붙여넣으세요.</p>
 

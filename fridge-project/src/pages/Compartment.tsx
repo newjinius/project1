@@ -21,6 +21,7 @@ import { useCategories } from '../hooks/useStorages'
 import type { StockLot, PriorityLevel } from '../db/types'
 import { formatDate, formatDaysRemaining, formatRegisteredAt } from '../utils/date'
 import { BasketIllustration, type BasketItem } from '../components/basket/BasketIllustration'
+import { useDragToClose } from '../hooks/useDragToClose'
 import styles from './Compartment.module.css'
 
 const PRIORITY_LABEL: Record<PriorityLevel, string> = {
@@ -75,6 +76,7 @@ export default function CompartmentPage() {
   const [search, setSearch] = useState('')
   const [filterCat, setFilterCat] = useState('')
   const [actionLot, setActionLot] = useState<StockLot | null>(null)
+  const { panelRef: sheetRef, handleProps: sheetHandleProps } = useDragToClose(() => setActionLot(null))
   const [isDragging, setIsDragging] = useState(false)
   const [basketPopupOpen, setBasketPopupOpen] = useState(false)
   const [newBasketItem, setNewBasketItem] = useState<string | null>(null)
@@ -332,8 +334,8 @@ export default function CompartmentPage() {
       {/* Unified action sheet */}
       {actionLot && (
         <div className={styles.overlay} onClick={() => setActionLot(null)}>
-          <div className={styles.sheet} onClick={e => e.stopPropagation()}>
-            <div className={styles.sheetHandle} />
+          <div className={styles.sheet} ref={sheetRef} onClick={e => e.stopPropagation()}>
+            <div className={styles.sheetHandle} onClick={() => setActionLot(null)} {...sheetHandleProps} />
             <div className={styles.sheetTitleRow}>
               <p className={styles.sheetTitle}>{actionLot.icon} {actionLot.displayName}</p>
               <Link

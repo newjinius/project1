@@ -198,6 +198,10 @@
   background: var(--color-border);
   border-radius: 2px;
   margin: 10px auto 0;
+  cursor: grab;
+  padding: 10px 24px;
+  box-sizing: content-box;
+  background-clip: content-box;
 }
 
 .detailImg {
