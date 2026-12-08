@@ -99,6 +99,34 @@ function parseMfdsIngredients(partsText, recipeTitle) {
     if (!line) continue
 
     if (isSectionHeader(line, recipeTitle)) {
+      // "•그룹명 : 재료1, 재료2" — 콜론 뒤에 재료가 인라인으로 붙은 경우
+      const inlineMatch = line.match(/^[·•●▶◆◇○□■\s]*(.+?)\s*[:：]\s*(.+)$/)
+      if (inlineMatch && /[\d,]/.test(inlineMatch[2])) {
+        // 그룹명 추출
+        const g = inlineMatch[1].trim()
+        currentGroup = (g && norm(g) !== norm(recipeTitle)) ? g : undefined
+        // 콜론 뒤 재료들을 현재 줄로 재처리
+        const inlineLine = inlineMatch[2]
+        const items = inlineLine.split(',')
+        for (const rawItem of items) {
+          const item = rawItem.trim()
+          if (!item) continue
+          const parsed = splitAmountFromName(item)
+          if (!parsed || !parsed.name || parsed.name.length > 20) continue
+          const ingredientId = matchIngredient(parsed.name)
+          const effectiveGroup = (currentGroup && norm(currentGroup) !== norm(recipeTitle)) ? currentGroup : undefined
+          ingredients.push({
+            raw: item, name: parsed.name,
+            ...(parsed.amountText ? { amountText: parsed.amountText } : {}),
+            ...(effectiveGroup ? { group: effectiveGroup } : {}),
+            role: effectiveGroup
+              ? (/(양념|소스|간장|된장|고추장|설탕|소금|식초|참기름|후추|청주|맛술)/.test(effectiveGroup) ? 'seasoning' : effectiveGroup === '고명' ? 'garnish' : 'sub')
+              : 'main',
+            ...(ingredientId ? { ingredientId } : {}),
+          })
+        }
+        continue
+      }
       // Extract group name: strip leading symbols, trailing colon
       const g = line.replace(/^[·•●▶◆◇○□■\s]+/, '').replace(/\s*:$/, '').trim()
       // Skip if the group name normalizes to the recipe title (title repeated as first line)
