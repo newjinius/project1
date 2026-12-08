@@ -1,21 +1,4 @@
 {
   "matchRate": 78.2,
-  "warnings": [
-    {
-      "id": "mfds:691",
-      "msg": "no ingredients parsed"
-    },
-    {
-      "id": "mfds:692",
-      "msg": "no ingredients parsed"
-    },
-    {
-      "id": "mfds:799",
-      "msg": "no ingredients parsed"
-    },
-    {
-      "id": "mfds:831",
-      "msg": "no ingredients parsed"
-    }
-  ]
+  "warnings": []
 }

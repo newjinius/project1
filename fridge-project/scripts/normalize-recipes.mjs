@@ -182,12 +182,81 @@ function parseMfdsSteps(row) {
 
 const warnings = []
 
+// 원본 API에 재료 데이터 없는 레시피 수동 보완
+const MANUAL_INGREDIENTS = {
+  '691': [
+    { name: '호박잎', role: 'main' },
+    { name: '다슬기살', role: 'main' },
+    { name: '달걀', role: 'sub' },
+    { name: '부추', role: 'sub' },
+    { name: '대파', role: 'sub' },
+    { name: '국멸치', role: 'sub' },
+    { name: '건다시마', role: 'sub' },
+    { name: '된장', role: 'seasoning' },
+    { name: '다진 마늘', role: 'seasoning' },
+  ],
+  '692': [
+    { name: '양배추', role: 'main' },
+    { name: '두부', role: 'main' },
+    { name: '다진 돼지고기', role: 'main' },
+    { name: '당근', role: 'sub' },
+    { name: '양파', role: 'sub' },
+    { name: '표고버섯', role: 'sub' },
+    { name: '대파', role: 'sub' },
+    { name: '밀가루', role: 'sub' },
+    { name: '참기름', role: 'seasoning' },
+    { name: '설탕', role: 'seasoning' },
+    { name: '소금', role: 'seasoning' },
+    { name: '후춧가루', role: 'seasoning' },
+    { name: '토마토케첩', role: 'seasoning' },
+    { name: '간장', role: 'seasoning' },
+    { name: '매실액', role: 'seasoning' },
+    { name: '다진 마늘', role: 'seasoning' },
+  ],
+  '799': [
+    { name: '밀가루', role: 'main' },
+    { name: '브로콜리', role: 'main' },
+    { name: '달걀', role: 'sub' },
+    { name: '우유', role: 'sub' },
+    { name: '버터', role: 'sub' },
+    { name: '그린빈', role: 'sub' },
+    { name: '당근', role: 'sub' },
+    { name: '양배추', role: 'sub' },
+    { name: '홍파프리카', role: 'sub' },
+    { name: '양파', role: 'sub' },
+    { name: '청고추', role: 'sub' },
+    { name: '실파', role: 'sub' },
+    { name: '파슬리', role: 'sub' },
+    { name: '닭육수', role: 'sub' },
+    { name: '카레가루', role: 'seasoning' },
+    { name: '식용유', role: 'seasoning' },
+  ],
+  '831': [
+    { name: '곤약', role: 'main' },
+    { name: '콩', role: 'main' },
+    { name: '마늘', role: 'sub' },
+    { name: '마늘쫑', role: 'sub' },
+    { name: '파프리카', role: 'sub' },
+    { name: '간장', role: 'seasoning' },
+    { name: '흑설탕', role: 'seasoning' },
+  ],
+}
+
 function parseMfdsRow(row) {
   const id = `mfds:${row.RCP_SEQ}`
   const title = row.RCP_NM?.trim()
   if (!title) return null
 
-  const ingredients = parseMfdsIngredients(row.RCP_PARTS_DTLS, title)
+  let ingredients = parseMfdsIngredients(row.RCP_PARTS_DTLS, title)
+  // 수동 보완
+  if (ingredients.length === 0 && MANUAL_INGREDIENTS[row.RCP_SEQ]) {
+    ingredients = MANUAL_INGREDIENTS[row.RCP_SEQ].map(ing => ({
+      raw: ing.name,
+      name: ing.name,
+      role: ing.role,
+      ...(matchIngredient(ing.name) ? { ingredientId: matchIngredient(ing.name) } : {}),
+    }))
+  }
   const steps = parseMfdsSteps(row)
   const tags = row.HASH_TAG ? row.HASH_TAG.split(/[,#\s]+/).filter(Boolean) : []
 
