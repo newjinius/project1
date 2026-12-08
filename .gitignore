@@ -43,11 +43,13 @@ next-env.d.ts
 # Playwright artifacts
 .playwright-mcp/
 
-# Screenshots / temp images
-*.png
-*.jpg
-*.jpeg
+# Screenshots / temp images (root level only)
+/*.png
+/*.jpg
+/*.jpeg
 
 # Nested git repos (tracked separately)
 daily-tracker/
 korean-history-study/
+
+.vercel
