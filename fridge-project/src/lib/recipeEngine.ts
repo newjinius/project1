@@ -155,7 +155,6 @@ export function scoreRecipe(
 
   // Reason strings
   const reasons: string[] = []
-  if (basketUsed > 0) reasons.push(`바구니 재료 ${basketUsed}개 사용`)
   const high = matches.filter(m => m.status === 'have' && m.lotId && lots.find(l => l.id === m.lotId && (l.priorityLevel === 3 || l.priorityLevel === 4)))
   if (high.length > 0) {
     const names = high.slice(0, 2).map(m => m.ingredient.name).join(', ')
