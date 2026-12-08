@@ -130,27 +130,20 @@ export function scoreRecipe(
   const total = scoringIngredients.length
   const matchRate = total > 0 ? (haveCount + substituteSemiCount) / total : 0
 
-  // Basket score: basket재료 사용수 / min(basket사이즈, 레시피냉털대상)
+  // Basket score: 내 바구니에서 얼마나 소진하는가 (절대량 기준)
   const basketSize = basketLotIds.size
-  const recipeColdItems = scoringIngredients.filter(ing => {
-    if (!ing.ingredientId) return false
-    const def = ingredientMap.get(ing.ingredientId)
-    return !def?.inventoryOnly
-  }).length
-  const basketScore = basketSize > 0 && recipeColdItems > 0
-    ? basketUsed / Math.min(basketSize, recipeColdItems)
-    : 0
+  const basketScore = basketSize > 0 ? basketUsed / basketSize : 0
 
   // Priority score
   const priorityScore = priorityCount > 0 ? prioritySum / priorityCount : 0
 
-  // Shopping minimization score
-  const shoppingScore = 1 / (1 + missingCount)
+  // Shopping minimization score — 부족 재료에 더 강한 패널티
+  const shoppingScore = Math.pow(0.6, missingCount)
 
   const weights = {
-    basket: 0.45,
-    stockMatch: 0.30,
-    priority: 0.15,
+    basket: 0.40,
+    stockMatch: 0.38,
+    priority: 0.12,
     minShopping: 0.10,
   }
 

@@ -24,6 +24,16 @@ export default function RecipePage() {
   const [aiPromptOpen, setAiPromptOpen] = useState(false)
   const [aiUserRequest, setAiUserRequest] = useState('')
 
+  // 뒤로가기로 overlay 닫기
+  useEffect(() => {
+    if (selected) {
+      window.history.pushState({ recipeOverlay: true }, '')
+      const handlePop = () => setSelected(null)
+      window.addEventListener('popstate', handlePop)
+      return () => window.removeEventListener('popstate', handlePop)
+    }
+  }, [selected])
+
   const lots = useStockLots()
   const basketIds = useBasketLotIds()
   const settings = useLiveQuery(() => db.settings.get(1))
@@ -151,7 +161,7 @@ export default function RecipePage() {
         <RecipeDetail
           match={selected}
           lots={lots}
-          onClose={() => setSelected(null)}
+          onClose={() => { window.history.back() }}
         />
       )}
 
