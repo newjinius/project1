@@ -13,6 +13,7 @@ export interface RecipeMatch {
   recipe: Recipe
   score: number
   basketUsed: number    // basket 재료 사용 수
+  haveCount: number     // 냉장고 재료 사용 수 (절대값)
   matchRate: number     // 0-1 보유율
   missingCount: number
   matches: IngredientMatch[]
@@ -169,7 +170,7 @@ export function scoreRecipe(
     reasons.push(`부족 재료 ${missingCount}개: ${missingNames}`)
   }
 
-  return { recipe, score, basketUsed, matchRate, missingCount, matches, reasons }
+  return { recipe, score, basketUsed, haveCount, matchRate, missingCount, matches, reasons }
 }
 
 export function recommendRecipes(

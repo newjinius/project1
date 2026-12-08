@@ -180,7 +180,7 @@ export default function RecipePage() {
 }
 
 function RecipeCard({ match, onClick }: { match: RecipeMatch; onClick: () => void }) {
-  const { recipe, basketUsed, matchRate, missingCount, reasons } = match
+  const { recipe, basketUsed, haveCount, matchRate, missingCount, reasons } = match
   const pct = Math.round(matchRate * 100)
   const imgUrl = recipe.imageUrl?.replace('http://', 'https://')
 
@@ -204,6 +204,7 @@ function RecipeCard({ match, onClick }: { match: RecipeMatch; onClick: () => voi
           <span className={styles.statMatch} style={{ '--pct': `${pct}%` } as React.CSSProperties}>
             보유 {pct}%
           </span>
+          {haveCount > 0 && <span className={styles.statHave}>🧊 {haveCount}개</span>}
           {basketUsed > 0 && <span className={styles.statBasket}>🧺 {basketUsed}개</span>}
           {missingCount > 0 && <span className={styles.statMissing}>부족 {missingCount}개</span>}
         </div>
