@@ -26,12 +26,14 @@ export default function RecipePage() {
 
   // 뒤로가기로 overlay 닫기
   useEffect(() => {
-    if (selected) {
-      window.history.pushState({ recipeOverlay: true }, '')
-      const handlePop = () => setSelected(null)
-      window.addEventListener('popstate', handlePop)
-      return () => window.removeEventListener('popstate', handlePop)
+    if (!selected) return
+    // React Router의 기존 state 보존하면서 overlay 마커 추가
+    window.history.pushState({ ...window.history.state, recipeOverlay: true }, '')
+    const handlePop = (e: PopStateEvent) => {
+      if (!e.state?.recipeOverlay) setSelected(null)
     }
+    window.addEventListener('popstate', handlePop)
+    return () => window.removeEventListener('popstate', handlePop)
   }, [selected])
 
   const lots = useStockLots()
