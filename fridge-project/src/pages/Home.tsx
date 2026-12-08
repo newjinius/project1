@@ -74,8 +74,8 @@ export default function HomePage() {
     if (!drag.current.active || !appRef.current) return
     e.preventDefault()
     const delta = e.pageX - drag.current.startX
-    if (Math.abs(delta) > 5) drag.current.moved = true
-    appRef.current.scrollLeft = drag.current.scrollLeft - delta
+    if (Math.abs(delta) > 10) drag.current.moved = true
+    appRef.current.scrollLeft = drag.current.scrollLeft - delta * 0.6
   }
   function onClickCapture(e: React.MouseEvent) {
     if (drag.current.moved) {

@@ -78,9 +78,13 @@ function splitAmountFromName(text) {
   const spaceDigit = t.match(/^(.+?)\s+(\d[\s\S]*)$/)
   if (spaceDigit) return { name: spaceDigit[1].trim(), amountText: spaceDigit[2].trim() }
 
-  // Keyword amounts at end
+  // Keyword amounts at end (with space)
   const kwMatch = t.match(/^(.+?)\s+(약간|적당량|소량|기호에\s*따라|한\s*꼬집|조금|약|½|¼|¾)(.*)$/)
   if (kwMatch) return { name: kwMatch[1].trim(), amountText: (kwMatch[2] + kwMatch[3]).trim() }
+
+  // Keyword amounts directly attached (no space): "소금적당량" → {name:"소금", amountText:"적당량"}
+  const kwNoSpace = t.match(/^(.{2,}?)(적당량|약간|소량|조금)$/)
+  if (kwNoSpace) return { name: kwNoSpace[1].trim(), amountText: kwNoSpace[2] }
 
   return { name: t, amountText: undefined }
 }

@@ -103,7 +103,7 @@
   padding: var(--space-5) var(--space-5) 32px;
   scroll-padding-left: var(--space-5);
   scrollbar-width: none;
-  scroll-snap-type: x mandatory;
+  scroll-snap-type: x proximity;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-x;
   cursor: grab;
@@ -306,8 +306,8 @@
   overflow: hidden;
   z-index: 4;
   pointer-events: none;
-  background: #EAC97A;
-  border-top: 1.5px solid rgba(255,255,255,0.30);
+  background: #F7E480;
+  border-top: 1.5px solid rgba(255,255,255,0.45);
   box-shadow: 0 3px 8px rgba(0,0,0,0.15);
 }
 .labelsInner {

@@ -977,7 +977,10 @@
       "name": "닭고기",
       "aliases": [
         "닭",
-        "생닭"
+        "생닭",
+        "닭고기살",
+        "닭살",
+        "닭고기(가슴살)"
       ],
       "category": "육류",
       "group": "닭고기",
@@ -1032,7 +1035,9 @@
       "aliases": [
         "칵테일새우",
         "냉동새우",
-        "생새우"
+        "생새우",
+        "새우살",
+        "칵테일새우살"
       ],
       "category": "수산물",
       "group": "갑각류",
@@ -1046,12 +1051,88 @@
       "review": "draft"
     },
     {
+      "id": "saeu_jeot",
+      "name": "새우젓",
+      "aliases": [
+        "새우젓갈",
+        "칵테일새우젓"
+      ],
+      "category": "소스·조미료",
+      "group": "젓갈류",
+      "icon": "🫙",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": true,
+      "stapleCandidate": true,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
       "id": "squid",
       "name": "오징어",
       "aliases": [],
       "category": "수산물",
       "group": "연체류",
       "icon": "🦑",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "octopus",
+      "name": "낙지",
+      "aliases": [
+        "작은낙지",
+        "세발낙지",
+        "주꾸미"
+      ],
+      "category": "수산물",
+      "group": "연체류",
+      "icon": "🐙",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "oyster",
+      "name": "굴",
+      "aliases": [
+        "석굴",
+        "굴살",
+        "생굴"
+      ],
+      "category": "수산물",
+      "group": "조개류",
+      "icon": "🦪",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [
+        "oyster_sauce"
+      ],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "scallop",
+      "name": "관자",
+      "aliases": [
+        "가리비관자",
+        "가리비"
+      ],
+      "category": "수산물",
+      "group": "조개류",
+      "icon": "🐚",
       "perishable": true,
       "formOf": null,
       "substitutes": [],
@@ -1168,7 +1249,8 @@
       "aliases": [
         "국물멸치",
         "볶음멸치",
-        "잔멸치"
+        "잔멸치",
+        "국멸치"
       ],
       "category": "수산물",
       "group": "건어물",
@@ -1219,7 +1301,10 @@
     {
       "id": "kelp",
       "name": "다시마",
-      "aliases": [],
+      "aliases": [
+        "건다시마",
+        "말린다시마"
+      ],
       "category": "수산물",
       "group": "해조류",
       "icon": "🟩",
@@ -1240,6 +1325,25 @@
       "category": "가공·냉동",
       "group": "수산가공",
       "icon": "🍢",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "imitation_crab",
+      "name": "게맛살",
+      "aliases": [
+        "맛살",
+        "크래미",
+        "크랩스틱"
+      ],
+      "category": "수산물",
+      "group": "가공품",
+      "icon": "🦀",
       "perishable": true,
       "formOf": null,
       "substitutes": [],
@@ -1361,6 +1465,25 @@
       "review": "draft"
     },
     {
+      "id": "red_bean",
+      "name": "팥",
+      "aliases": [
+        "팥앙금",
+        "팥소",
+        "붉은팥"
+      ],
+      "category": "곡물·두류",
+      "group": "두류",
+      "icon": "🫘",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
       "id": "soft_tofu",
       "name": "순두부",
       "aliases": [],
@@ -1415,7 +1538,10 @@
       "aliases": [
         "계란",
         "달걀흰자",
-        "달걀노른자"
+        "달걀노른자",
+        "계란노른자",
+        "계란흰자",
+        "달걀(노른자)"
       ],
       "category": "유제품·달걀",
       "group": "알류",
@@ -1747,9 +1873,52 @@
       "icon": "🫙",
       "perishable": false,
       "formOf": null,
-      "substitutes": ["doenjang"],
+      "substitutes": [
+        "doenjang"
+      ],
       "inventoryOnly": true,
       "stapleCandidate": true,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "wasabi",
+      "name": "와사비",
+      "aliases": [
+        "고추냉이",
+        "와사비소스",
+        "연와사비"
+      ],
+      "category": "소스·조미료",
+      "group": "소스류",
+      "icon": "🟢",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": true,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "mustard",
+      "name": "겨자",
+      "aliases": [
+        "연겨자",
+        "머스터드",
+        "홀그레인머스터드",
+        "겨자소스",
+        "머스터드소스",
+        "디종머스터드"
+      ],
+      "category": "소스·조미료",
+      "group": "소스류",
+      "icon": "🟡",
+      "perishable": false,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": true,
+      "stapleCandidate": false,
       "alwaysAvailable": false,
       "review": "draft"
     },
@@ -1788,7 +1957,9 @@
     {
       "id": "gochugaru",
       "name": "고춧가루",
-      "aliases": [],
+      "aliases": [
+        "고춧가루(반양념)"
+      ],
       "category": "소스·조미료",
       "group": "기본양념",
       "icon": "🌶️",
@@ -2459,7 +2630,11 @@
       "name": "홍고추",
       "aliases": [
         "붉은고추",
-        "빨간고추"
+        "빨간고추",
+        "실고추",
+        "건고추",
+        "마른고추",
+        "건홍고추"
       ],
       "category": "채소·과일",
       "group": "고추류",
@@ -2927,6 +3102,60 @@
       "aliases": [],
       "category": "채소·과일",
       "group": "잎채소",
+      "icon": "🌿",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "gosari",
+      "name": "고사리",
+      "aliases": [
+        "건고사리",
+        "삶은고사리"
+      ],
+      "category": "채소·과일",
+      "group": "나물류",
+      "icon": "🌿",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "bellflower_root",
+      "name": "도라지",
+      "aliases": [
+        "건도라지",
+        "도라지무침"
+      ],
+      "category": "채소·과일",
+      "group": "뿌리채소",
+      "icon": "🌱",
+      "perishable": true,
+      "formOf": null,
+      "substitutes": [],
+      "inventoryOnly": false,
+      "stapleCandidate": false,
+      "alwaysAvailable": false,
+      "review": "draft"
+    },
+    {
+      "id": "bamboo_shoot",
+      "name": "죽순",
+      "aliases": [
+        "죽순통조림",
+        "통조림죽순"
+      ],
+      "category": "채소·과일",
+      "group": "기타채소",
       "icon": "🌿",
       "perishable": true,
       "formOf": null,
