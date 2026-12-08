@@ -15,6 +15,8 @@ export function useDragToClose(onClose: () => void) {
     const handle = handleRef.current
     const panel = panelRef.current
     if (!handle || !panel) return
+    // panel is guaranteed non-null from here — cast to avoid TS closure narrowing failure
+    const p = panel as HTMLDivElement
 
     function onTouchStart(e: TouchEvent) {
       state.current = { startY: e.touches[0].clientY, dragging: true }
@@ -24,8 +26,8 @@ export function useDragToClose(onClose: () => void) {
       const dy = (e.touches[0].clientY - state.current.startY) * DAMPING
       if (dy > 0) {
         e.preventDefault()   // block pull-to-refresh / overscroll
-        panel.style.transform = `translateY(${dy}px)`
-        panel.style.transition = 'none'
+        p.style.transform = `translateY(${dy}px)`
+        p.style.transition = 'none'
       }
     }
     function onTouchEnd(e: TouchEvent) {
@@ -33,13 +35,13 @@ export function useDragToClose(onClose: () => void) {
       state.current.dragging = false
       const dy = e.changedTouches[0].clientY - state.current.startY
       if (dy > CLOSE_THRESHOLD) {
-        panel.style.transform = ''
-        panel.style.transition = ''
+        p.style.transform = ''
+        p.style.transition = ''
         onCloseRef.current()
       } else {
-        panel.style.transform = ''
-        panel.style.transition = 'transform 0.25s ease'
-        setTimeout(() => { panel.style.transition = '' }, 260)
+        p.style.transform = ''
+        p.style.transition = 'transform 0.25s ease'
+        setTimeout(() => { p.style.transition = '' }, 260)
       }
     }
 
