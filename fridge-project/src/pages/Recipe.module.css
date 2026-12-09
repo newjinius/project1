@@ -93,6 +93,55 @@
   cursor: pointer;
 }
 
+/* Custom ingredient picker */
+.customPicker {
+  padding: 8px 16px 4px;
+  border-bottom: 1px solid var(--color-border-light);
+  margin-bottom: 4px;
+}
+.customPickerLabel {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  margin: 0 0 8px;
+}
+.customPickerCount {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-sage-dark, #5a7a5a);
+}
+.customPickerChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 140px;
+  overflow-y: auto;
+}
+.customChip {
+  font-size: var(--font-size-xs);
+  padding: 5px 10px;
+  border-radius: var(--radius-full);
+  border: 1.5px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.customChipActive {
+  background: var(--color-sage);
+  border-color: var(--color-sage);
+  color: var(--color-text);
+  font-weight: var(--font-weight-medium);
+}
+.customClearBtn {
+  margin-top: 8px;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 2px 0;
+  text-decoration: underline;
+}
+
 /* Favorites filter row */
 .favFilterRow {
   padding: 0 16px 8px;

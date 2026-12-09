@@ -25,6 +25,7 @@ export default function RecipePage() {
   const [selected, setSelected] = useState<RecipeMatch | null>(null)
   const [visibleCount, setVisibleCount] = useState(30)
   const [favoritesOnly, setFavoritesOnly] = useState(false)
+  const [selectedIngIds, setSelectedIngIds] = useState<string[]>([])
   const [aiPromptOpen, setAiPromptOpen] = useState(false)
   const [aiUserRequest, setAiUserRequest] = useState('')
 
@@ -83,13 +84,28 @@ export default function RecipePage() {
 
   const matches = useMemo(() => {
     if (!recipes || loading) return []
-    return recommendRecipes(activeType, lots, basketIds, effectiveSettings, recipes, ingredientMap, undefined, 300)
-  }, [recipes, activeType, lots, basketIds, effectiveSettings, ingredientMap, loading])
+    const customIds = activeType === 'custom' && selectedIngIds.length > 0 ? selectedIngIds : undefined
+    return recommendRecipes(activeType, lots, basketIds, effectiveSettings, recipes, ingredientMap, customIds, 300)
+  }, [recipes, activeType, lots, basketIds, effectiveSettings, ingredientMap, loading, selectedIngIds])
+
+  // Unique ingredient options from fridge lots (for custom picker)
+  const customIngOptions = useMemo(() => {
+    const seen = new Set<string>()
+    const result: { id: string; name: string; icon: string }[] = []
+    for (const lot of lots) {
+      if (!lot.ingredientId || seen.has(lot.ingredientId)) continue
+      seen.add(lot.ingredientId)
+      const def = ingredientMap.get(lot.ingredientId)
+      result.push({ id: lot.ingredientId, name: lot.displayName, icon: def?.icon ?? lot.icon })
+    }
+    return result.sort((a, b) => a.name.localeCompare(b.name, 'ko'))
+  }, [lots, ingredientMap])
 
   // Reset counts/filters when tab changes
   useEffect(() => {
     setVisibleCount(30)
     setFavoritesOnly(false)
+    setSelectedIngIds([])
   }, [activeType])
 
   const favoriteIds = useMemo(
@@ -166,8 +182,41 @@ export default function RecipePage() {
         ))}
       </div>
 
+      {/* Custom ingredient picker */}
+      {activeType === 'custom' && (
+        <div className={styles.customPicker}>
+          <p className={styles.customPickerLabel}>
+            포함할 재료 선택 {selectedIngIds.length > 0 && <span className={styles.customPickerCount}>({selectedIngIds.length}개 선택됨)</span>}
+          </p>
+          <div className={styles.customPickerChips}>
+            {customIngOptions.map(opt => {
+              const active = selectedIngIds.includes(opt.id)
+              return (
+                <button
+                  key={opt.id}
+                  className={`${styles.customChip} ${active ? styles.customChipActive : ''}`}
+                  onClick={() => {
+                    setSelectedIngIds(prev =>
+                      active ? prev.filter(id => id !== opt.id) : [...prev, opt.id]
+                    )
+                    setVisibleCount(30)
+                  }}
+                >
+                  {opt.icon} {opt.name}
+                </button>
+              )
+            })}
+          </div>
+          {selectedIngIds.length > 0 && (
+            <button className={styles.customClearBtn} onClick={() => setSelectedIngIds([])}>
+              선택 초기화
+            </button>
+          )}
+        </div>
+      )}
+
       {/* Favorites-only toggle (shown only on non-favorites tabs) */}
-      {activeType !== 'favorites' && (
+      {activeType !== 'favorites' && activeType !== 'custom' && (
         <div className={styles.favFilterRow}>
           <button
             className={`${styles.favFilterBtn} ${favoritesOnly ? styles.favFilterBtnActive : ''}`}
@@ -186,6 +235,8 @@ export default function RecipePage() {
             <p className={styles.emptyHint}>
               {activeType === 'favorites' ? '레시피 카드의 ♡를 눌러 즐겨찾기에 추가하세요' :
                favoritesOnly ? '이 탭에서 즐겨찾기한 레시피가 없어요' :
+               activeType === 'custom' && selectedIngIds.length === 0 ? '위에서 포함할 재료를 선택하세요' :
+               activeType === 'custom' ? '선택한 재료를 모두 쓰는 레시피가 없어요' :
                activeType === 'basket' ? '냉털 바구니에 재료를 담아보세요' :
                activeType === 'noShopping' ? '더 많은 재료를 등록하면 보여요' :
                '다른 추천 유형을 시도해보세요'}
