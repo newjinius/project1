@@ -4,6 +4,7 @@ import { useStockLot, updateStockLot } from '../hooks/useStockLots'
 import type { StockLot } from '../db/types'
 import { useStorages, useCompartments, useCategories } from '../hooks/useStorages'
 import IngredientAutocomplete from '../components/IngredientAutocomplete'
+import { findIngredientByName } from '../hooks/useIngredients'
 import type { IngredientDef, DateKind, StockState, QuantityMode, CompartmentMode } from '../db/types'
 import styles from './AddStock.module.css'
 
@@ -67,7 +68,7 @@ export default function EditStockPage() {
     setSaving(true); setError('')
     try {
       await updateStockLot(lotId!, {
-        ingredientId: selectedIng?.id ?? lot?.ingredientId ?? null,
+        ingredientId: selectedIng?.id ?? lot?.ingredientId ?? findIngredientByName(name.trim())?.id ?? null,
         displayName: name.trim(),
         compartmentId,
         categoryId,

@@ -4,6 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db'
 import { addStockLot } from '../hooks/useStockLots'
 import IngredientAutocomplete from '../components/IngredientAutocomplete'
+import { findIngredientByName } from '../hooks/useIngredients'
 import type { IngredientDef } from '../db/types'
 import type { DateKind, StockState, QuantityMode, CompartmentMode } from '../db/types'
 import styles from './AddStock.module.css'
@@ -67,7 +68,7 @@ export default function AddStockPage() {
     setError('')
     try {
       const lot = await addStockLot({
-        ingredientId: selectedIng?.id ?? null,
+        ingredientId: selectedIng?.id ?? findIngredientByName(name.trim())?.id ?? null,
         displayName: name.trim(),
         compartmentId,
         categoryId,

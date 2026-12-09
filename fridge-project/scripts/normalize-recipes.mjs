@@ -145,14 +145,14 @@ function parseMfdsIngredients(partsText, recipeTitle) {
       if (!item) continue
 
       // "GroupLabel : ingredient amount" — strip group prefix if present
-      let inlineGroupOverride = undefined
+      // Also update currentGroup so subsequent lines inherit the group
       const colonPrefixMatch = item.match(/^([^:：\d]{1,20})\s*[:：]\s*(.+)$/)
       if (colonPrefixMatch) {
         const prefix = colonPrefixMatch[1].trim()
         const rest = colonPrefixMatch[2].trim()
         // Only treat as group if prefix doesn't match an ingredient itself
         if (rest && !matchIngredient(prefix)) {
-          inlineGroupOverride = prefix
+          currentGroup = (norm(prefix) !== norm(recipeTitle)) ? prefix : undefined
           item = rest
         }
       }
@@ -165,10 +165,7 @@ function parseMfdsIngredients(partsText, recipeTitle) {
       if (PSEUDO_LABELS.has(parsed.name)) continue
 
       const ingredientId = matchIngredient(parsed.name)
-      // Inline group takes priority, then current section group
-      const resolvedGroup = inlineGroupOverride ?? currentGroup
-      // Only use group if it's a semantic group (not the recipe title)
-      const effectiveGroup = (resolvedGroup && norm(resolvedGroup) !== norm(recipeTitle)) ? resolvedGroup : undefined
+      const effectiveGroup = (currentGroup && norm(currentGroup) !== norm(recipeTitle)) ? currentGroup : undefined
       const ing = {
         raw: item,
         name: parsed.name,
