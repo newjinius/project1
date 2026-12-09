@@ -131,6 +131,10 @@
   color: var(--color-text);
   font-weight: var(--font-weight-medium);
 }
+.customChipText {
+  border-style: dashed;
+  color: var(--color-text-muted);
+}
 .customClearBtn {
   margin-top: 8px;
   font-size: var(--font-size-xs);

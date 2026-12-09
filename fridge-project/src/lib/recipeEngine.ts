@@ -174,6 +174,8 @@ export function scoreRecipe(
   return { recipe, score, basketUsed, haveCount, matchRate, missingCount, matches, reasons }
 }
 
+function nospace(s: string) { return s.replace(/\s+/g, '').toLowerCase() }
+
 export function recommendRecipes(
   type: RecommendType,
   lots: StockLot[],
@@ -183,6 +185,7 @@ export function recommendRecipes(
   ingredientMap: Map<string, IngredientDef>,
   customIngredientIds?: string[],
   limit = 30,
+  customTextTerms?: string[],
 ): RecipeMatch[] {
   // Pre-filter
   const allergenSet = new Set(settings.allergens ?? [])
@@ -228,15 +231,26 @@ export function recommendRecipes(
     case 'fewMore':
       candidates = scored.filter(m => m.missingCount >= 1 && m.missingCount <= 2)
       break
-    case 'custom':
-      if (customIngredientIds && customIngredientIds.length > 0) {
-        candidates = scored.filter(m =>
-          customIngredientIds.every(id =>
+    case 'custom': {
+      const hasIdTerms = customIngredientIds && customIngredientIds.length > 0
+      const hasTextTerms = customTextTerms && customTextTerms.length > 0
+      if (hasIdTerms || hasTextTerms) {
+        candidates = scored.filter(m => {
+          const idOk = !hasIdTerms || customIngredientIds!.every(id =>
             m.matches.some(match => match.ingredient.ingredientId === id && (match.status === 'have' || match.status === 'substitute'))
           )
-        )
+          const textOk = !hasTextTerms || customTextTerms!.every(term => {
+            const t = nospace(term)
+            return m.recipe.ingredients.some(ing => {
+              const n = nospace(ing.name)
+              return n.includes(t) || t.includes(n)
+            })
+          })
+          return idOk && textOk
+        })
       }
       break
+    }
     case 'favorites':
       // No type filter — Recipe.tsx filters by favoriteIds after
       break

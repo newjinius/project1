@@ -4,6 +4,7 @@ import { db } from '../db'
 import { useStockLots } from '../hooks/useStockLots'
 import { useBasketLotIds } from '../hooks/useBasket'
 import { recommendRecipes, type RecommendType, type RecipeMatch } from '../lib/recipeEngine'
+import { findIngredientByName } from '../hooks/useIngredients'
 import { useDragToClose } from '../hooks/useDragToClose'
 import type { Recipe, IngredientDef, AppSettings, StockLot } from '../db/types'
 import styles from './Recipe.module.css'
@@ -82,24 +83,38 @@ export default function RecipePage() {
 
   const effectiveSettings = settings ?? defaultSettings
 
-  const matches = useMemo(() => {
-    if (!recipes || loading) return []
-    const customIds = activeType === 'custom' && selectedIngIds.length > 0 ? selectedIngIds : undefined
-    return recommendRecipes(activeType, lots, basketIds, effectiveSettings, recipes, ingredientMap, customIds, 300)
-  }, [recipes, activeType, lots, basketIds, effectiveSettings, ingredientMap, loading, selectedIngIds])
-
   // Unique ingredient options from fridge lots (for custom picker)
+  // Each option has a resolved ingredientId (may be null for unmatched lots)
   const customIngOptions = useMemo(() => {
-    const seen = new Set<string>()
-    const result: { id: string; name: string; icon: string }[] = []
+    const seenId = new Set<string>()
+    const seenName = new Set<string>()
+    const result: { resolvedId: string | null; name: string; icon: string }[] = []
     for (const lot of lots) {
-      if (!lot.ingredientId || seen.has(lot.ingredientId)) continue
-      seen.add(lot.ingredientId)
-      const def = ingredientMap.get(lot.ingredientId)
-      result.push({ id: lot.ingredientId, name: lot.displayName, icon: def?.icon ?? lot.icon })
+      const resolvedId = lot.ingredientId ?? findIngredientByName(lot.displayName)?.id ?? null
+      const key = resolvedId ?? lot.displayName.trim().toLowerCase()
+      if (resolvedId ? seenId.has(resolvedId) : seenName.has(key)) continue
+      if (resolvedId) seenId.add(resolvedId); else seenName.add(key)
+      const def = resolvedId ? ingredientMap.get(resolvedId) : undefined
+      result.push({ resolvedId, name: lot.displayName, icon: def?.icon ?? lot.icon })
     }
     return result.sort((a, b) => a.name.localeCompare(b.name, 'ko'))
   }, [lots, ingredientMap])
+
+  const matches = useMemo(() => {
+    if (!recipes || loading) return []
+    if (activeType === 'custom' && selectedIngIds.length > 0) {
+      // Split selected into ID-based and text-based
+      const idTerms: string[] = []
+      const textTerms: string[] = []
+      for (const key of selectedIngIds) {
+        if (key.startsWith('__text__')) textTerms.push(key.slice(8))
+        else idTerms.push(key)
+      }
+      return recommendRecipes(activeType, lots, basketIds, effectiveSettings, recipes, ingredientMap,
+        idTerms.length > 0 ? idTerms : undefined, 300, textTerms.length > 0 ? textTerms : undefined)
+    }
+    return recommendRecipes(activeType, lots, basketIds, effectiveSettings, recipes, ingredientMap, undefined, 300)
+  }, [recipes, activeType, lots, basketIds, effectiveSettings, ingredientMap, loading, selectedIngIds])
 
   // Reset counts/filters when tab changes
   useEffect(() => {
@@ -190,14 +205,15 @@ export default function RecipePage() {
           </p>
           <div className={styles.customPickerChips}>
             {customIngOptions.map(opt => {
-              const active = selectedIngIds.includes(opt.id)
+              const key = opt.resolvedId ?? `__text__${opt.name}`
+              const active = selectedIngIds.includes(key)
               return (
                 <button
-                  key={opt.id}
-                  className={`${styles.customChip} ${active ? styles.customChipActive : ''}`}
+                  key={key}
+                  className={`${styles.customChip} ${active ? styles.customChipActive : ''} ${!opt.resolvedId ? styles.customChipText : ''}`}
                   onClick={() => {
                     setSelectedIngIds(prev =>
-                      active ? prev.filter(id => id !== opt.id) : [...prev, opt.id]
+                      active ? prev.filter(id => id !== key) : [...prev, key]
                     )
                     setVisibleCount(30)
                   }}
