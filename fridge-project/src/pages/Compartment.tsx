@@ -72,7 +72,7 @@ export default function CompartmentPage() {
 
   const categories = useCategories()
   const basketIds = useBasketLotIds()
-  const [viewMode, setViewMode] = useState<'category' | 'priority'>('priority')
+  const [viewMode, setViewMode] = useState<'category' | 'priority' | 'deadline'>('priority')
   const [search, setSearch] = useState('')
   const [filterCat, setFilterCat] = useState('')
   const [actionLot, setActionLot] = useState<StockLot | null>(null)
@@ -212,6 +212,11 @@ export default function CompartmentPage() {
             className={`${styles.viewBtn} ${viewMode === 'category' ? styles.viewBtnActive : ''}`}
             onClick={() => setViewMode('category')}
           >카테고리별</button>
+          <button
+            role="tab" aria-selected={viewMode === 'deadline'}
+            className={`${styles.viewBtn} ${viewMode === 'deadline' ? styles.viewBtnActive : ''}`}
+            onClick={() => setViewMode('deadline')}
+          >기한별</button>
         </div>
         {viewMode === 'category' && (
           <>
@@ -267,6 +272,8 @@ export default function CompartmentPage() {
               })
             }}
           />
+        ) : viewMode === 'deadline' ? (
+          <DeadlineView lots={lots} basketIds={basketIds} onAction={setActionLot} />
         ) : filtered.length === 0 ? (
           <div className={styles.empty}><p>검색 결과 없음</p></div>
         ) : (
@@ -850,6 +857,54 @@ function SortableBasketListItem({ lot, onRemove }: { lot: StockLot; onRemove: ()
         aria-label={`${lot.displayName} 제거`}
       >×</button>
     </div>
+  )
+}
+
+/* ── Deadline View ── */
+
+const DEADLINE_GROUPS = [
+  { key: 'expired',  label: '🚨 기한 경과',  test: (d: number) => d < 0 },
+  { key: 'urgent',   label: '⚠️ 7일 이내',   test: (d: number) => d >= 0 && d <= 7 },
+  { key: 'soon',     label: '📅 15일 이내',  test: (d: number) => d >= 8 && d <= 14 },
+  { key: 'ok',       label: '✅ 여유 있음',  test: (d: number) => d >= 15 },
+]
+
+function DeadlineView({ lots, basketIds, onAction }: {
+  lots: StockLot[]
+  basketIds: Set<string>
+  onAction: (lot: StockLot) => void
+}) {
+  const withDate = lots
+    .filter(l => l.dateValue)
+    .map(l => ({ lot: l, daysLeft: Math.floor((new Date(l.dateValue!).getTime() - Date.now()) / 86400000) }))
+    .sort((a, b) => a.daysLeft - b.daysLeft)
+
+  if (withDate.length === 0) {
+    return (
+      <div className={styles.empty}>
+        <p>기한이 등록된 재료가 없습니다.</p>
+        <p style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)', marginTop: 4 }}>
+          재료 편집에서 소비기한 / 유통기한을 추가하세요.
+        </p>
+      </div>
+    )
+  }
+
+  return (
+    <>
+      {DEADLINE_GROUPS.map(g => {
+        const items = withDate.filter(({ daysLeft }) => g.test(daysLeft))
+        if (items.length === 0) return null
+        return (
+          <section key={g.key} className={styles.catSection}>
+            <h2 className={styles.catHeader}><span>{g.label}</span></h2>
+            {items.map(({ lot }) => (
+              <LotRow key={lot.id} lot={lot} inBasket={basketIds.has(lot.id)} onAction={() => onAction(lot)} />
+            ))}
+          </section>
+        )
+      })}
+    </>
   )
 }
 
