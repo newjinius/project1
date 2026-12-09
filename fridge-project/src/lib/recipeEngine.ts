@@ -74,6 +74,7 @@ export function scoreRecipe(
     const def = ing.ingredientId ? ingredientMap.get(ing.ingredientId) : undefined
     if (def?.alwaysAvailable) {
       matches.push({ ingredient: ing, status: 'always' })
+      if (ing.role !== 'garnish') haveCount++
       continue
     }
 

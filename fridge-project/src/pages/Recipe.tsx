@@ -22,6 +22,7 @@ export default function RecipePage() {
   const [loading, setLoading] = useState(true)
   const [activeType, setActiveType] = useState<RecommendType>('basket')
   const [selected, setSelected] = useState<RecipeMatch | null>(null)
+  const [visibleCount, setVisibleCount] = useState(30)
   const [aiPromptOpen, setAiPromptOpen] = useState(false)
   const [aiUserRequest, setAiUserRequest] = useState('')
 
@@ -80,8 +81,11 @@ export default function RecipePage() {
 
   const matches = useMemo(() => {
     if (!recipes || loading) return []
-    return recommendRecipes(activeType, lots, basketIds, effectiveSettings, recipes, ingredientMap)
+    return recommendRecipes(activeType, lots, basketIds, effectiveSettings, recipes, ingredientMap, undefined, 300)
   }, [recipes, activeType, lots, basketIds, effectiveSettings, ingredientMap, loading])
+
+  // Reset visible count when tab changes
+  useEffect(() => { setVisibleCount(30) }, [activeType])
 
   // AI prompt
   const aiPrompt = useMemo(() => {
@@ -153,9 +157,17 @@ export default function RecipePage() {
         ) : (
           <>
             <p className={styles.resultCount}>{matches.length}개 레시피</p>
-            {matches.map(m => (
+            {matches.slice(0, visibleCount).map(m => (
               <RecipeCard key={m.recipe.id} match={m} onClick={() => setSelected(m)} />
             ))}
+            {visibleCount < matches.length && (
+              <button
+                className={styles.loadMoreBtn}
+                onClick={() => setVisibleCount(v => v + 30)}
+              >
+                더보기 ({matches.length - visibleCount}개 남음)
+              </button>
+            )}
           </>
         )}
       </div>
