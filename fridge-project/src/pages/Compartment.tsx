@@ -301,6 +301,7 @@ export default function CompartmentPage() {
       {/* FAB */}
       <Link
         to={`/stock/add?compartmentId=${compartmentId}&storageId=${storageId}`}
+        replace
         className={`${styles.fab} ${isDragging ? styles.fabHidden : ''}`}
         aria-label="재료 추가"
         aria-hidden={isDragging}
