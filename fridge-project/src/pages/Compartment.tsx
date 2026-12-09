@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import { useNavigate, useParams, Link } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import {
-  DndContext, PointerSensor, TouchSensor, KeyboardSensor,
+  DndContext, MouseSensor, TouchSensor, KeyboardSensor,
   useSensor, useSensors, type DragEndEvent, type DragStartEvent,
   DragOverlay, useDroppable, pointerWithin, closestCenter, rectIntersection,
 } from '@dnd-kit/core'
@@ -438,8 +438,8 @@ function PriorityBoard({ lots, basketIds, onAction, showToast, onDragChange, onB
   const [dragNewItem, setDragNewItem] = useState<string | null>(null)
 
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 25 } }),
+    useSensor(MouseSensor, { activationConstraint: { distance: 8 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 500, tolerance: 5 } }),
     useSensor(KeyboardSensor),
   )
 
@@ -703,8 +703,8 @@ function BasketPopup({ onClose }: { onClose: () => void }) {
     .filter((l): l is StockLot => l !== undefined)
 
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 25 } }),
+    useSensor(MouseSensor, { activationConstraint: { distance: 8 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 500, tolerance: 5 } }),
   )
 
   async function handleDragEnd(event: DragEndEvent) {
