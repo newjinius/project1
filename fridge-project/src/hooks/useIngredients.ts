@@ -27,8 +27,12 @@ export function findIngredientById(id: string): IngredientDef | undefined {
 
 export function findIngredientByName(name: string): IngredientDef | undefined {
   const n = name.trim().toLowerCase()
+  const nn = nospace(n)
   return ingredients.find(
-    i => i.name.toLowerCase() === n || i.aliases.some(a => a.toLowerCase() === n)
+    i => i.name.toLowerCase() === n
+      || i.aliases.some(a => a.toLowerCase() === n)
+      || nospace(i.name) === nn
+      || i.aliases.some(a => nospace(a) === nn)
   )
 }
 
