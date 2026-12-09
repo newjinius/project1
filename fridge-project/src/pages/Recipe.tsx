@@ -165,7 +165,7 @@ export default function RecipePage() {
                 className={styles.loadMoreBtn}
                 onClick={() => setVisibleCount(v => v + 30)}
               >
-                더보기 ({matches.length - visibleCount}개 남음)
+                더보기 ({Math.min(visibleCount, matches.length)}/{matches.length})
               </button>
             )}
           </>
