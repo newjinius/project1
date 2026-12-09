@@ -2,6 +2,8 @@ import { useRef, useState, useEffect, useLayoutEffect } from 'react'
 import windowImg from '../assets/window4.png'
 import icSetting from '../assets/ic-setting2.png'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { db } from '../db'
 import { useStorages, useCompartments } from '../hooks/useStorages'
 import { useStockLots } from '../hooks/useStockLots'
 import StorageIllustration, { type CompartmentInfo } from '../components/storage/StorageIllustration'
@@ -12,6 +14,7 @@ import styles from './Home.module.css'
 
 export default function HomePage() {
   const location = useLocation()
+  const homeColors = useLiveQuery(() => db.settings.get(1).then(s => s?.homeColors), [])
   const storages = useStorages()
   const allCompartments = useCompartments()
   const allLots = useStockLots()
@@ -91,8 +94,14 @@ export default function HomePage() {
     appRef.current?.scrollBy({ left: 180, behavior: 'smooth' })
   }
 
+  const homeStyle = {
+    ...(homeColors?.wall && { '--home-wall': homeColors.wall }),
+    ...(homeColors?.floor && { '--home-floor': homeColors.floor }),
+    ...(homeColors?.baseboard && { '--home-baseboard': homeColors.baseboard }),
+  } as React.CSSProperties
+
   return (
-    <div className={styles.home}>
+    <div className={styles.home} style={homeStyle}>
       <header className={styles.header}>
         <div>
           <h1 className={styles.title}>우리 집 주방</h1>

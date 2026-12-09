@@ -74,7 +74,7 @@
   flex: 1;
   min-height: 0;
   position: relative;
-  background-color: #EDE7D5;
+  background-color: var(--home-wall, #EDE7D5);
   background-image:
     linear-gradient(rgba(165, 145, 110, 0.18) 1px, transparent 1px),
     linear-gradient(90deg, rgba(165, 145, 110, 0.18) 1px, transparent 1px);
@@ -172,7 +172,7 @@
 .groundSection {
   flex: 1;
   position: relative;
-  background: #C8955A;
+  background: var(--home-floor, #C8955A);
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -306,7 +306,7 @@
   overflow: hidden;
   z-index: 4;
   pointer-events: none;
-  background: #F7E480;
+  background: var(--home-baseboard, #F7E480);
   border-top: 1.5px solid rgba(255,255,255,0.45);
   box-shadow: 0 3px 8px rgba(0,0,0,0.15);
 }

@@ -102,6 +102,7 @@ export interface AppSettings {
     minShopping: number
   }
   favoriteRecipeIds?: string[]
+  homeColors?: { wall?: string; floor?: string; baseboard?: string }
 }
 
 export interface WeeklyGoal {
