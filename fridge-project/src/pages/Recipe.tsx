@@ -14,6 +14,7 @@ const TYPE_LABELS: Record<RecommendType, string> = {
   noShopping: '🏠 장보기 없이',
   fewMore: '🛒 한두 개만 더',
   custom: '🎯 재료 골라서',
+  favorites: '⭐ 즐겨찾기',
 }
 
 export default function RecipePage() {
@@ -23,6 +24,7 @@ export default function RecipePage() {
   const [activeType, setActiveType] = useState<RecommendType>('basket')
   const [selected, setSelected] = useState<RecipeMatch | null>(null)
   const [visibleCount, setVisibleCount] = useState(30)
+  const [favoritesOnly, setFavoritesOnly] = useState(false)
   const [aiPromptOpen, setAiPromptOpen] = useState(false)
   const [aiUserRequest, setAiUserRequest] = useState('')
 
@@ -84,8 +86,29 @@ export default function RecipePage() {
     return recommendRecipes(activeType, lots, basketIds, effectiveSettings, recipes, ingredientMap, undefined, 300)
   }, [recipes, activeType, lots, basketIds, effectiveSettings, ingredientMap, loading])
 
-  // Reset visible count when tab changes
-  useEffect(() => { setVisibleCount(30) }, [activeType])
+  // Reset counts/filters when tab changes
+  useEffect(() => {
+    setVisibleCount(30)
+    setFavoritesOnly(false)
+  }, [activeType])
+
+  const favoriteIds = useMemo(
+    () => new Set(settings?.favoriteRecipeIds ?? []),
+    [settings?.favoriteRecipeIds]
+  )
+
+  async function toggleFavorite(id: string) {
+    const favs = new Set(settings?.favoriteRecipeIds ?? [])
+    if (favs.has(id)) favs.delete(id); else favs.add(id)
+    await db.settings.update(1, { favoriteRecipeIds: [...favs] })
+  }
+
+  const displayedMatches = useMemo(() => {
+    if (activeType === 'favorites' || favoritesOnly) {
+      return matches.filter(m => favoriteIds.has(m.recipe.id))
+    }
+    return matches
+  }, [matches, activeType, favoritesOnly, favoriteIds])
 
   // AI prompt
   const aiPrompt = useMemo(() => {
@@ -143,29 +166,49 @@ export default function RecipePage() {
         ))}
       </div>
 
+      {/* Favorites-only toggle (shown only on non-favorites tabs) */}
+      {activeType !== 'favorites' && (
+        <div className={styles.favFilterRow}>
+          <button
+            className={`${styles.favFilterBtn} ${favoritesOnly ? styles.favFilterBtnActive : ''}`}
+            onClick={() => { setFavoritesOnly(v => !v); setVisibleCount(30) }}
+          >
+            {favoritesOnly ? '⭐ 즐겨찾기만 보는 중' : '⭐ 즐겨찾기만 보기'}
+          </button>
+        </div>
+      )}
+
       <div className="page-content">
-        {matches.length === 0 ? (
+        {displayedMatches.length === 0 ? (
           <div className={styles.empty}>
             <span className={styles.emptyIcon}>🍳</span>
             <p>조건에 맞는 레시피가 없어요</p>
             <p className={styles.emptyHint}>
-              {activeType === 'basket' ? '냉털 바구니에 재료를 담아보세요' :
+              {activeType === 'favorites' ? '레시피 카드의 ♡를 눌러 즐겨찾기에 추가하세요' :
+               favoritesOnly ? '이 탭에서 즐겨찾기한 레시피가 없어요' :
+               activeType === 'basket' ? '냉털 바구니에 재료를 담아보세요' :
                activeType === 'noShopping' ? '더 많은 재료를 등록하면 보여요' :
                '다른 추천 유형을 시도해보세요'}
             </p>
           </div>
         ) : (
           <>
-            <p className={styles.resultCount}>{matches.length}개 레시피</p>
-            {matches.slice(0, visibleCount).map(m => (
-              <RecipeCard key={m.recipe.id} match={m} onClick={() => setSelected(m)} />
+            <p className={styles.resultCount}>{displayedMatches.length}개 레시피</p>
+            {displayedMatches.slice(0, visibleCount).map(m => (
+              <RecipeCard
+                key={m.recipe.id}
+                match={m}
+                isFavorite={favoriteIds.has(m.recipe.id)}
+                onToggleFavorite={() => toggleFavorite(m.recipe.id)}
+                onClick={() => setSelected(m)}
+              />
             ))}
-            {visibleCount < matches.length && (
+            {visibleCount < displayedMatches.length && (
               <button
                 className={styles.loadMoreBtn}
                 onClick={() => setVisibleCount(v => v + 30)}
               >
-                더보기 ({Math.min(visibleCount, matches.length)}/{matches.length})
+                더보기 ({Math.min(visibleCount, displayedMatches.length)}/{displayedMatches.length})
               </button>
             )}
           </>
@@ -176,6 +219,8 @@ export default function RecipePage() {
         <RecipeDetail
           match={selected}
           lots={lots}
+          isFavorite={favoriteIds.has(selected.recipe.id)}
+          onToggleFavorite={() => toggleFavorite(selected.recipe.id)}
           onClose={() => { window.history.back() }}
         />
       )}
@@ -192,13 +237,27 @@ export default function RecipePage() {
   )
 }
 
-function RecipeCard({ match, onClick }: { match: RecipeMatch; onClick: () => void }) {
+function RecipeCard({ match, isFavorite, onToggleFavorite, onClick }: {
+  match: RecipeMatch
+  isFavorite?: boolean
+  onToggleFavorite?: () => void
+  onClick: () => void
+}) {
   const { recipe, basketUsed, haveCount, matchRate, missingCount, reasons } = match
   const pct = Math.round(matchRate * 100)
   const imgUrl = recipe.imageUrl?.replace('http://', 'https://')
 
   return (
     <div className={styles.card} onClick={onClick} role="button" tabIndex={0} onKeyDown={e => { if (e.key === 'Enter') onClick() }}>
+      {onToggleFavorite && (
+        <button
+          className={`${styles.favoriteBtn} ${isFavorite ? styles.favoriteBtnActive : ''}`}
+          onClick={e => { e.stopPropagation(); onToggleFavorite() }}
+          aria-label={isFavorite ? '즐겨찾기 해제' : '즐겨찾기 추가'}
+        >
+          {isFavorite ? '♥' : '♡'}
+        </button>
+      )}
       {imgUrl && (
         <div className={styles.cardImg}>
           <img src={imgUrl} alt="" loading="lazy" onError={e => { (e.target as HTMLImageElement).style.display = 'none' }} />
@@ -232,9 +291,11 @@ function RecipeCard({ match, onClick }: { match: RecipeMatch; onClick: () => voi
   )
 }
 
-function RecipeDetail({ match, lots, onClose }: {
+function RecipeDetail({ match, lots, isFavorite, onToggleFavorite, onClose }: {
   match: RecipeMatch
   lots: ReturnType<typeof useStockLots>
+  isFavorite?: boolean
+  onToggleFavorite?: () => void
   onClose: () => void
 }) {
   const { recipe, matches } = match
@@ -253,7 +314,18 @@ function RecipeDetail({ match, lots, onClose }: {
           </div>
         )}
         <div className={styles.detailHeader}>
-          <h2 className={styles.detailTitle}>{recipe.title}</h2>
+          <div className={styles.detailTitleRow}>
+            <h2 className={styles.detailTitle}>{recipe.title}</h2>
+            {onToggleFavorite && (
+              <button
+                className={`${styles.favoriteBtn} ${styles.favoriteBtnLg} ${isFavorite ? styles.favoriteBtnActive : ''}`}
+                onClick={onToggleFavorite}
+                aria-label={isFavorite ? '즐겨찾기 해제' : '즐겨찾기 추가'}
+              >
+                {isFavorite ? '♥' : '♡'}
+              </button>
+            )}
+          </div>
           <div className={styles.detailMeta}>
             {recipe.minutes && <span>⏱ {recipe.minutes}분</span>}
             {recipe.servings && <span>👥 {recipe.servings}인분</span>}

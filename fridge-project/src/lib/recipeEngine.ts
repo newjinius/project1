@@ -1,6 +1,6 @@
 import type { Recipe, RecipeIngredient, StockLot, AppSettings, IngredientDef } from '../db/types'
 
-export type RecommendType = 'basket' | 'priority' | 'noShopping' | 'fewMore' | 'custom'
+export type RecommendType = 'basket' | 'priority' | 'noShopping' | 'fewMore' | 'custom' | 'favorites'
 
 export interface IngredientMatch {
   ingredient: RecipeIngredient
@@ -236,6 +236,9 @@ export function recommendRecipes(
           )
         )
       }
+      break
+    case 'favorites':
+      // No type filter — Recipe.tsx filters by favoriteIds after
       break
   }
 

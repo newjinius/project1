@@ -101,6 +101,7 @@ export interface AppSettings {
     priority: number
     minShopping: number
   }
+  favoriteRecipeIds?: string[]
 }
 
 export interface WeeklyGoal {
