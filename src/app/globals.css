@@ -1,26 +1,121 @@
 @import "tailwindcss";
 
+/* ============================================================
+   CHAGOK Design System
+   ============================================================ */
+
+@theme {
+  /* Base palette */
+  --color-paper-cream:  #F7F3EC;
+  --color-soft-white:   #FFFDFA;
+  --color-ink-brown:    #594C40;
+  --color-muted-brown:  #9C8B76;
+  --color-warm-taupe:   #8D7962;
+  --color-paper-edge:   #E5DCD0;
+  --color-paper-dark:   #D4C9B8;
+
+  /* Sticker colors */
+  --color-butter-yellow: #F6E7BD;
+  --color-dusty-peach:   #F1D5CF;
+  --color-soft-blue:     #DCE7F3;
+  --color-muted-mint:    #DFE9D5;
+  --color-lavender:      #E5DDF0;
+  --color-caramel-beige: #EADAC6;
+  --color-soft-orange:   #F2D8B8;
+  --color-warm-gray:     #E7E5E0;
+
+  /* Typography */
+  --font-sans: 'Noto Sans KR', system-ui, -apple-system, sans-serif;
+
+  /* Spacing */
+  --spacing-safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: var(--color-paper-cream);
+  --foreground: var(--color-ink-brown);
+  --bottom-nav-height: 64px;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* Reset / Base */
+*, *::before, *::after {
+  box-sizing: border-box;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  height: 100%;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  min-height: 100%;
+  background-color: var(--color-paper-cream);
+  color: var(--color-ink-brown);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.6;
+}
+
+/* Safe area utilities */
+.pb-safe {
+  padding-bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px));
+}
+
+.pb-nav {
+  padding-bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 8px));
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-paper-edge);
+  border-radius: 2px;
+}
+
+/* Focus ring */
+:focus-visible {
+  outline: 2px solid var(--color-warm-taupe);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Tiptap editor reset */
+.tiptap {
+  outline: none;
+  line-height: 1.7;
+}
+.tiptap p {
+  margin: 0 0 0.25em;
+}
+.tiptap ul,
+.tiptap ol {
+  padding-left: 1.25em;
+  margin: 0.25em 0;
+}
+.tiptap strong { font-weight: 600; }
+.tiptap em { font-style: italic; }
+.tiptap u { text-decoration: underline; }
+.tiptap s { text-decoration: line-through; }
+.tiptap mark {
+  background-color: #FFF176;
+  color: inherit;
+  border-radius: 2px;
+  padding: 0 1px;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -1,0 +1,154 @@
+'use client'
+
+import { useOptimistic, useTransition, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import type { EntryWithStickers, Sticker } from '@/types'
+import { createEntry, deleteEntry, updateEntry } from '@/app/(main)/today/actions'
+import { addEntrySticker, removeEntrySticker, createSticker } from '@/app/(main)/stickers/actions'
+import Timeline from './Timeline'
+import QuickEntryComposer from './QuickEntryComposer'
+import StickerPicker from '@/components/sticker/StickerPicker'
+
+type OptAction =
+  | { type: 'add'; entry: EntryWithStickers }
+  | { type: 'delete'; id: string }
+  | { type: 'update'; id: string; text: string }
+  | { type: 'addSticker'; entryId: string; sticker: Sticker }
+  | { type: 'removeSticker'; entryId: string; stickerId: string }
+
+function reducer(state: EntryWithStickers[], action: OptAction): EntryWithStickers[] {
+  switch (action.type) {
+    case 'add':
+      return [...state, action.entry]
+    case 'delete':
+      return state.filter(e => e.id !== action.id)
+    case 'update':
+      return state.map(e => e.id === action.id ? { ...e, plain_text: action.text } : e)
+    case 'addSticker':
+      return state.map(e =>
+        e.id === action.entryId
+          ? { ...e, stickers: [...e.stickers, action.sticker] }
+          : e
+      )
+    case 'removeSticker':
+      return state.map(e =>
+        e.id === action.entryId
+          ? { ...e, stickers: e.stickers.filter(s => s.id !== action.stickerId) }
+          : e
+      )
+  }
+}
+
+interface Props {
+  entries: EntryWithStickers[]
+  allStickers: Sticker[]
+  selectedDateStr: string
+  timezone: string
+}
+
+export default function TodayClient({ entries, allStickers, selectedDateStr, timezone }: Props) {
+  const router = useRouter()
+  const [isPending, startTransition] = useTransition()      // create / delete
+  const [isUpdating, startUpdating] = useTransition()       // edit (separate so composer stays enabled)
+  const [isCreating, startCreating] = useTransition()
+  const [optimistic, dispatch] = useOptimistic(entries, reducer)
+  const [pickerEntryId, setPickerEntryId] = useState<string | null>(null)
+
+  const selectedEntry = pickerEntryId ? optimistic.find(e => e.id === pickerEntryId) : null
+
+  const handleCreate = (text: string, recordedAt: string, timezone: string) => {
+    const temp: EntryWithStickers = {
+      id: 'opt-' + Date.now(),
+      user_id: '',
+      content: {},
+      plain_text: text,
+      recorded_at: recordedAt,
+      recorded_timezone: timezone,
+      created_at: recordedAt,
+      updated_at: recordedAt,
+      stickers: [],
+    }
+    startTransition(async () => {
+      dispatch({ type: 'add', entry: temp })
+      const r = await createEntry(text, recordedAt, timezone)
+      if ('error' in r) console.error('createEntry:', r.error)
+      router.refresh()
+    })
+  }
+
+  const handleUpdate = (id: string, text: string) => {
+    startUpdating(async () => {
+      dispatch({ type: 'update', id, text })
+      const result = await updateEntry(id, text)
+      if ('error' in result) console.error('updateEntry failed:', result.error)
+      router.refresh()
+    })
+  }
+
+  const handleDelete = (id: string) => {
+    startTransition(async () => {
+      dispatch({ type: 'delete', id })
+      const r = await deleteEntry(id)
+      if ('error' in r) console.error('deleteEntry:', r.error)
+      router.refresh()
+    })
+  }
+
+  const handleAddSticker = (stickerId: string) => {
+    const entryId = pickerEntryId
+    if (!entryId) return
+    const sticker = allStickers.find(s => s.id === stickerId)
+    if (!sticker) return
+    startTransition(async () => {
+      dispatch({ type: 'addSticker', entryId, sticker })
+      await addEntrySticker(entryId, stickerId)
+      router.refresh()
+    })
+  }
+
+  const handleRemoveSticker = (stickerId: string) => {
+    const entryId = pickerEntryId
+    if (!entryId) return
+    startTransition(async () => {
+      dispatch({ type: 'removeSticker', entryId, stickerId })
+      await removeEntrySticker(entryId, stickerId)
+      router.refresh()
+    })
+  }
+
+  const handleCreateSticker = (name: string, iconKey: string, color: string) => {
+    startCreating(async () => {
+      await createSticker(name, iconKey, color)
+      router.refresh()
+    })
+  }
+
+  return (
+    <>
+      <Timeline
+        entries={optimistic}
+        onDelete={handleDelete}
+        onUpdate={handleUpdate}
+        onStickerOpen={setPickerEntryId}
+        timezone={timezone}
+      />
+      <QuickEntryComposer
+        selectedDateStr={selectedDateStr}
+        timezone={timezone}
+        onCreate={handleCreate}
+        isPending={isPending}
+      />
+      {selectedEntry && (
+        <StickerPicker
+          entry={selectedEntry}
+          allStickers={allStickers}
+          onAdd={handleAddSticker}
+          onRemove={handleRemoveSticker}
+          onClose={() => setPickerEntryId(null)}
+          onCreateSticker={handleCreateSticker}
+          isCreating={isCreating}
+        />
+      )}
+    </>
+  )
+}
