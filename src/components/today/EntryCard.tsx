@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect } from 'react'
 import type { EntryWithStickers } from '@/types'
 import { formatTimeInTimezone, dateStrInTimezone, localTimeISO } from '@/lib/utils/timezone'
-import { Trash2, Sticker, Pencil, Check, X, Clock, Copy } from 'lucide-react'
+import { Trash2, Sticker, Pencil, Check, X, Clock, Copy, MoreVertical } from 'lucide-react'
 import { cn } from '@/lib/utils/cn'
 import StickerChip from '@/components/sticker/StickerChip'
 import RichText from '@/components/ui/RichText'
@@ -20,7 +20,7 @@ interface Props {
 }
 
 export default function EntryCard({ entry, onDelete, onStickerOpen, onUpdate, onChangeTime, onCopied, timezone, isOptimistic }: Props) {
-  const [showActions, setShowActions] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
   const [isEditing, setIsEditing] = useState(false)
   const [isTimeEditing, setIsTimeEditing] = useState(false)
   const [editText, setEditText] = useState('')
@@ -52,7 +52,7 @@ export default function EntryCard({ entry, onDelete, onStickerOpen, onUpdate, on
   const startEdit = () => {
     setEditText(entry.plain_text)
     setIsEditing(true)
-    setShowActions(false)
+    setMenuOpen(false)
   }
 
   const cancelEdit = () => setIsEditing(false)
@@ -74,7 +74,7 @@ export default function EntryCard({ entry, onDelete, onStickerOpen, onUpdate, on
     setEditDate(dateStrInTimezone(entry.recorded_at, timezone))
     setEditTime(formatTimeInTimezone(entry.recorded_at, timezone))
     setIsTimeEditing(true)
-    setShowActions(false)
+    setMenuOpen(false)
   }
 
   const saveTimeEdit = () => {
@@ -89,8 +89,16 @@ export default function EntryCard({ entry, onDelete, onStickerOpen, onUpdate, on
     } catch {
       // clipboard 미지원/권한 거부 — 무시
     }
-    setShowActions(false)
+    setMenuOpen(false)
   }
+
+  // 메뉴 열렸을 때 Esc로 닫기
+  useEffect(() => {
+    if (!menuOpen) return
+    const h = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenuOpen(false) }
+    window.addEventListener('keydown', h)
+    return () => window.removeEventListener('keydown', h)
+  }, [menuOpen])
 
   return (
     <div
@@ -109,10 +117,7 @@ export default function EntryCard({ entry, onDelete, onStickerOpen, onUpdate, on
         </time>
 
         {/* Content */}
-        <div
-          className="flex-1 min-w-0"
-          onTouchEnd={() => !isOptimistic && !isEditing && setShowActions(v => !v)}
-        >
+        <div className="flex-1 min-w-0">
           {isEditing ? (
             <>
               <textarea
@@ -217,47 +222,50 @@ export default function EntryCard({ entry, onDelete, onStickerOpen, onUpdate, on
           )}
         </div>
 
-        {/* Action buttons (hidden while editing) */}
+        {/* 더보기 메뉴 (편집 중 숨김) */}
         {!isOptimistic && !isEditing && !isTimeEditing && (
-          <div className={cn(
-            'flex flex-col items-center gap-1 shrink-0 -mr-1 pt-0.5 transition-opacity',
-            showActions ? 'opacity-100' : 'opacity-0 group-hover:opacity-100',
-          )}>
+          <div className="relative shrink-0 -mr-1">
             <button
-              onClick={e => { e.stopPropagation(); startEdit() }}
-              className="p-1.5 rounded-xl text-muted-brown/40 hover:text-warm-taupe hover:bg-paper-cream/80 transition-colors"
-              aria-label="수정"
+              onClick={e => { e.stopPropagation(); setMenuOpen(v => !v) }}
+              className={cn(
+                'p-1.5 rounded-xl hover:text-warm-taupe hover:bg-paper-cream/80 transition-all',
+                menuOpen ? 'text-warm-taupe opacity-100' : 'text-muted-brown/40 opacity-60 group-hover:opacity-100',
+              )}
+              aria-label="더보기"
             >
-              <Pencil size={14} strokeWidth={1.5} />
+              <MoreVertical size={16} strokeWidth={1.5} />
             </button>
-            <button
-              onClick={e => { e.stopPropagation(); startTimeEdit() }}
-              className="p-1.5 rounded-xl text-muted-brown/40 hover:text-warm-taupe hover:bg-paper-cream/80 transition-colors"
-              aria-label="날짜·시간 변경"
-            >
-              <Clock size={14} strokeWidth={1.5} />
-            </button>
-            <button
-              onClick={e => { e.stopPropagation(); handleCopy() }}
-              className="p-1.5 rounded-xl text-muted-brown/40 hover:text-warm-taupe hover:bg-paper-cream/80 transition-colors"
-              aria-label="복사"
-            >
-              <Copy size={14} strokeWidth={1.5} />
-            </button>
-            <button
-              onClick={e => { e.stopPropagation(); onStickerOpen() }}
-              className="p-1.5 rounded-xl text-muted-brown/40 hover:text-warm-taupe hover:bg-paper-cream/80 transition-colors"
-              aria-label="스티커"
-            >
-              <Sticker size={14} strokeWidth={1.5} />
-            </button>
-            <button
-              onClick={e => { e.stopPropagation(); onDelete() }}
-              className="p-1.5 rounded-xl text-muted-brown/40 hover:text-red-400 hover:bg-red-50 transition-colors"
-              aria-label="삭제"
-            >
-              <Trash2 size={14} strokeWidth={1.5} />
-            </button>
+
+            {menuOpen && (
+              <>
+                {/* 바깥 클릭 닫기 */}
+                <div className="fixed inset-0 z-30" onClick={() => setMenuOpen(false)} />
+                <div className="absolute right-0 top-9 z-40 w-28 bg-soft-white rounded-xl border border-paper-edge shadow-lg py-1 overflow-hidden">
+                  {([
+                    { icon: Pencil, label: '수정', on: startEdit },
+                    { icon: Clock, label: '시간 변경', on: startTimeEdit },
+                    { icon: Copy, label: '복사', on: handleCopy },
+                    { icon: Sticker, label: '스티커', on: onStickerOpen },
+                  ] as const).map(({ icon: Icon, label, on }) => (
+                    <button
+                      key={label}
+                      onClick={e => { e.stopPropagation(); setMenuOpen(false); on() }}
+                      className="w-full flex items-center gap-2 px-3 py-2 text-[13px] text-ink-brown hover:bg-paper-cream/80 transition-colors"
+                    >
+                      <Icon size={14} strokeWidth={1.5} className="text-muted-brown shrink-0" />
+                      {label}
+                    </button>
+                  ))}
+                  <button
+                    onClick={e => { e.stopPropagation(); setMenuOpen(false); onDelete() }}
+                    className="w-full flex items-center gap-2 px-3 py-2 text-[13px] text-red-500 hover:bg-red-50 transition-colors border-t border-paper-edge/60"
+                  >
+                    <Trash2 size={14} strokeWidth={1.5} className="shrink-0" />
+                    삭제
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         )}
       </div>
