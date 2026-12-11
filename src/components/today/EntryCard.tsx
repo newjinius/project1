@@ -2,24 +2,30 @@
 
 import { useState, useRef, useEffect } from 'react'
 import type { EntryWithStickers } from '@/types'
-import { formatTimeInTimezone } from '@/lib/utils/timezone'
-import { Trash2, Sticker, Pencil, Check, X } from 'lucide-react'
+import { formatTimeInTimezone, dateStrInTimezone, localTimeISO } from '@/lib/utils/timezone'
+import { Trash2, Sticker, Pencil, Check, X, Clock, Copy } from 'lucide-react'
 import { cn } from '@/lib/utils/cn'
 import StickerChip from '@/components/sticker/StickerChip'
+import RichText from '@/components/ui/RichText'
 
 interface Props {
   entry: EntryWithStickers
   onDelete: () => void
   onStickerOpen: () => void
   onUpdate: (text: string) => void
+  onChangeTime: (recordedAtISO: string) => void
+  onCopied: () => void
   timezone: string
   isOptimistic?: boolean
 }
 
-export default function EntryCard({ entry, onDelete, onStickerOpen, onUpdate, timezone, isOptimistic }: Props) {
+export default function EntryCard({ entry, onDelete, onStickerOpen, onUpdate, onChangeTime, onCopied, timezone, isOptimistic }: Props) {
   const [showActions, setShowActions] = useState(false)
   const [isEditing, setIsEditing] = useState(false)
+  const [isTimeEditing, setIsTimeEditing] = useState(false)
   const [editText, setEditText] = useState('')
+  const [editDate, setEditDate] = useState('')
+  const [editTime, setEditTime] = useState('')
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
   // Focus + resize when edit mode opens
@@ -62,6 +68,28 @@ export default function EntryCard({ entry, onDelete, onStickerOpen, onUpdate, ti
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); saveEdit() }
     if (e.key === 'Escape') cancelEdit()
+  }
+
+  const startTimeEdit = () => {
+    setEditDate(dateStrInTimezone(entry.recorded_at, timezone))
+    setEditTime(formatTimeInTimezone(entry.recorded_at, timezone))
+    setIsTimeEditing(true)
+    setShowActions(false)
+  }
+
+  const saveTimeEdit = () => {
+    if (editDate && editTime) onChangeTime(localTimeISO(editDate, editTime, timezone))
+    setIsTimeEditing(false)
+  }
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(entry.plain_text)
+      onCopied()
+    } catch {
+      // clipboard 미지원/권한 거부 — 무시
+    }
+    setShowActions(false)
   }
 
   return (
@@ -120,9 +148,11 @@ export default function EntryCard({ entry, onDelete, onStickerOpen, onUpdate, ti
             </>
           ) : (
             entry.plain_text.trim() && (
-              <p className="text-ink-brown text-[15px] leading-relaxed whitespace-pre-wrap break-words">
-                {entry.plain_text}
-              </p>
+              <RichText
+                content={entry.content}
+                plainText={entry.plain_text}
+                className="text-ink-brown text-[15px] leading-relaxed"
+              />
             )
           )}
 
@@ -155,10 +185,40 @@ export default function EntryCard({ entry, onDelete, onStickerOpen, onUpdate, ti
               ))}
             </div>
           )}
+
+          {/* 날짜·시간 변경 패널 (§5) */}
+          {isTimeEditing && (
+            <div className="flex items-center gap-1.5 mt-2.5 flex-wrap">
+              <input
+                type="date"
+                value={editDate}
+                onChange={e => setEditDate(e.target.value)}
+                className="text-xs bg-paper-cream border border-paper-edge rounded-lg px-2 py-1 text-ink-brown outline-none"
+              />
+              <input
+                type="time"
+                value={editTime}
+                onChange={e => setEditTime(e.target.value)}
+                className="text-xs bg-paper-cream border border-paper-edge rounded-lg px-2 py-1 text-ink-brown outline-none"
+              />
+              <button
+                onClick={e => { e.stopPropagation(); saveTimeEdit() }}
+                className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-xl bg-warm-taupe text-soft-white hover:bg-ink-brown transition-colors"
+              >
+                <Check size={12} strokeWidth={2} />저장
+              </button>
+              <button
+                onClick={e => { e.stopPropagation(); setIsTimeEditing(false) }}
+                className="flex items-center gap-1 px-2.5 py-1.5 text-xs text-muted-brown hover:text-ink-brown rounded-xl hover:bg-paper-edge transition-colors"
+              >
+                <X size={12} strokeWidth={2} />취소
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Action buttons (hidden while editing) */}
-        {!isOptimistic && !isEditing && (
+        {!isOptimistic && !isEditing && !isTimeEditing && (
           <div className={cn(
             'flex flex-col items-center gap-1 shrink-0 -mr-1 pt-0.5 transition-opacity',
             showActions ? 'opacity-100' : 'opacity-0 group-hover:opacity-100',
@@ -169,6 +229,20 @@ export default function EntryCard({ entry, onDelete, onStickerOpen, onUpdate, ti
               aria-label="수정"
             >
               <Pencil size={14} strokeWidth={1.5} />
+            </button>
+            <button
+              onClick={e => { e.stopPropagation(); startTimeEdit() }}
+              className="p-1.5 rounded-xl text-muted-brown/40 hover:text-warm-taupe hover:bg-paper-cream/80 transition-colors"
+              aria-label="날짜·시간 변경"
+            >
+              <Clock size={14} strokeWidth={1.5} />
+            </button>
+            <button
+              onClick={e => { e.stopPropagation(); handleCopy() }}
+              className="p-1.5 rounded-xl text-muted-brown/40 hover:text-warm-taupe hover:bg-paper-cream/80 transition-colors"
+              aria-label="복사"
+            >
+              <Copy size={14} strokeWidth={1.5} />
             </button>
             <button
               onClick={e => { e.stopPropagation(); onStickerOpen() }}

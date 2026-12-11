@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { formatFullDateInTimezone, formatTimeInTimezone, dateStrInTimezone } from '@/lib/utils/timezone'
 import StickerChip from '@/components/sticker/StickerChip'
+import RichText from '@/components/ui/RichText'
 import type { EntryWithStickers } from '@/types'
 
 interface Props {
@@ -36,9 +37,19 @@ export default function SearchResultItem({ entry, query, timezone }: Props) {
         <span className="text-[11px] text-muted-brown">{formatFullDateInTimezone(entry.recorded_at, timezone)}</span>
         <span className="text-[11px] text-muted-brown/45">{formatTimeInTimezone(entry.recorded_at, timezone)}</span>
       </div>
-      <p className="text-ink-brown text-sm leading-relaxed line-clamp-4 whitespace-pre-wrap break-words">
-        {highlightText(entry.plain_text, query)}
-      </p>
+      {query.trim() ? (
+        // 검색 모드(§15): 키워드 하이라이트 우선 → plain_text 기준
+        <p className="text-ink-brown text-sm leading-relaxed line-clamp-4 whitespace-pre-wrap break-words">
+          {highlightText(entry.plain_text, query)}
+        </p>
+      ) : (
+        // 모아보기 모드(§12): 원본 리치 서식 유지
+        <RichText
+          content={entry.content}
+          plainText={entry.plain_text}
+          className="text-ink-brown text-sm leading-relaxed line-clamp-4"
+        />
+      )}
       {entry.stickers.length > 0 && (
         <div className="flex flex-wrap gap-1 mt-2.5">
           {entry.stickers.map(s => (

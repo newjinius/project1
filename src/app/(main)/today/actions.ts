@@ -98,6 +98,23 @@ export async function deleteEntry(id: string) {
   return { success: true }
 }
 
+// §5 기록 날짜·시간 변경. recordedAt만 수정하며 createdAt은 보존(§18).
+export async function updateEntryRecordedAt(id: string, recordedAt: string, timezone: string) {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return { error: 'Unauthorized' }
+
+  const { error } = await supabase
+    .from('entries')
+    .update({ recorded_at: recordedAt, recorded_timezone: timezone })
+    .eq('id', id)
+    .eq('user_id', user.id)
+
+  if (error) return { error: error.message }
+  revalidateEntryViews()
+  return { success: true }
+}
+
 export async function updateEntry(id: string, text: string) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()

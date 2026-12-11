@@ -9,10 +9,12 @@ interface Props {
   onDelete: (id: string) => void
   onStickerOpen: (id: string) => void
   onUpdate: (id: string, text: string) => void
+  onChangeTime: (id: string, recordedAtISO: string) => void
+  onCopied: () => void
   timezone: string
 }
 
-export default function Timeline({ entries, onDelete, onStickerOpen, onUpdate, timezone }: Props) {
+export default function Timeline({ entries, onDelete, onStickerOpen, onUpdate, onChangeTime, onCopied, timezone }: Props) {
   if (entries.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-center select-none">
@@ -34,6 +36,8 @@ export default function Timeline({ entries, onDelete, onStickerOpen, onUpdate, t
           onDelete={() => onDelete(entry.id)}
           onStickerOpen={() => onStickerOpen(entry.id)}
           onUpdate={(text) => onUpdate(entry.id, text)}
+          onChangeTime={(iso) => onChangeTime(entry.id, iso)}
+          onCopied={onCopied}
           timezone={timezone}
           isOptimistic={entry.id.startsWith('opt-')}
         />

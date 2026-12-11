@@ -1,11 +1,13 @@
 'use client'
 
+import { useState } from 'react'
 import Link from 'next/link'
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 import type { EntryWithStickers } from '@/types'
 import { formatFullDateInTimezone, formatTimeInTimezone, dateStrInTimezone } from '@/lib/utils/timezone'
 import StickerChip from '@/components/sticker/StickerChip'
-import { X, Shuffle, CalendarDays } from 'lucide-react'
+import RichText from '@/components/ui/RichText'
+import { X, Shuffle, CalendarDays, Package } from 'lucide-react'
 
 interface Props {
   entry: EntryWithStickers
@@ -17,6 +19,15 @@ interface Props {
 export default function DrawnMemoryCard({ entry, onClose, onRedraw, timezone }: Props) {
   const bgColor = entry.stickers[0]?.color ?? '#F6E7BD'
   const dateStr = dateStrInTimezone(entry.recorded_at, timezone)
+  const reduceMotion = useReducedMotion()
+  const [returning, setReturning] = useState(false)
+
+  // §11 다시 병에 넣기 — 메모지가 접혀 병으로 돌아가는 연출 후 닫기
+  const handleReturn = () => {
+    if (reduceMotion) { onClose(); return }
+    setReturning(true)
+    window.setTimeout(onClose, 440)
+  }
 
   return (
     <>
@@ -34,10 +45,15 @@ export default function DrawnMemoryCard({ entry, onClose, onRedraw, timezone }: 
       <div className="fixed inset-0 z-[60] flex items-center justify-center px-6 pointer-events-none">
         <motion.div
           className="relative max-w-sm w-full pointer-events-auto"
+          style={{ transformOrigin: '50% 100%' }}
           initial={{ scale: 0.65, y: 80, opacity: 0, rotate: -4 }}
-          animate={{ scale: 1, y: 0, opacity: 1, rotate: 0 }}
+          animate={
+            returning
+              ? { scale: 0.45, scaleY: 0.12, y: 360, opacity: 0, rotate: 3 }
+              : { scale: 1, scaleY: 1, y: 0, opacity: 1, rotate: 0 }
+          }
           exit={{ scale: 0.7, y: 60, opacity: 0, rotate: 4 }}
-          transition={{ type: 'spring', stiffness: 240, damping: 22 }}
+          transition={returning ? { duration: 0.42, ease: 'easeIn' } : { type: 'spring', stiffness: 240, damping: 22 }}
           onClick={e => e.stopPropagation()}
         >
           {/* Memo card */}
@@ -74,9 +90,11 @@ export default function DrawnMemoryCard({ entry, onClose, onRedraw, timezone }: 
             </div>
 
             {/* Content */}
-            <p className="text-ink-brown text-[15px] leading-[28px] whitespace-pre-wrap break-words min-h-[84px]">
-              {entry.plain_text}
-            </p>
+            <RichText
+              content={entry.content}
+              plainText={entry.plain_text}
+              className="text-ink-brown text-[15px] leading-[28px] min-h-[84px]"
+            />
 
             {/* Stickers */}
             {entry.stickers.length > 0 && (
@@ -89,7 +107,11 @@ export default function DrawnMemoryCard({ entry, onClose, onRedraw, timezone }: 
           </div>
 
           {/* Actions */}
-          <div className="flex justify-center items-center gap-2 mt-4">
+          <motion.div
+            className="flex flex-wrap justify-center items-center gap-2 mt-4"
+            animate={{ opacity: returning ? 0 : 1 }}
+            transition={{ duration: 0.15 }}
+          >
             <motion.button
               onClick={onRedraw}
               whileTap={{ scale: 0.95 }}
@@ -98,6 +120,13 @@ export default function DrawnMemoryCard({ entry, onClose, onRedraw, timezone }: 
               <Shuffle size={14} strokeWidth={1.5} />
               다시 뽑기
             </motion.button>
+            <button
+              onClick={handleReturn}
+              className="flex items-center gap-2 px-4 py-2.5 bg-soft-white/60 backdrop-blur-sm text-muted-brown text-sm font-medium rounded-2xl shadow-sm hover:bg-soft-white/90 transition-colors"
+            >
+              <Package size={14} strokeWidth={1.5} />
+              다시 병에 넣기
+            </button>
             <Link
               href={`/today?date=${dateStr}`}
               className="flex items-center gap-2 px-4 py-2.5 bg-soft-white/60 backdrop-blur-sm text-muted-brown text-sm font-medium rounded-2xl shadow-sm hover:bg-soft-white/90 transition-colors"
@@ -105,7 +134,7 @@ export default function DrawnMemoryCard({ entry, onClose, onRedraw, timezone }: 
               <CalendarDays size={14} strokeWidth={1.5} />
               그날로 가기
             </Link>
-          </div>
+          </motion.div>
         </motion.div>
       </div>
     </>

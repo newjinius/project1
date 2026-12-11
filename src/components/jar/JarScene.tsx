@@ -9,7 +9,7 @@ import { dateStrInTimezone } from '@/lib/utils/timezone'
 import StickerIcon from '@/components/sticker/StickerIcon'
 import DrawnMemoryCard from './DrawnMemoryCard'
 import CollectionView from './CollectionView'
-import HelpSheet from './HelpSheet'
+import StickerTutorial from './StickerTutorial'
 
 // Max 8 positions inside the jar SVG (viewBox 0 0 140 160). Fill: bottom → top
 const MEMO_POSITIONS = [
@@ -223,9 +223,9 @@ export default function JarScene({ entries, allStickers, timezone }: Props) {
         )}
       </AnimatePresence>
 
-      {/* Help sheet */}
+      {/* Help — 애니메이션 튜토리얼 (§13) */}
       <AnimatePresence>
-        {showHelp && <HelpSheet onClose={() => setShowHelp(false)} />}
+        {showHelp && <StickerTutorial onClose={() => setShowHelp(false)} />}
       </AnimatePresence>
     </>
   )

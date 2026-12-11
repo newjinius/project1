@@ -1,10 +1,10 @@
 'use client'
 
-import { useOptimistic, useTransition, useState } from 'react'
+import { useOptimistic, useTransition, useState, useRef, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { AnimatePresence } from 'framer-motion'
 import type { EntryWithStickers, Sticker } from '@/types'
-import { createEntry, deleteEntry, updateEntry, createAttachment } from '@/app/(main)/today/actions'
+import { createEntry, deleteEntry, updateEntry, updateEntryRecordedAt, createAttachment } from '@/app/(main)/today/actions'
 import { addEntrySticker, removeEntrySticker, createSticker } from '@/app/(main)/stickers/actions'
 import { createClient } from '@/lib/supabase/client'
 import { todayInTimezone, localNoonISO } from '@/lib/utils/timezone'
@@ -13,6 +13,7 @@ import QuickEntryComposer, { type PhotoDraft } from './QuickEntryComposer'
 import ExpandedEditor from './ExpandedEditor'
 import SaveToJarEffect from './SaveToJarEffect'
 import StickerPicker from '@/components/sticker/StickerPicker'
+import Toast, { type ToastState } from '@/components/ui/Toast'
 
 type OptAction =
   | { type: 'add'; entry: EntryWithStickers }
@@ -55,13 +56,18 @@ interface Props {
 export default function TodayClient({ entries, allStickers, selectedDateStr, timezone, userId }: Props) {
   const router = useRouter()
   const [isPending, startTransition] = useTransition()      // create / delete
-  const [isUpdating, startUpdating] = useTransition()       // edit (separate so composer stays enabled)
+  const [, startUpdating] = useTransition()                 // edit (separate so composer stays enabled)
   const [isCreating, startCreating] = useTransition()
   const [optimistic, dispatch] = useOptimistic(entries, reducer)
   const [pickerEntryId, setPickerEntryId] = useState<string | null>(null)
   const [expand, setExpand] = useState<{ text: string } | null>(null)
   const [saveEffect, setSaveEffect] = useState<{ color: string } | null>(null)
+  const [toast, setToast] = useState<ToastState | null>(null)
+  const [deletingIds, setDeletingIds] = useState<Set<string>>(new Set())
+  const delTimers = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map())
 
+  // 삭제 대기중(Undo 창)인 기록은 타임라인에서 숨김
+  const visible = optimistic.filter(e => !deletingIds.has(e.id))
   const selectedEntry = pickerEntryId ? optimistic.find(e => e.id === pickerEntryId) : null
 
   const handleCreate = (text: string, recordedAt: string, tz: string, contentJson?: object, photos: PhotoDraft[] = []) => {
@@ -116,14 +122,51 @@ export default function TodayClient({ entries, allStickers, selectedDateStr, tim
     })
   }
 
-  const handleDelete = (id: string) => {
+  // 삭제: 즉시 서버 반영 대신 Undo 창(5s) 제공 (§5 "확인 또는 실행 취소")
+  const commitDelete = useCallback((id: string) => {
+    delTimers.current.delete(id)
     startTransition(async () => {
-      dispatch({ type: 'delete', id })
       const r = await deleteEntry(id)
       if ('error' in r) console.error('deleteEntry:', r.error)
+      setDeletingIds(prev => { const n = new Set(prev); n.delete(id); return n })
       router.refresh()
     })
+  }, [router])
+
+  const handleDelete = (id: string) => {
+    const existing = delTimers.current.get(id)
+    if (existing) clearTimeout(existing)
+    setDeletingIds(prev => new Set(prev).add(id))
+    delTimers.current.set(id, setTimeout(() => commitDelete(id), 5000))
+    setToast({
+      message: '기록을 삭제했어요',
+      actionLabel: '실행취소',
+      onAction: () => {
+        const t = delTimers.current.get(id)
+        if (t) clearTimeout(t)
+        delTimers.current.delete(id)
+        setDeletingIds(prev => { const n = new Set(prev); n.delete(id); return n })
+      },
+    })
   }
+
+  // 날짜·시간 변경 (§5)
+  const handleChangeTime = (id: string, recordedAtISO: string) => {
+    startUpdating(async () => {
+      const r = await updateEntryRecordedAt(id, recordedAtISO, timezone)
+      if ('error' in r) console.error('updateRecordedAt:', r.error)
+      router.refresh()
+    })
+    setToast({ message: '기록 시각을 변경했어요' })
+  }
+
+  // 언마운트 시 대기중 삭제를 서버에 확정 (Undo 창에 묻히지 않도록)
+  useEffect(() => {
+    const timers = delTimers.current
+    return () => {
+      timers.forEach((t, id) => { clearTimeout(t); void deleteEntry(id) })
+    }
+  }, [])
 
   const handleAddSticker = (stickerId: string) => {
     const entryId = pickerEntryId
@@ -167,10 +210,12 @@ export default function TodayClient({ entries, allStickers, selectedDateStr, tim
   return (
     <>
       <Timeline
-        entries={optimistic}
+        entries={visible}
         onDelete={handleDelete}
         onUpdate={handleUpdate}
         onStickerOpen={setPickerEntryId}
+        onChangeTime={handleChangeTime}
+        onCopied={() => setToast({ message: '기록을 복사했어요' })}
         timezone={timezone}
       />
       <QuickEntryComposer
@@ -204,6 +249,15 @@ export default function TodayClient({ entries, allStickers, selectedDateStr, tim
       {saveEffect && (
         <SaveToJarEffect color={saveEffect.color} onDone={() => setSaveEffect(null)} />
       )}
+      <AnimatePresence>
+        {toast && (
+          <Toast
+            key={toast.message + (toast.actionLabel ?? '')}
+            {...toast}
+            onDone={() => setToast(null)}
+          />
+        )}
+      </AnimatePresence>
     </>
   )
 }

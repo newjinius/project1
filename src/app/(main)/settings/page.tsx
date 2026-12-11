@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import AppHeader from '@/components/layout/AppHeader'
 import SignOutButton from '@/components/settings/SignOutButton'
+import DeleteAccountButton from '@/components/settings/DeleteAccountButton'
 import StickerManager from '@/components/settings/StickerManager'
 import PreferencesManager from '@/components/settings/PreferencesManager'
 import { DEFAULT_TIMEZONE } from '@/lib/utils/timezone'
@@ -43,8 +44,9 @@ export default async function SettingsPage() {
           <h2 className="text-xs font-semibold text-muted-brown uppercase tracking-wider mb-2 px-1">
             계정
           </h2>
-          <div className="bg-soft-white rounded-2xl border border-paper-edge">
+          <div className="bg-soft-white rounded-2xl border border-paper-edge divide-y divide-paper-edge/60">
             <SignOutButton />
+            <DeleteAccountButton />
           </div>
         </section>
       </div>
