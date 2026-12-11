@@ -2,18 +2,35 @@
 
 import { useRouter } from 'next/navigation'
 import { useCallback, useTransition, useState, useEffect, useRef } from 'react'
-import { Search, X } from 'lucide-react'
+import { Search, X, Sparkles, ArrowDownNarrowWide, ArrowUpNarrowWide } from 'lucide-react'
 import { cn } from '@/lib/utils/cn'
-import type { EntryWithStickers } from '@/types'
+import type { EntryWithStickers, Sticker } from '@/types'
+import StickerIcon from '@/components/sticker/StickerIcon'
 import SearchResultItem from './SearchResultItem'
 
 interface Props {
   initialQuery: string
   entries: EntryWithStickers[]
+  allStickers: Sticker[]
+  activeStickerId: string
+  jarOnly: boolean
+  sort: 'asc' | 'desc'
   timezone: string
 }
 
-export default function SearchClient({ initialQuery, entries, timezone }: Props) {
+function buildUrl(opts: { q: string; st: string; jar: boolean; sort: 'asc' | 'desc' }): string {
+  const p = new URLSearchParams()
+  if (opts.q.trim()) p.set('q', opts.q.trim())
+  if (opts.st) p.set('st', opts.st)
+  if (opts.jar) p.set('jar', '1')
+  if (opts.sort === 'asc') p.set('sort', 'asc')
+  const qs = p.toString()
+  return qs ? `/search?${qs}` : '/search'
+}
+
+export default function SearchClient({
+  initialQuery, entries, allStickers, activeStickerId, jarOnly, sort, timezone,
+}: Props) {
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
   const [value, setValue] = useState(initialQuery)
@@ -23,29 +40,28 @@ export default function SearchClient({ initialQuery, entries, timezone }: Props)
     return () => { if (debounceRef.current) clearTimeout(debounceRef.current) }
   }, [])
 
-  const updateSearch = useCallback((q: string) => {
-    startTransition(() => {
-      if (q.trim()) {
-        router.replace(`/search?q=${encodeURIComponent(q.trim())}`)
-      } else {
-        router.replace('/search')
-      }
-    })
+  const go = useCallback((url: string) => {
+    startTransition(() => router.replace(url))
   }, [router])
+
+  const current = { q: value, st: activeStickerId, jar: jarOnly, sort }
 
   const handleChange = (v: string) => {
     setValue(v)
     if (debounceRef.current) clearTimeout(debounceRef.current)
-    debounceRef.current = setTimeout(() => updateSearch(v), 350)
+    debounceRef.current = setTimeout(() => go(buildUrl({ ...current, q: v })), 350)
   }
 
-  const handleClear = () => {
-    setValue('')
-    router.replace('/search')
-  }
+  const toggleSticker = (id: string) =>
+    go(buildUrl({ ...current, st: activeStickerId === id ? '' : id, jar: false }))
+  const toggleJar = () => go(buildUrl({ ...current, jar: !jarOnly, st: '' }))
+  const toggleSort = () => go(buildUrl({ ...current, sort: sort === 'desc' ? 'asc' : 'desc' }))
+
+  const hasCriteria = value.trim() || activeStickerId || jarOnly
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3">
+      {/* Search box */}
       <div className={cn(
         'flex items-center gap-2 px-4 py-3 bg-soft-white rounded-2xl border border-paper-edge transition-opacity',
         isPending ? 'opacity-60' : '',
@@ -60,22 +76,66 @@ export default function SearchClient({ initialQuery, entries, timezone }: Props)
           className="flex-1 bg-transparent text-ink-brown text-sm outline-none placeholder:text-muted-brown/45"
         />
         {value && (
-          <button
-            onClick={handleClear}
-            className="p-0.5 rounded-full hover:bg-paper-edge transition-colors"
-            aria-label="검색어 지우기"
-          >
+          <button onClick={() => handleChange('')} className="p-0.5 rounded-full hover:bg-paper-edge transition-colors" aria-label="검색어 지우기">
             <X size={14} className="text-muted-brown" />
           </button>
         )}
       </div>
 
-      {!value.trim() ? (
-        <p className="text-center text-muted-brown/55 text-sm pt-12">키워드를 입력하세요</p>
+      {/* Filters */}
+      <div className="flex flex-col gap-2">
+        {/* 기억병만 + 정렬 */}
+        <div className="flex items-center justify-between gap-2">
+          <button
+            onClick={toggleJar}
+            className={cn(
+              'flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition-colors',
+              jarOnly ? 'bg-warm-taupe text-soft-white border-warm-taupe' : 'text-muted-brown border-paper-edge hover:border-paper-dark',
+            )}
+          >
+            <Sparkles size={13} strokeWidth={1.5} />
+            기억병만
+          </button>
+          <button
+            onClick={toggleSort}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs text-muted-brown border border-paper-edge hover:border-paper-dark transition-colors"
+          >
+            {sort === 'desc' ? <ArrowUpNarrowWide size={13} strokeWidth={1.5} /> : <ArrowDownNarrowWide size={13} strokeWidth={1.5} />}
+            {sort === 'desc' ? '최신순' : '오래된순'}
+          </button>
+        </div>
+
+        {/* 스티커 필터 */}
+        {allStickers.length > 0 && (
+          <div className="flex gap-1.5 overflow-x-auto pb-1 -mx-1 px-1">
+            {allStickers.map(s => {
+              const active = activeStickerId === s.id
+              return (
+                <button
+                  key={s.id}
+                  onClick={() => toggleSticker(s.id)}
+                  className={cn(
+                    'flex items-center gap-1 pl-1 pr-2.5 py-1 rounded-full border text-xs font-medium shrink-0 transition-all',
+                    active ? 'border-ink-brown/40 ring-1 ring-ink-brown/20' : 'border-paper-edge hover:border-paper-dark',
+                  )}
+                  style={active ? { backgroundColor: s.color + '99' } : {}}
+                >
+                  <span className="w-5 h-5 rounded-full flex items-center justify-center" style={{ backgroundColor: s.color }}>
+                    <StickerIcon iconKey={s.icon_key} size={11} />
+                  </span>
+                  <span className="text-ink-brown">{s.name}</span>
+                </button>
+              )
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Results */}
+      {!hasCriteria ? (
+        <p className="text-center text-muted-brown/55 text-sm pt-12">키워드나 스티커로 찾아보세요</p>
       ) : entries.length === 0 ? (
-        <p className="text-center text-muted-brown/55 text-sm pt-12">
-          &apos;{value.trim()}&apos;에 대한 결과가 없어요
-        </p>
+        <p className="text-center text-muted-brown/55 text-sm pt-12">조건에 맞는 기록이 없어요</p>
       ) : (
         <div className="flex flex-col gap-2">
           <p className="text-xs text-muted-brown/70 px-1">{entries.length}개 기록</p>
