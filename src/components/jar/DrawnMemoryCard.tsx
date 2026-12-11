@@ -1,10 +1,11 @@
 'use client'
 
+import Link from 'next/link'
 import { motion } from 'framer-motion'
 import type { EntryWithStickers } from '@/types'
-import { formatFullDateInTimezone, formatTimeInTimezone } from '@/lib/utils/timezone'
+import { formatFullDateInTimezone, formatTimeInTimezone, dateStrInTimezone } from '@/lib/utils/timezone'
 import StickerChip from '@/components/sticker/StickerChip'
-import { X, Shuffle } from 'lucide-react'
+import { X, Shuffle, CalendarDays } from 'lucide-react'
 
 interface Props {
   entry: EntryWithStickers
@@ -15,6 +16,7 @@ interface Props {
 
 export default function DrawnMemoryCard({ entry, onClose, onRedraw, timezone }: Props) {
   const bgColor = entry.stickers[0]?.color ?? '#F6E7BD'
+  const dateStr = dateStrInTimezone(entry.recorded_at, timezone)
 
   return (
     <>
@@ -86,8 +88,8 @@ export default function DrawnMemoryCard({ entry, onClose, onRedraw, timezone }: 
             )}
           </div>
 
-          {/* Redraw */}
-          <div className="flex justify-center mt-4">
+          {/* Actions */}
+          <div className="flex justify-center items-center gap-2 mt-4">
             <motion.button
               onClick={onRedraw}
               whileTap={{ scale: 0.95 }}
@@ -96,6 +98,13 @@ export default function DrawnMemoryCard({ entry, onClose, onRedraw, timezone }: 
               <Shuffle size={14} strokeWidth={1.5} />
               다시 뽑기
             </motion.button>
+            <Link
+              href={`/today?date=${dateStr}`}
+              className="flex items-center gap-2 px-4 py-2.5 bg-soft-white/60 backdrop-blur-sm text-muted-brown text-sm font-medium rounded-2xl shadow-sm hover:bg-soft-white/90 transition-colors"
+            >
+              <CalendarDays size={14} strokeWidth={1.5} />
+              그날로 가기
+            </Link>
           </div>
         </motion.div>
       </div>

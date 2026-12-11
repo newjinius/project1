@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion, AnimatePresence, useAnimationControls, useReducedMotion } from 'framer-motion'
 import type { EntryWithStickers, Sticker } from '@/types'
 import { Shuffle, Settings2, Layers } from 'lucide-react'
 import { dateStrInTimezone } from '@/lib/utils/timezone'
@@ -36,6 +36,8 @@ export default function JarScene({ entries, allStickers, timezone }: Props) {
   const [drawn, setDrawn] = useState<EntryWithStickers | null>(null)
   const [drawPool, setDrawPool] = useState<EntryWithStickers[]>(entries)
   const [collection, setCollection] = useState<Collection>(null)
+  const jarControls = useAnimationControls()
+  const reduceMotion = useReducedMotion()
 
   // Count of jar entries per sticker (only stickers that actually appear)
   const stickerCounts = useMemo(() => {
@@ -58,7 +60,13 @@ export default function JarScene({ entries, allStickers, timezone }: Props) {
     const avoid = pool.length > 1 ? pool.filter(e => e.id !== drawn?.id) : pool
     const pick = avoid[Math.floor(Math.random() * avoid.length)]
     setDrawPool(pool)
-    setDrawn(pick)
+    if (reduceMotion) {
+      setDrawn(pick)
+      return
+    }
+    // 유리병 흔들림 → 메모가 나오는 듯한 연출 후 카드 표시
+    jarControls.start({ rotate: [0, -4, 4, -3, 3, -1, 0], transition: { duration: 0.55 } })
+    window.setTimeout(() => setDrawn(pick), 320)
   }
 
   const entriesForSticker = (s: Sticker) =>
@@ -71,7 +79,11 @@ export default function JarScene({ entries, allStickers, timezone }: Props) {
       <div className="flex flex-col items-center gap-5 w-full">
 
         {/* Jar SVG */}
-        <svg width="220" height="251" viewBox="0 0 140 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="기억병">
+        <motion.svg
+          width="220" height="251" viewBox="0 0 140 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="기억병"
+          animate={jarControls}
+          style={{ transformOrigin: '50% 90%' }}
+        >
           <path d="M28 60 Q26 68 26 80 L26 128 Q26 140 38 142 L102 142 Q114 142 114 128 L114 80 Q114 68 112 60 Z" fill="#EDE7DC" opacity="0.6" />
           {displayEntries.map((entry, i) => {
             const pos = MEMO_POSITIONS[i]
@@ -97,7 +109,7 @@ export default function JarScene({ entries, allStickers, timezone }: Props) {
           <rect x="49" y="88" width="42" height="22" rx="3" fill="#FFFDFA" opacity="0.55" />
           <line x1="54" y1="96" x2="86" y2="96" stroke="#C8BBAA" strokeWidth="1" />
           <line x1="54" y1="102" x2="82" y2="102" stroke="#C8BBAA" strokeWidth="1" />
-        </svg>
+        </motion.svg>
 
         {/* Count + start date */}
         <div className="text-center -mt-1">

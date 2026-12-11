@@ -10,6 +10,7 @@ import { todayInTimezone, localNoonISO } from '@/lib/utils/timezone'
 import Timeline from './Timeline'
 import QuickEntryComposer from './QuickEntryComposer'
 import ExpandedEditor from './ExpandedEditor'
+import SaveToJarEffect from './SaveToJarEffect'
 import StickerPicker from '@/components/sticker/StickerPicker'
 
 type OptAction =
@@ -57,6 +58,7 @@ export default function TodayClient({ entries, allStickers, selectedDateStr, tim
   const [optimistic, dispatch] = useOptimistic(entries, reducer)
   const [pickerEntryId, setPickerEntryId] = useState<string | null>(null)
   const [expand, setExpand] = useState<{ text: string } | null>(null)
+  const [saveEffect, setSaveEffect] = useState<{ color: string } | null>(null)
 
   const selectedEntry = pickerEntryId ? optimistic.find(e => e.id === pickerEntryId) : null
 
@@ -103,6 +105,9 @@ export default function TodayClient({ entries, allStickers, selectedDateStr, tim
     if (!entryId) return
     const sticker = allStickers.find(s => s.id === stickerId)
     if (!sticker) return
+    // 최초 부착(스티커 0→1)이면 기억병 담기 연출 (기획 §9)
+    const target = optimistic.find(e => e.id === entryId)
+    if (target && target.stickers.length === 0) setSaveEffect({ color: sticker.color })
     startTransition(async () => {
       dispatch({ type: 'addSticker', entryId, sticker })
       await addEntrySticker(entryId, stickerId)
@@ -170,6 +175,9 @@ export default function TodayClient({ entries, allStickers, selectedDateStr, tim
           />
         )}
       </AnimatePresence>
+      {saveEffect && (
+        <SaveToJarEffect color={saveEffect.color} onDone={() => setSaveEffect(null)} />
+      )}
     </>
   )
 }
