@@ -142,7 +142,7 @@ export default function QuickEntryComposer({ selectedDateStr, timezone, userId, 
         {photoError && <p className="text-[11px] text-red-400 mb-1.5 px-1">{photoError}</p>}
 
         <div className={cn(
-          'flex items-end gap-1.5 bg-soft-white rounded-2xl pl-2 pr-2 py-2',
+          'flex items-center gap-1.5 bg-soft-white rounded-2xl pl-2 pr-2 py-2',
           'border transition-all',
           text || photos.length ? 'border-paper-dark shadow-sm' : 'border-paper-edge'
         )}>
