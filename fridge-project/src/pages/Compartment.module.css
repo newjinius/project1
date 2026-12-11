@@ -353,6 +353,18 @@
   color: #fff;
 }
 
+.sheetDeleteBtn {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-xs);
+  color: #B85A52;
+  background: transparent;
+  border: 1px solid #E8C0BC;
+  text-align: center;
+}
+.sheetDeleteBtn:hover { background: #FDF0EF; }
+
 .sheetCancel {
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-md);

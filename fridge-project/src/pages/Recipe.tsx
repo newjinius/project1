@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useNavigate } from 'react-router-dom'
 import { db } from '../db'
 import { useStockLots } from '../hooks/useStockLots'
 import { useBasketLotIds } from '../hooks/useBasket'
@@ -9,26 +10,37 @@ import { useDragToClose } from '../hooks/useDragToClose'
 import type { Recipe, IngredientDef, AppSettings, StockLot } from '../db/types'
 import styles from './Recipe.module.css'
 
-const TYPE_LABELS: Record<RecommendType, string> = {
+type AllType = RecommendType | 'mine'
+
+const TYPE_LABELS: Record<AllType, string> = {
   basket: '🧺 바구니 중심',
   priority: '🔥 등급 중심',
   noShopping: '🏠 장보기 없이',
   fewMore: '🛒 한두 개만 더',
   custom: '🎯 재료 골라서',
   favorites: '⭐ 즐겨찾기',
+  mine: '📝 내 레시피',
 }
 
 export default function RecipePage() {
+  const navigate = useNavigate()
   const [recipes, setRecipes] = useState<Recipe[] | null>(null)
   const [ingredientMap, setIngredientMap] = useState<Map<string, IngredientDef>>(new Map())
   const [loading, setLoading] = useState(true)
-  const [activeType, setActiveType] = useState<RecommendType>('basket')
+  const [activeType, setActiveType] = useState<AllType>('basket')
   const [selected, setSelected] = useState<RecipeMatch | null>(null)
   const [visibleCount, setVisibleCount] = useState(30)
   const [favoritesOnly, setFavoritesOnly] = useState(false)
   const [selectedIngIds, setSelectedIngIds] = useState<string[]>([])
   const [aiPromptOpen, setAiPromptOpen] = useState(false)
   const [aiUserRequest, setAiUserRequest] = useState('')
+  const [cookToast, setCookToast] = useState<{ msg: string; onUndo?: () => void } | null>(null)
+
+  useEffect(() => {
+    if (!cookToast) return
+    const t = setTimeout(() => setCookToast(null), 5000)
+    return () => clearTimeout(t)
+  }, [cookToast])
 
   // 뒤로가기로 overlay 닫기
   useEffect(() => {
@@ -45,6 +57,7 @@ export default function RecipePage() {
   const lots = useStockLots()
   const basketIds = useBasketLotIds()
   const settings = useLiveQuery(() => db.settings.get(1))
+  const userRecipes = useLiveQuery(() => db.userRecipes.orderBy('createdAt').reverse().toArray(), [], [])
 
 
   // Lazy load recipe data
@@ -100,21 +113,29 @@ export default function RecipePage() {
     return result.sort((a, b) => a.name.localeCompare(b.name, 'ko'))
   }, [lots, ingredientMap])
 
+  const allRecipes = useMemo(() => {
+    if (!recipes) return []
+    return [...recipes, ...(userRecipes ?? [])]
+  }, [recipes, userRecipes])
+
   const matches = useMemo(() => {
     if (!recipes || loading) return []
+    if (activeType === 'mine') {
+      if (!userRecipes?.length) return []
+      return recommendRecipes('noShopping', lots, basketIds, effectiveSettings, userRecipes, ingredientMap, undefined, 300)
+    }
     if (activeType === 'custom' && selectedIngIds.length > 0) {
-      // Split selected into ID-based and text-based
       const idTerms: string[] = []
       const textTerms: string[] = []
       for (const key of selectedIngIds) {
         if (key.startsWith('__text__')) textTerms.push(key.slice(8))
         else idTerms.push(key)
       }
-      return recommendRecipes(activeType, lots, basketIds, effectiveSettings, recipes, ingredientMap,
+      return recommendRecipes(activeType, lots, basketIds, effectiveSettings, allRecipes, ingredientMap,
         idTerms.length > 0 ? idTerms : undefined, 300, textTerms.length > 0 ? textTerms : undefined)
     }
-    return recommendRecipes(activeType, lots, basketIds, effectiveSettings, recipes, ingredientMap, undefined, 300)
-  }, [recipes, activeType, lots, basketIds, effectiveSettings, ingredientMap, loading, selectedIngIds])
+    return recommendRecipes(activeType, lots, basketIds, effectiveSettings, allRecipes, ingredientMap, undefined, 300)
+  }, [recipes, activeType, lots, basketIds, effectiveSettings, ingredientMap, loading, selectedIngIds, userRecipes, allRecipes])
 
   // Reset counts/filters when tab changes
   useEffect(() => {
@@ -186,7 +207,7 @@ export default function RecipePage() {
 
       {/* Type chips */}
       <div className={styles.chips}>
-        {(Object.keys(TYPE_LABELS) as RecommendType[]).map(type => (
+        {(Object.keys(TYPE_LABELS) as AllType[]).map(type => (
           <button
             key={type}
             className={`${styles.chip} ${activeType === type ? styles.chipActive : ''}`}
@@ -196,6 +217,15 @@ export default function RecipePage() {
           </button>
         ))}
       </div>
+
+      {/* 내 레시피 add button */}
+      {activeType === 'mine' && (
+        <div className={styles.mineAddRow}>
+          <button className={styles.mineAddBtn} onClick={() => navigate('/recipe/new')}>
+            + 새 레시피 등록
+          </button>
+        </div>
+      )}
 
       {/* Custom ingredient picker */}
       {activeType === 'custom' && (
@@ -249,7 +279,8 @@ export default function RecipePage() {
             <span className={styles.emptyIcon}>🍳</span>
             <p>조건에 맞는 레시피가 없어요</p>
             <p className={styles.emptyHint}>
-              {activeType === 'favorites' ? '레시피 카드의 ♡를 눌러 즐겨찾기에 추가하세요' :
+              {activeType === 'mine' ? '아직 등록한 레시피가 없어요' :
+               activeType === 'favorites' ? '레시피 카드의 ♡를 눌러 즐겨찾기에 추가하세요' :
                favoritesOnly ? '이 탭에서 즐겨찾기한 레시피가 없어요' :
                activeType === 'custom' && selectedIngIds.length === 0 ? '위에서 포함할 재료를 선택하세요' :
                activeType === 'custom' ? '선택한 재료를 모두 쓰는 레시피가 없어요' :
@@ -268,6 +299,7 @@ export default function RecipePage() {
                 isFavorite={favoriteIds.has(m.recipe.id)}
                 onToggleFavorite={() => toggleFavorite(m.recipe.id)}
                 onClick={() => setSelected(m)}
+                onEdit={m.recipe.source.provider === 'user' ? () => navigate(`/recipe/user/${m.recipe.id}`) : undefined}
               />
             ))}
             {visibleCount < displayedMatches.length && (
@@ -289,7 +321,19 @@ export default function RecipePage() {
           isFavorite={favoriteIds.has(selected.recipe.id)}
           onToggleFavorite={() => toggleFavorite(selected.recipe.id)}
           onClose={() => { window.history.back() }}
+          onCookDone={(msg, onUndo) => { setCookToast({ msg, onUndo }); window.history.back() }}
         />
+      )}
+
+      {cookToast && (
+        <div className={styles.cookToast}>
+          <span>{cookToast.msg}</span>
+          {cookToast.onUndo && (
+            <button className={styles.cookToastUndo} onClick={() => { cookToast.onUndo!(); setCookToast(null) }}>
+              취소
+            </button>
+          )}
+        </div>
       )}
 
       {aiPromptOpen && (
@@ -304,11 +348,12 @@ export default function RecipePage() {
   )
 }
 
-function RecipeCard({ match, isFavorite, onToggleFavorite, onClick }: {
+function RecipeCard({ match, isFavorite, onToggleFavorite, onClick, onEdit }: {
   match: RecipeMatch
   isFavorite?: boolean
   onToggleFavorite?: () => void
   onClick: () => void
+  onEdit?: () => void
 }) {
   const { recipe, basketUsed, haveCount, matchRate, missingCount, reasons } = match
   const pct = Math.round(matchRate * 100)
@@ -316,9 +361,18 @@ function RecipeCard({ match, isFavorite, onToggleFavorite, onClick }: {
 
   return (
     <div className={styles.card} onClick={onClick} role="button" tabIndex={0} onKeyDown={e => { if (e.key === 'Enter') onClick() }}>
+      {onEdit && (
+        <button
+          className={styles.editRecipeBtn}
+          onClick={e => { e.stopPropagation(); onEdit() }}
+          aria-label="레시피 편집"
+        >
+          ✏️
+        </button>
+      )}
       {onToggleFavorite && (
         <button
-          className={`${styles.favoriteBtn} ${isFavorite ? styles.favoriteBtnActive : ''}`}
+          className={`${styles.favoriteBtn} ${isFavorite ? styles.favoriteBtnActive : ''} ${onEdit ? styles.favoriteBtnWithEdit : ''}`}
           onClick={e => { e.stopPropagation(); onToggleFavorite() }}
           aria-label={isFavorite ? '즐겨찾기 해제' : '즐겨찾기 추가'}
         >
@@ -358,16 +412,21 @@ function RecipeCard({ match, isFavorite, onToggleFavorite, onClick }: {
   )
 }
 
-function RecipeDetail({ match, lots, isFavorite, onToggleFavorite, onClose }: {
+function RecipeDetail({ match, lots, isFavorite, onToggleFavorite, onClose, onCookDone }: {
   match: RecipeMatch
   lots: ReturnType<typeof useStockLots>
   isFavorite?: boolean
   onToggleFavorite?: () => void
   onClose: () => void
+  onCookDone?: (msg: string, onUndo?: () => void) => void
 }) {
   const { recipe, matches } = match
   const imgUrl = recipe.imageUrl?.replace('http://', 'https://')
   const { panelRef, handleRef, handleClick } = useDragToClose(onClose)
+  const [cookOpen, setCookOpen] = useState(false)
+  const actionableCount = matches.filter(m =>
+    (m.status === 'have' || m.status === 'substitute') && !!m.lotId
+  ).length
 
   return (
     <div className={styles.overlay} onClick={onClose}>
@@ -434,8 +493,22 @@ function RecipeDetail({ match, lots, isFavorite, onToggleFavorite, onClose }: {
           <p className={styles.detailSource}>출처: {recipe.source.sourceName ?? recipe.source.provider}</p>
         </div>
 
+        {actionableCount > 0 && onCookDone && (
+          <button className={styles.cookDoneBtn} onClick={() => setCookOpen(true)}>
+            🍳 요리 완료 처리 ({actionableCount}개 재료)
+          </button>
+        )}
         <button className={styles.detailClose} onClick={onClose}>닫기</button>
       </div>
+
+      {cookOpen && (
+        <CookCompleteModal
+          match={match}
+          lots={lots}
+          onClose={() => setCookOpen(false)}
+          onDone={(msg, onUndo) => { setCookOpen(false); onCookDone!(msg, onUndo) }}
+        />
+      )}
     </div>
   )
 }
@@ -515,6 +588,200 @@ function IngredientLine({ match, lots }: {
             {lot.priorityLevel && lot.priorityLevel >= 3 && <span className={styles.ingUrgent}> 🔥</span>}
           </span>
         )}
+      </div>
+    </div>
+  )
+}
+
+type CookAction = 'all' | 'partial' | 'none'
+interface CookItem {
+  lotId: string
+  lot: StockLot
+  ingName: string
+  ingAmountText: string | undefined
+  action: CookAction
+  remainRough: 'little' | 'some' | 'lots' | null
+  remainAmount: string
+}
+
+function CookCompleteModal({ match, lots, onClose, onDone }: {
+  match: RecipeMatch
+  lots: StockLot[]
+  onClose: () => void
+  onDone: (msg: string, onUndo?: () => void) => void
+}) {
+  const { panelRef, handleRef, handleClick } = useDragToClose(onClose)
+
+  const actionable = match.matches.filter(m =>
+    (m.status === 'have' || m.status === 'substitute') && !!m.lotId
+  )
+
+  const [items, setItems] = useState<CookItem[]>(() =>
+    actionable.map(m => {
+      const lot = lots.find(l => l.id === m.lotId)!
+      return {
+        lotId: m.lotId!,
+        lot,
+        ingName: m.ingredient.name,
+        ingAmountText: m.ingredient.amountText,
+        action: 'all',
+        remainRough: null,
+        remainAmount: '',
+      }
+    })
+  )
+
+  function setAction(i: number, action: CookAction) {
+    setItems(prev => prev.map((it, idx) => idx === i ? { ...it, action, remainRough: null, remainAmount: '' } : it))
+  }
+
+  async function handleConfirm() {
+    const txId = crypto.randomUUID()
+    const now = Date.now()
+    const snapshots: Array<{
+      lotId: string
+      originalStatus: StockLot['status']
+      originalAmount: number | null
+      originalRough: StockLot['roughQuantity']
+      wasInBasket: boolean
+      eventId: string
+    }> = []
+
+    for (const item of items) {
+      if (item.action === 'none') continue
+      const basket = await db.basketEntries.get(item.lotId)
+      const wasInBasket = !!basket
+      const eventId = crypto.randomUUID()
+
+      if (item.action === 'all') {
+        await db.stockLots.update(item.lotId, { status: 'consumed' })
+        await db.basketEntries.delete(item.lotId)
+        await db.stockEvents.add({
+          id: eventId, lotId: item.lotId, eventType: 'consumed', timestamp: now,
+          before: { status: item.lot.status },
+          after: { status: 'consumed' },
+          recipeId: match.recipe.id, transactionId: txId, actor: 'user',
+        })
+        snapshots.push({
+          lotId: item.lotId, originalStatus: item.lot.status,
+          originalAmount: item.lot.amount, originalRough: item.lot.roughQuantity,
+          wasInBasket, eventId,
+        })
+      } else if (item.action === 'partial') {
+        const updates: Partial<StockLot> = {}
+        if (item.lot.quantityMode === 'rough' && item.remainRough) {
+          updates.roughQuantity = item.remainRough
+        } else if (item.lot.quantityMode === 'exact') {
+          const n = parseFloat(item.remainAmount)
+          if (!isNaN(n) && n >= 0) updates.amount = n
+        }
+        if (Object.keys(updates).length > 0) {
+          await db.stockLots.update(item.lotId, updates)
+          await db.stockEvents.add({
+            id: eventId, lotId: item.lotId, eventType: 'consumed', timestamp: now,
+            before: { amount: item.lot.amount, roughQuantity: item.lot.roughQuantity },
+            after: updates,
+            recipeId: match.recipe.id, transactionId: txId, actor: 'user',
+          })
+          snapshots.push({
+            lotId: item.lotId, originalStatus: item.lot.status,
+            originalAmount: item.lot.amount, originalRough: item.lot.roughQuantity,
+            wasInBasket: false, eventId,
+          })
+        }
+      }
+    }
+
+    const consumed = items.filter(i => i.action === 'all').length
+    const partial = items.filter(i => i.action === 'partial').length
+    const parts = []
+    if (consumed > 0) parts.push(`${consumed}개 소비 완료`)
+    if (partial > 0) parts.push(`${partial}개 양 차감`)
+    const msg = parts.join(' · ') || '처리 완료'
+
+    async function undo() {
+      for (const snap of snapshots) {
+        await db.stockLots.update(snap.lotId, {
+          status: snap.originalStatus,
+          amount: snap.originalAmount,
+          roughQuantity: snap.originalRough,
+        })
+        if (snap.wasInBasket) {
+          await db.basketEntries.put({ lotId: snap.lotId, addedAt: now, sortOrder: 0 })
+        }
+        await db.stockEvents.delete(snap.eventId)
+      }
+    }
+
+    onDone(msg, snapshots.length > 0 ? undo : undefined)
+  }
+
+  return (
+    <div className={styles.overlay} onClick={onClose}>
+      <div className={styles.cookModal} ref={panelRef} onClick={e => e.stopPropagation()}>
+        <div className={styles.detailHandle} ref={handleRef} onClick={handleClick} />
+        <div className={styles.cookModalHeader}>
+          <h3 className={styles.cookModalTitle}>🍳 요리 완료</h3>
+          <span className={styles.cookModalSub}>{match.recipe.title}</span>
+        </div>
+
+        <div className={styles.cookItems}>
+          {items.map((item, i) => (
+            <div key={item.lotId} className={styles.cookItem}>
+              <div className={styles.cookItemTop}>
+                <span className={styles.cookItemIcon}>{item.lot.icon}</span>
+                <span className={styles.cookItemName}>{item.lot.displayName}</span>
+                {item.ingAmountText && <span className={styles.cookItemAmt}>{item.ingAmountText}</span>}
+              </div>
+              <div className={styles.cookItemActions}>
+                {(['all', 'partial', 'none'] as CookAction[]).map(act => (
+                  <button
+                    key={act}
+                    className={`${styles.cookActionBtn} ${item.action === act ? styles.cookActionBtnActive : ''}`}
+                    onClick={() => setAction(i, act)}
+                  >
+                    {act === 'all' ? '다 씀' : act === 'partial' ? '일부' : '안씀'}
+                  </button>
+                ))}
+              </div>
+              {item.action === 'partial' && (
+                <div className={styles.cookPartial}>
+                  <span className={styles.cookPartialLabel}>남은 양</span>
+                  {item.lot.quantityMode === 'rough' ? (
+                    <div className={styles.cookRoughBtns}>
+                      {(['little', 'some', 'lots'] as const).map(r => (
+                        <button
+                          key={r}
+                          className={`${styles.cookRoughBtn} ${item.remainRough === r ? styles.cookRoughBtnActive : ''}`}
+                          onClick={() => setItems(prev => prev.map((it, idx) => idx === i ? { ...it, remainRough: r } : it))}
+                        >
+                          {r === 'little' ? '조금' : r === 'some' ? '보통' : '많음'}
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className={styles.cookExact}>
+                      <input
+                        type="number"
+                        min="0"
+                        placeholder="남은 양"
+                        value={item.remainAmount}
+                        onChange={e => setItems(prev => prev.map((it, idx) => idx === i ? { ...it, remainAmount: e.target.value } : it))}
+                        className={styles.cookAmtInput}
+                      />
+                      {item.lot.unit && <span className={styles.cookUnit}>{item.lot.unit}</span>}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+
+        <div className={styles.cookFooter}>
+          <button className={styles.cookConfirmBtn} onClick={handleConfirm}>확인</button>
+          <button className={styles.cookCancelBtn} onClick={onClose}>취소</button>
+        </div>
       </div>
     </div>
   )

@@ -55,32 +55,6 @@
   line-height: 1.4;
 }
 
-/* Color picker */
-.colorPickerWrap {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.colorInput {
-  width: 44px;
-  height: 32px;
-  border: 1.5px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  padding: 2px;
-  cursor: pointer;
-  background: none;
-}
-.colorReset {
-  font-size: 18px;
-  color: var(--color-text-muted);
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 4px;
-  line-height: 1;
-}
-.colorReset:hover { color: var(--color-text); }
-
 /* Toggle switch */
 .toggle {
   width: 48px;

@@ -144,6 +144,25 @@ export async function discardStockLot(id: string) {
   })
 }
 
+export async function deleteStockLot(id: string): Promise<{ lot: StockLot; hadBasket: boolean } | null> {
+  const lot = await db.stockLots.get(id)
+  if (!lot) return null
+  const basket = await db.basketEntries.get(id)
+  await db.transaction('rw', db.stockLots, db.basketEntries, db.stockEvents, async () => {
+    await db.stockLots.delete(id)
+    await db.basketEntries.delete(id)
+    await db.stockEvents.where('lotId').equals(id).delete()
+  })
+  return { lot, hadBasket: !!basket }
+}
+
+export async function restoreDeletedLot(lot: StockLot, hadBasket: boolean) {
+  await db.transaction('rw', db.stockLots, db.basketEntries, async () => {
+    await db.stockLots.add(lot)
+    if (hadBasket) await db.basketEntries.add({ lotId: lot.id, addedAt: Date.now(), sortOrder: 0 })
+  })
+}
+
 export async function reorderLots(orderedIds: string[]) {
   const { data: { user } } = await supabase.auth.getUser()
   if (user) return cloudReorderLots(orderedIds)

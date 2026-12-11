@@ -69,45 +69,6 @@ export default function SettingsPage() {
 
       <div className="page-content">
 
-        {/* ── 홈 테마 ── */}
-        <section className={styles.section}>
-          <h2 className={styles.sectionTitle}>홈 테마</h2>
-          {(
-            [
-              { key: 'wall',      label: '벽',   default: '#EDE7D5' },
-              { key: 'floor',     label: '바닥',  default: '#C8955A' },
-              { key: 'baseboard', label: '걸레받이', default: '#F7E480' },
-            ] as const
-          ).map(({ key, label, default: def }) => (
-            <div key={key} className={styles.row}>
-              <div className={styles.rowLabel}>{label}</div>
-              <div className={styles.colorPickerWrap}>
-                <input
-                  type="color"
-                  className={styles.colorInput}
-                  value={settings?.homeColors?.[key] ?? def}
-                  onChange={e => {
-                    if (!settings) return
-                    db.settings.update(1, {
-                      homeColors: { ...settings.homeColors, [key]: e.target.value },
-                    })
-                  }}
-                />
-                <button
-                  className={styles.colorReset}
-                  onClick={() => {
-                    if (!settings) return
-                    const next = { ...settings.homeColors }
-                    delete next[key]
-                    db.settings.update(1, { homeColors: next })
-                  }}
-                  title="기본값으로 초기화"
-                >↺</button>
-              </div>
-            </div>
-          ))}
-        </section>
-
         {/* ── 냉털 ── */}
         <section className={styles.section}>
           <h2 className={styles.sectionTitle}>냉털</h2>

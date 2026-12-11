@@ -163,6 +163,11 @@ export interface Recipe {
   parseWarnings?: string[]
 }
 
+export interface UserRecipe extends Recipe {
+  createdAt: number
+  updatedAt: number
+}
+
 /* Ingredient dictionary (from seed JSON) */
 export interface IngredientDef {
   id: string

@@ -1,7 +1,7 @@
 import Dexie, { type EntityTable } from 'dexie'
 import type {
   Storage, Compartment, Category, StockLot,
-  StockEvent, BasketEntry, AppSettings, WeeklyGoal,
+  StockEvent, BasketEntry, AppSettings, WeeklyGoal, UserRecipe,
 } from './types'
 
 export class FridgeDB extends Dexie {
@@ -13,6 +13,7 @@ export class FridgeDB extends Dexie {
   basketEntries!: EntityTable<BasketEntry, 'lotId'>
   settings!: EntityTable<AppSettings, 'id'>
   weeklyGoals!: EntityTable<WeeklyGoal, 'weekStart'>
+  userRecipes!: EntityTable<UserRecipe, 'id'>
 
   constructor() {
     super('FridgeDB')
@@ -46,6 +47,9 @@ export class FridgeDB extends Dexie {
           managementMode: 'priority', order: 11, isDefault: true,
         })
       }
+    })
+    this.version(5).stores({
+      userRecipes: 'id, createdAt',
     })
   }
 }

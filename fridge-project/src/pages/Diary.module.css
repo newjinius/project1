@@ -1,0 +1,213 @@
+.pageTitle {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+  color: var(--color-text-secondary);
+  padding: 60px 24px;
+}
+.emptyIcon { font-size: 56px; }
+.emptyHint { font-size: var(--font-size-xs); color: var(--color-text-muted); }
+
+/* Sections */
+.section {
+  margin-bottom: var(--space-6);
+}
+
+.sectionTitle {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: var(--space-3);
+}
+
+/* This month stats grid */
+.statsGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.statCard {
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.statNum {
+  font-size: 28px;
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+}
+
+.statLabel {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  opacity: 0.75;
+}
+
+.statConsumed  { background: #E8F5E9; color: #2E7D32; }
+.statDiscarded { background: #FEECEC; color: #B71C1C; }
+.statCooked    { background: #FFF3E0; color: #E65100; }
+.statCreated   { background: #EDE7F6; color: #4527A0; }
+
+/* Total row */
+.totalRow {
+  background: var(--color-surface, #fff);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-lg);
+  display: flex;
+  align-items: center;
+  padding: var(--space-4) var(--space-3);
+}
+
+.totalItem {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.totalNum {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+}
+
+.totalSaveRate { color: #2E7D32; }
+
+.totalLabel {
+  font-size: 11px;
+  color: var(--color-text-muted);
+}
+
+.totalDivider {
+  width: 1px;
+  height: 32px;
+  background: var(--color-border-light);
+  flex-shrink: 0;
+}
+
+/* Weekly chart */
+.chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 120px;
+  padding-bottom: 24px;
+  position: relative;
+}
+
+.chartCol {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  position: relative;
+}
+
+.barWrap {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+}
+
+.barStack {
+  width: 100%;
+  display: flex;
+  flex-direction: column-reverse;
+  border-radius: 3px 3px 0 0;
+  overflow: hidden;
+  transition: height 0.3s ease;
+  min-height: 4px;
+}
+
+.barConsumed  { background: #66BB6A; flex-shrink: 0; }
+.barDiscarded { background: #EF5350; flex-shrink: 0; }
+
+.chartLabel {
+  position: absolute;
+  bottom: 0;
+  font-size: 10px;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.chartLabelCurrent {
+  color: var(--color-sage);
+  font-weight: var(--font-weight-semibold);
+}
+
+.chartLegend {
+  display: flex;
+  gap: var(--space-4);
+  margin-top: var(--space-2);
+  font-size: var(--font-size-xs);
+}
+
+.legendConsumed  { color: #66BB6A; }
+.legendDiscarded { color: #EF5350; }
+
+/* Activity list */
+.activityList {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  background: var(--color-border-light);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.activityItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-bg);
+}
+
+.activityIcon { font-size: 20px; flex-shrink: 0; }
+
+.activityBody {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.activityName {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.activityType {
+  font-size: 11px;
+}
+
+.activityTypeConsumed  { color: #2E7D32; }
+.activityTypeDiscarded { color: #B71C1C; }
+
+.activityTime {
+  font-size: 11px;
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+}

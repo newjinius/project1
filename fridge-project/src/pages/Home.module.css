@@ -431,3 +431,84 @@
   transition: opacity var(--transition-fast), transform var(--transition-fast);
 }
 .emptyBtn:hover { opacity: 0.88; transform: translateY(-1px); }
+
+/* ── Palette button in header ── */
+.paletteBtn {
+  font-size: 20px;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  background: none;
+  border: none;
+  cursor: pointer;
+  opacity: 0.75;
+  transition: opacity var(--transition-fast), background var(--transition-fast);
+  line-height: 1;
+  min-height: unset;
+  min-width: unset;
+  padding: 0;
+}
+.paletteBtn:hover { opacity: 1; background: rgba(0,0,0,0.05); }
+
+/* ── Color theme panel (inline, below header) ── */
+.themePanel {
+  flex-shrink: 0;
+  background: rgba(255,255,255,0.72);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(0,0,0,0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 16px 10px;
+  z-index: 10;
+}
+
+/* Color rows */
+.themeRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow: visible;
+}
+
+.themeRowLabel {
+  font-size: 11px;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* padding trick: gives shadow room inside the scroll container */
+.themeSwatches {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  overflow-x: auto;
+  scrollbar-width: none;
+  /* 4px padding on all sides = room for active ring + hover scale */
+  padding: 4px 4px;
+}
+.themeSwatches::-webkit-scrollbar { display: none; }
+
+.swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.18);
+  transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+  min-height: unset;
+  min-width: unset;
+  padding: 0;
+}
+.swatch:hover { transform: scale(1.2); }
+.swatchActive {
+  border-color: rgba(0,0,0,0.75);
+  box-shadow: 0 0 0 2px rgba(255,255,255,0.9), 0 1px 6px rgba(0,0,0,0.3);
+}

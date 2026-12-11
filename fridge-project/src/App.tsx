@@ -33,6 +33,7 @@ import AddStockPage from './pages/AddStock'
 import EditStockPage from './pages/EditStock'
 import SettingsPage from './pages/Settings'
 import LoginPage from './pages/Login'
+import UserRecipeFormPage from './pages/UserRecipeForm'
 import { runAutoPriorityUpgrade, runIngredientIdBackfill } from './hooks/useStockLots'
 import styles from './App.module.css'
 
@@ -122,6 +123,8 @@ function AppInner() {
           <Route path="/stock/add" element={<AddStockPage />} />
           <Route path="/stock/:lotId/edit" element={<EditStockPage />} />
           <Route path="/settings" element={<SettingsPage />} />
+          <Route path="/recipe/new" element={<UserRecipeFormPage />} />
+          <Route path="/recipe/user/:id" element={<UserRecipeFormPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
         <TabBar />

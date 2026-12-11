@@ -12,9 +12,17 @@ import { useBasketEntries, useBasketLots } from '../hooks/useBasket'
 import type { Storage, Compartment, StockLot } from '../db/types'
 import styles from './Home.module.css'
 
+const WALL_COLORS   = ['#EDE7D5','#F5F0E8','#E8D5C4','#D4C5B0','#C8D8C0','#C5D0D8','#E0CECC','#D8C8A8','#E0E0D8','#D0C8BC']
+const FLOOR_COLORS  = ['#D8B888','#D4A870','#D0A060','#C8955A','#A89070','#B87850','#A07040','#8B6040','#786050','__checker__']
+const BASE_COLORS   = ['#F7E480','#FFFFFF','#F0E8D0','#E8D0A8','#C0D8A8','#B0C8D8','#E8C8C0','#C8C0E0','#F0C860','#B8D8C8']
+
+type ColorKey = 'wall' | 'floor' | 'baseboard'
+const DEFAULTS: Record<ColorKey, string> = { wall: '#EDE7D5', floor: '#C8955A', baseboard: '#F7E480' }
+
 export default function HomePage() {
   const location = useLocation()
   const homeColors = useLiveQuery(() => db.settings.get(1).then(s => s?.homeColors), [])
+  const [themeOpen, setThemeOpen] = useState(false)
   const storages = useStorages()
   const allCompartments = useCompartments()
   const allLots = useStockLots()
@@ -94,9 +102,12 @@ export default function HomePage() {
     appRef.current?.scrollBy({ left: 180, behavior: 'smooth' })
   }
 
+  const floorVar = homeColors?.floor === '__checker__'
+    ? 'conic-gradient(#e4e4e4 90deg,#2a2a2a 90deg 180deg,#e4e4e4 180deg 270deg,#2a2a2a 270deg) 0 0/44px 44px'
+    : homeColors?.floor
   const homeStyle = {
     ...(homeColors?.wall && { '--home-wall': homeColors.wall }),
-    ...(homeColors?.floor && { '--home-floor': homeColors.floor }),
+    ...(floorVar && { '--home-floor': floorVar }),
     ...(homeColors?.baseboard && { '--home-baseboard': homeColors.baseboard }),
   } as React.CSSProperties
 
@@ -110,11 +121,28 @@ export default function HomePage() {
           </p>
         </div>
         <div className={styles.headerActions}>
+          <button className={styles.paletteBtn} onClick={() => setThemeOpen(v => !v)} aria-label="테마 색상 변경">🎨</button>
           <Link to="/settings" className={styles.settingsBtn} aria-label="설정">
             <img src={icSetting} alt="" aria-hidden="true" className={styles.settingsIcon} />
           </Link>
         </div>
       </header>
+
+      {themeOpen && (
+        <ColorThemePanel
+          colors={homeColors}
+          onChange={async (key, value) => {
+            const cur = homeColors ?? {}
+            if (value === null) {
+              const next = { ...cur }
+              delete next[key]
+              await db.settings.update(1, { homeColors: next })
+            } else {
+              await db.settings.update(1, { homeColors: { ...cur, [key]: value } })
+            }
+          }}
+        />
+      )}
 
       <div className={styles.scene}>
         {/* ── Wall: tile background + window + fridges ── */}
@@ -239,6 +267,47 @@ function EmptyWall() {
     <div className={styles.emptyWall}>
       <p className={styles.emptyText}>저장고를 추가하고<br />재료를 등록해 보세요</p>
       <Link to="/storage/new" className={styles.emptyBtn}>저장고 추가하기</Link>
+    </div>
+  )
+}
+
+function ColorThemePanel({
+  colors,
+  onChange,
+}: {
+  colors: { wall?: string; floor?: string; baseboard?: string } | undefined | null
+  onChange: (key: ColorKey, value: string | null) => Promise<void>
+}) {
+  const rows: { key: ColorKey; label: string; palette: string[] }[] = [
+    { key: 'wall',      label: '벽',      palette: WALL_COLORS  },
+    { key: 'baseboard', label: '걸레받이', palette: BASE_COLORS  },
+    { key: 'floor',     label: '바닥',    palette: FLOOR_COLORS },
+  ]
+
+  return (
+    <div className={styles.themePanel}>
+      {rows.map(({ key, label, palette }) => {
+        const current = colors?.[key] ?? DEFAULTS[key]
+        return (
+          <div key={key} className={styles.themeRow}>
+            <span className={styles.themeRowLabel}>{label}</span>
+            <div className={styles.themeSwatches}>
+              {palette.map(color => (
+                <button
+                  key={color}
+                  className={`${styles.swatch} ${current === color ? styles.swatchActive : ''}`}
+                  style={color === '__checker__'
+                    ? { backgroundImage: 'conic-gradient(#e4e4e4 90deg,#2a2a2a 90deg 180deg,#e4e4e4 180deg 270deg,#2a2a2a 270deg)', backgroundSize: '8px 8px' }
+                    : { background: color }
+                  }
+                  onClick={() => onChange(key, color)}
+                  aria-label={color === '__checker__' ? '체커보드' : color}
+                />
+              ))}
+            </div>
+          </div>
+        )
+      })}
     </div>
   )
 }

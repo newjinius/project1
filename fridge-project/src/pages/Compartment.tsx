@@ -14,6 +14,7 @@ import { CSS } from '@dnd-kit/utilities'
 import { db } from '../db'
 import {
   useStockLots, consumeStockLot, discardStockLot,
+  deleteStockLot, restoreDeletedLot,
   changePriority, reorderLots,
 } from '../hooks/useStockLots'
 import { addToBasket, removeFromBasket, reorderBasket, clearAllBasket, useBasketLotIds, useBasketEntries, useBasketLots } from '../hooks/useBasket'
@@ -152,6 +153,23 @@ export default function CompartmentPage() {
       clearTimeout(pendingOps.current.get(lot.id))
       pendingOps.current.delete(lot.id)
       setRemovedIds(prev => { const n = new Set(prev); n.delete(lot.id); return n })
+    })
+  }
+
+  function handleDelete(lot: StockLot) {
+    setRemovedIds(prev => new Set([...prev, lot.id]))
+    setActionLot(null)
+    let snapshot: { lot: StockLot; hadBasket: boolean } | null = null
+    const timer = setTimeout(async () => {
+      snapshot = await deleteStockLot(lot.id)
+      pendingOps.current.delete(lot.id)
+    }, 4000)
+    pendingOps.current.set(lot.id, timer)
+    showToast(`${lot.displayName} 삭제됨`, () => {
+      clearTimeout(pendingOps.current.get(lot.id))
+      pendingOps.current.delete(lot.id)
+      setRemovedIds(prev => { const n = new Set(prev); n.delete(lot.id); return n })
+      if (snapshot) restoreDeletedLot(snapshot.lot, snapshot.hadBasket)
     })
   }
 
@@ -392,6 +410,10 @@ export default function CompartmentPage() {
                 폐기
               </button>
             </div>
+
+            <button className={styles.sheetDeleteBtn} onClick={() => handleDelete(actionLot)}>
+              잘못 등록한 항목 삭제
+            </button>
 
             <button className={styles.sheetCancel} onClick={() => setActionLot(null)}>취소</button>
           </div>
