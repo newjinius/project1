@@ -52,6 +52,7 @@ export default async function TodayPage({
           allStickers={(stickers as Sticker[]) ?? []}
           selectedDateStr={dateStr}
           timezone={timezone}
+          userId={user!.id}
         />
       </div>
     </>

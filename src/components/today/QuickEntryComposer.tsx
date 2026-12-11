@@ -1,21 +1,41 @@
 'use client'
 
 import { useRef, useEffect, useState } from 'react'
-import { Send, Maximize2 } from 'lucide-react'
+import { Send, Maximize2, Clock } from 'lucide-react'
 import { cn } from '@/lib/utils/cn'
-import { todayInTimezone, localNoonISO } from '@/lib/utils/timezone'
+import { todayInTimezone, localNoonISO, localTimeISO } from '@/lib/utils/timezone'
 
 interface Props {
   selectedDateStr: string
   timezone: string
+  userId: string
   onCreate: (text: string, recordedAt: string, timezone: string) => void
   onExpand: (text: string) => void
   isPending: boolean
 }
 
-export default function QuickEntryComposer({ selectedDateStr, timezone, onCreate, onExpand, isPending }: Props) {
+export default function QuickEntryComposer({ selectedDateStr, timezone, userId, onCreate, onExpand, isPending }: Props) {
+  const isToday = selectedDateStr === todayInTimezone(timezone)
   const [text, setText] = useState('')
+  const [time, setTime] = useState('12:00') // used only for past-date entries
   const taRef = useRef<HTMLTextAreaElement>(null)
+  const draftKey = `chagok-draft-${userId}`
+
+  // Restore draft on mount (per account)
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(draftKey)
+      if (saved) setText(saved)
+    } catch { /* ignore */ }
+  }, [draftKey])
+
+  // Persist draft (debounced-ish via effect)
+  useEffect(() => {
+    try {
+      if (text) localStorage.setItem(draftKey, text)
+      else localStorage.removeItem(draftKey)
+    } catch { /* ignore */ }
+  }, [text, draftKey])
 
   useEffect(() => {
     const ta = taRef.current
@@ -28,17 +48,18 @@ export default function QuickEntryComposer({ selectedDateStr, timezone, onCreate
     const trimmed = text.trim()
     if (!trimmed || isPending) return
 
-    // "오늘"이면 현재 시각, 과거 날짜면 그 날 정오(설정 타임존 기준) → 날짜 범위 안에 안착
-    const isToday = selectedDateStr === todayInTimezone(timezone)
+    // 오늘이면 현재 시각, 과거 날짜면 사용자가 지정한 시간(기본 정오, 설정 타임존 기준)
     const recordedAt = isToday
       ? new Date().toISOString()
-      : localNoonISO(selectedDateStr, timezone)
+      : (time ? localTimeISO(selectedDateStr, time, timezone) : localNoonISO(selectedDateStr, timezone))
 
     onCreate(trimmed, recordedAt, timezone)
     setText('')
+    try { localStorage.removeItem(draftKey) } catch { /* ignore */ }
   }
 
   const handleKey = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.nativeEvent.isComposing) return // IME 조합 중 Enter 무시
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault()
       submit()
@@ -51,6 +72,19 @@ export default function QuickEntryComposer({ selectedDateStr, timezone, onCreate
       style={{ bottom: 'calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px))' }}
     >
       <div className="max-w-lg mx-auto w-full px-4 py-2">
+        {/* 과거 날짜: 기록 시간 지정 */}
+        {!isToday && (
+          <div className="flex items-center gap-1.5 mb-1.5 px-1">
+            <Clock size={13} className="text-muted-brown/70" strokeWidth={1.5} />
+            <span className="text-[11px] text-muted-brown">이 기록의 시간</span>
+            <input
+              type="time"
+              value={time}
+              onChange={e => setTime(e.target.value)}
+              className="text-[11px] text-ink-brown bg-soft-white border border-paper-edge rounded-lg px-2 py-0.5 outline-none focus:border-warm-taupe"
+            />
+          </div>
+        )}
         <div className={cn(
           'flex items-end gap-1.5 bg-soft-white rounded-2xl pl-2 pr-2 py-2',
           'border transition-all',

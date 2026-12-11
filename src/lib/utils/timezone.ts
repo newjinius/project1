@@ -65,9 +65,14 @@ export function getDayRange(localDateStr: string, timeZone: string): { start: st
 
 /** ISO string for `localDateStr` at local noon in the given timezone. */
 export function localNoonISO(localDateStr: string, timeZone: string): string {
+  return localTimeISO(localDateStr, '12:00', timeZone)
+}
+
+/** ISO string for `localDateStr` at local `HH:mm` in the given timezone. */
+export function localTimeISO(localDateStr: string, timeHHmm: string, timeZone: string): string {
   const noon = new Date(`${localDateStr}T12:00:00Z`)
   const off = tzOffsetString(timeZone, noon)
-  return new Date(`${localDateStr}T12:00:00.000${off}`).toISOString()
+  return new Date(`${localDateStr}T${timeHHmm}:00.000${off}`).toISOString()
 }
 
 /** Group a local date string from a UTC ISO timestamp, in the given timezone. */

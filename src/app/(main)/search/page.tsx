@@ -2,18 +2,22 @@ import { createClient } from '@/lib/supabase/server'
 import AppHeader from '@/components/layout/AppHeader'
 import SearchClient from '@/components/search/SearchClient'
 import { mapEntryWithStickers, type EntryWithStickersRaw, type EntryWithStickers, type Sticker } from '@/types'
-import { DEFAULT_TIMEZONE } from '@/lib/utils/timezone'
+import { DEFAULT_TIMEZONE, getDayRange } from '@/lib/utils/timezone'
+
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 
 export default async function SearchPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; st?: string; jar?: string; sort?: string }>
+  searchParams: Promise<{ q?: string; st?: string; jar?: string; sort?: string; from?: string; to?: string }>
 }) {
   const sp = await searchParams
   const query = (sp.q?.trim() ?? '').substring(0, 200)
   const stickerId = sp.st?.trim() || ''
   const jarOnly = sp.jar === '1'
   const sort: 'asc' | 'desc' = sp.sort === 'asc' ? 'asc' : 'desc'
+  const from = sp.from && DATE_RE.test(sp.from) ? sp.from : ''
+  const to = sp.to && DATE_RE.test(sp.to) ? sp.to : ''
 
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
@@ -28,7 +32,7 @@ export default async function SearchPage({
   const timezone = settings?.timezone ?? DEFAULT_TIMEZONE
 
   // A query runs when there's a keyword OR any active filter
-  const hasCriteria = query.length >= 1 || !!stickerId || jarOnly
+  const hasCriteria = query.length >= 1 || !!stickerId || jarOnly || !!from || !!to
 
   let entries: EntryWithStickers[] = []
   if (hasCriteria) {
@@ -42,6 +46,8 @@ export default async function SearchPage({
 
     if (query.length >= 1) q = q.ilike('plain_text', `%${escaped}%`)
     if (stickerId) q = q.eq('entry_stickers.sticker_id', stickerId)
+    if (from) q = q.gte('recorded_at', getDayRange(from, timezone).start)
+    if (to) q = q.lte('recorded_at', getDayRange(to, timezone).end)
 
     const { data: raw } = await q
     entries = (raw ?? []).map(r => mapEntryWithStickers(r as EntryWithStickersRaw))
@@ -58,6 +64,8 @@ export default async function SearchPage({
           activeStickerId={stickerId}
           jarOnly={jarOnly}
           sort={sort}
+          from={from}
+          to={to}
           timezone={timezone}
         />
       </div>

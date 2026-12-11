@@ -4,11 +4,12 @@ import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { motion, AnimatePresence, useAnimationControls, useReducedMotion } from 'framer-motion'
 import type { EntryWithStickers, Sticker } from '@/types'
-import { Shuffle, Settings2, Layers } from 'lucide-react'
+import { Shuffle, Settings2, Layers, HelpCircle } from 'lucide-react'
 import { dateStrInTimezone } from '@/lib/utils/timezone'
 import StickerIcon from '@/components/sticker/StickerIcon'
 import DrawnMemoryCard from './DrawnMemoryCard'
 import CollectionView from './CollectionView'
+import HelpSheet from './HelpSheet'
 
 // Max 8 positions inside the jar SVG (viewBox 0 0 140 160). Fill: bottom → top
 const MEMO_POSITIONS = [
@@ -38,6 +39,7 @@ export default function JarScene({ entries, allStickers, timezone }: Props) {
   const [collection, setCollection] = useState<Collection>(null)
   const jarControls = useAnimationControls()
   const reduceMotion = useReducedMotion()
+  const [showHelp, setShowHelp] = useState(false)
 
   // Count of jar entries per sticker (only stickers that actually appear)
   const stickerCounts = useMemo(() => {
@@ -77,6 +79,18 @@ export default function JarScene({ entries, allStickers, timezone }: Props) {
   return (
     <>
       <div className="flex flex-col items-center gap-5 w-full">
+
+        {/* 도움말 버튼 */}
+        <div className="w-full flex justify-end -mb-2">
+          <button
+            onClick={() => setShowHelp(true)}
+            className="flex items-center gap-1 text-[11px] text-muted-brown hover:text-ink-brown transition-colors"
+            aria-label="도움말"
+          >
+            <HelpCircle size={14} strokeWidth={1.5} />
+            도움말
+          </button>
+        </div>
 
         {/* Jar SVG */}
         <motion.svg
@@ -207,6 +221,11 @@ export default function JarScene({ entries, allStickers, timezone }: Props) {
             onDraw={drawFrom}
           />
         )}
+      </AnimatePresence>
+
+      {/* Help sheet */}
+      <AnimatePresence>
+        {showHelp && <HelpSheet onClose={() => setShowHelp(false)} />}
       </AnimatePresence>
     </>
   )

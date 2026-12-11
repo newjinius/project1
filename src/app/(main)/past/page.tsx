@@ -2,8 +2,9 @@ import { createClient } from '@/lib/supabase/server'
 import AppHeader from '@/components/layout/AppHeader'
 import MonthCalendar from '@/components/past/MonthCalendar'
 import { getDayRange, todayInTimezone, dateStrInTimezone, DEFAULT_TIMEZONE } from '@/lib/utils/timezone'
+import type { Entry, EntryWithStickers, Sticker } from '@/types'
 
-type DayData = { count: number; colors: string[] }
+export type DayData = { count: number; keptCount: number; colors: string[] }
 
 export default async function PastPage({
   searchParams,
@@ -22,48 +23,52 @@ export default async function PastPage({
     .maybeSingle()
 
   const timezone = settings?.timezone ?? DEFAULT_TIMEZONE
-
   const monthStr = monthParam || todayInTimezone(timezone).substring(0, 7)
 
-  // Month range in the user's timezone: first day 00:00 → last day 23:59
   const [year, month] = monthStr.split('-').map(Number)
   const lastDay = new Date(year, month, 0).getDate()
   const { start } = getDayRange(`${monthStr}-01`, timezone)
   const { end } = getDayRange(`${monthStr}-${String(lastDay).padStart(2, '0')}`, timezone)
 
-  // Fetch entries WITHOUT a sticker join — a nested embed acts like an inner
-  // join and drops entries that have no sticker, so stickerless days wouldn't
-  // show a dot. Sticker colors are fetched separately below.
+  // Full entries (no sticker join — avoids inner-join dropping stickerless rows)
   const { data: rawEntries } = await supabase
     .from('entries')
-    .select('id, recorded_at')
+    .select('*')
     .gte('recorded_at', start)
     .lte('recorded_at', end)
+    .order('recorded_at', { ascending: true })
 
-  const entryIds = (rawEntries ?? []).map(e => e.id)
+  const base = (rawEntries ?? []) as Entry[]
+  const entryIds = base.map(e => e.id)
 
-  // Sticker colors per entry (only for entries in range)
-  const colorByEntry: Record<string, string[]> = {}
+  // Stickers per entry (separate query)
+  const stickersByEntry: Record<string, Sticker[]> = {}
   if (entryIds.length > 0) {
     const { data: links } = await supabase
       .from('entry_stickers')
-      .select('entry_id, sticker:stickers(color)')
+      .select('entry_id, sticker:stickers(*)')
       .in('entry_id', entryIds)
-    const rows = (links ?? []) as unknown as Array<{ entry_id: string; sticker: { color: string } | null }>
+    const rows = (links ?? []) as unknown as Array<{ entry_id: string; sticker: Sticker | null }>
     for (const row of rows) {
-      const c = row.sticker?.color
-      if (!c) continue
-      ;(colorByEntry[row.entry_id] ??= []).push(c)
+      if (!row.sticker) continue
+      ;(stickersByEntry[row.entry_id] ??= []).push(row.sticker)
     }
   }
 
+  const entries: EntryWithStickers[] = base.map(e => ({ ...e, stickers: stickersByEntry[e.id] ?? [] }))
+
   // Group by local date in the user's timezone
   const dayMap: Record<string, DayData> = {}
-  for (const entry of rawEntries ?? []) {
-    const localDate = dateStrInTimezone(entry.recorded_at, timezone)
-    if (!dayMap[localDate]) dayMap[localDate] = { count: 0, colors: [] }
-    dayMap[localDate].count++
-    dayMap[localDate].colors.push(...(colorByEntry[entry.id] ?? []))
+  const entriesByDate: Record<string, EntryWithStickers[]> = {}
+  for (const entry of entries) {
+    const d = dateStrInTimezone(entry.recorded_at, timezone)
+    if (!dayMap[d]) dayMap[d] = { count: 0, keptCount: 0, colors: [] }
+    dayMap[d].count++
+    if (entry.stickers.length > 0) {
+      dayMap[d].keptCount++
+      dayMap[d].colors.push(...entry.stickers.map(s => s.color))
+    }
+    ;(entriesByDate[d] ??= []).push(entry)
   }
 
   const todayStr = todayInTimezone(timezone)
@@ -72,7 +77,13 @@ export default async function PastPage({
     <>
       <AppHeader />
       <div className="max-w-lg mx-auto w-full pb-24">
-        <MonthCalendar monthStr={monthStr} dayMap={dayMap} todayStr={todayStr} />
+        <MonthCalendar
+          monthStr={monthStr}
+          dayMap={dayMap}
+          entriesByDate={entriesByDate}
+          todayStr={todayStr}
+          timezone={timezone}
+        />
       </div>
     </>
   )

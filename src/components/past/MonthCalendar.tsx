@@ -1,22 +1,31 @@
 'use client'
 
+import { useState } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { ChevronLeft, ChevronRight, ChevronRight as ArrowRight } from 'lucide-react'
 import { cn } from '@/lib/utils/cn'
+import type { EntryWithStickers } from '@/types'
+import { formatTimeInTimezone } from '@/lib/utils/timezone'
+import StickerChip from '@/components/sticker/StickerChip'
 
 const WEEKDAYS = ['월', '화', '수', '목', '금', '토', '일']
 
-type DayData = { count: number; colors: string[] }
+type DayData = { count: number; keptCount: number; colors: string[] }
 
 interface Props {
   monthStr: string
   dayMap: Record<string, DayData>
+  entriesByDate: Record<string, EntryWithStickers[]>
   todayStr: string
+  timezone: string
 }
 
-export default function MonthCalendar({ monthStr, dayMap, todayStr }: Props) {
+export default function MonthCalendar({ monthStr, dayMap, entriesByDate, todayStr, timezone }: Props) {
   const router = useRouter()
   const [year, month] = monthStr.split('-').map(Number)
+  const [selected, setSelected] = useState<string | null>(null)
 
   const firstDayOfWeek = (new Date(year, month - 1, 1).getDay() + 6) % 7 // Mon=0
   const daysInMonth = new Date(year, month, 0).getDate()
@@ -31,37 +40,34 @@ export default function MonthCalendar({ monthStr, dayMap, todayStr }: Props) {
     let y = year, m = month + dir
     if (m < 1) { m = 12; y-- }
     if (m > 12) { m = 1; y++ }
+    setSelected(null)
     router.push(`/past?month=${y}-${String(m).padStart(2, '0')}`)
   }
 
   const monthLabel = new Date(year, month - 1, 1)
     .toLocaleDateString('ko-KR', { year: 'numeric', month: 'long' })
 
+  const selData = selected ? dayMap[selected] : null
+  const selEntries = selected ? (entriesByDate[selected] ?? []) : []
+  const selLabel = selected
+    ? new Date(selected + 'T00:00:00').toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' })
+    : ''
+
   return (
     <div className="px-4 pt-5 pb-6">
       <div className="flex items-center justify-between mb-5">
-        <button
-          onClick={() => navigate(-1)}
-          className="p-2 rounded-xl hover:bg-paper-edge transition-colors"
-          aria-label="이전 달"
-        >
+        <button onClick={() => navigate(-1)} className="p-2 rounded-xl hover:bg-paper-edge transition-colors" aria-label="이전 달">
           <ChevronLeft size={18} className="text-muted-brown" strokeWidth={1.5} />
         </button>
         <span className="text-ink-brown font-semibold text-[15px]">{monthLabel}</span>
-        <button
-          onClick={() => navigate(1)}
-          className="p-2 rounded-xl hover:bg-paper-edge transition-colors"
-          aria-label="다음 달"
-        >
+        <button onClick={() => navigate(1)} className="p-2 rounded-xl hover:bg-paper-edge transition-colors" aria-label="다음 달">
           <ChevronRight size={18} className="text-muted-brown" strokeWidth={1.5} />
         </button>
       </div>
 
       <div className="grid grid-cols-7 mb-1">
         {WEEKDAYS.map(d => (
-          <div key={d} className="text-center text-[11px] font-medium text-muted-brown/55 py-1.5">
-            {d}
-          </div>
+          <div key={d} className="text-center text-[11px] font-medium text-muted-brown/55 py-1.5">{d}</div>
         ))}
       </div>
 
@@ -73,53 +79,103 @@ export default function MonthCalendar({ monthStr, dayMap, todayStr }: Props) {
           const data = dayMap[dateStr]
           const isToday = dateStr === todayStr
           const isFuture = dateStr > todayStr
+          const isSelected = dateStr === selected
           const hasEntries = !!data?.count
-          const dotColors = data
-            ? [...new Set(data.colors)].filter(Boolean).slice(0, 3)
-            : []
+          const dotColors = data ? [...new Set(data.colors)].filter(Boolean).slice(0, 3) : []
 
           return (
             <button
               key={dateStr}
-              onClick={() => router.push(`/today?date=${dateStr}`)}
+              onClick={() => setSelected(isSelected ? null : dateStr)}
               className={cn(
                 'flex flex-col items-center justify-center h-14 rounded-2xl transition-all active:scale-95',
                 hasEntries ? 'hover:bg-paper-edge' : 'hover:bg-paper-edge/40',
-                isToday ? 'bg-warm-taupe/10' : '',
+                isSelected ? 'bg-warm-taupe/20 ring-1 ring-warm-taupe/40' : isToday ? 'bg-warm-taupe/10' : '',
               )}
             >
               <span className={cn(
                 'text-sm font-medium leading-none',
-                isToday
-                  ? 'text-warm-taupe font-bold'
-                  : isFuture
-                    ? 'text-muted-brown/30'
-                    : hasEntries
-                      ? 'text-ink-brown'
-                      : 'text-muted-brown/55',
+                isToday ? 'text-warm-taupe font-bold'
+                  : isFuture ? 'text-muted-brown/30'
+                  : hasEntries ? 'text-ink-brown' : 'text-muted-brown/55',
               )}>
                 {day}
               </span>
-
               <div className="flex gap-0.5 mt-1.5 h-2 items-center">
                 {hasEntries && (
-                  dotColors.length > 0 ? (
-                    dotColors.map((color, i) => (
-                      <span
-                        key={i}
-                        className="w-1.5 h-1.5 rounded-full"
-                        style={{ backgroundColor: color }}
-                      />
-                    ))
-                  ) : (
-                    <span className="w-1.5 h-1.5 rounded-full bg-warm-taupe/50" />
-                  )
+                  dotColors.length > 0
+                    ? dotColors.map((color, i) => <span key={i} className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: color }} />)
+                    : <span className="w-1.5 h-1.5 rounded-full bg-warm-taupe/50" />
                 )}
               </div>
             </button>
           )
         })}
       </div>
+
+      {/* 선택 날짜 미리보기 */}
+      <AnimatePresence mode="wait">
+        {selected && (
+          <motion.div
+            key={selected}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 8 }}
+            transition={{ duration: 0.2 }}
+            className="mt-4 bg-soft-white rounded-2xl border border-paper-edge overflow-hidden"
+          >
+            <div className="flex items-center justify-between px-4 py-3 border-b border-paper-edge/60">
+              <div>
+                <p className="text-sm font-semibold text-ink-brown">{selLabel}</p>
+                <p className="text-[11px] text-muted-brown mt-0.5">
+                  {selData ? `기록 ${selData.count}개` : '기록 없음'}
+                  {selData && selData.keptCount > 0 && ` · 간직 ${selData.keptCount}개`}
+                </p>
+              </div>
+              {selData && (
+                <Link
+                  href={`/today?date=${selected}`}
+                  className="flex items-center gap-1 text-xs text-warm-taupe font-medium hover:text-ink-brown transition-colors"
+                >
+                  타임라인
+                  <ArrowRight size={13} strokeWidth={1.5} />
+                </Link>
+              )}
+            </div>
+
+            {selEntries.length === 0 ? (
+              <p className="text-center text-muted-brown/50 text-sm py-6">이 날의 기록이 없어요</p>
+            ) : (
+              <div className="divide-y divide-paper-edge/50 max-h-72 overflow-y-auto">
+                {selEntries.slice(0, 6).map(entry => (
+                  <Link
+                    key={entry.id}
+                    href={`/today?date=${selected}`}
+                    className="flex items-start gap-3 px-4 py-2.5 hover:bg-paper-cream/60 transition-colors"
+                  >
+                    <time className="text-[11px] text-muted-brown/70 font-mono pt-0.5 w-9 shrink-0 text-right">
+                      {formatTimeInTimezone(entry.recorded_at, timezone)}
+                    </time>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[13px] text-ink-brown leading-relaxed line-clamp-2 break-words">{entry.plain_text}</p>
+                      {entry.stickers.length > 0 && (
+                        <div className="flex flex-wrap gap-1 mt-1.5">
+                          {entry.stickers.map(s => <StickerChip key={s.id} sticker={s} size="sm" />)}
+                        </div>
+                      )}
+                    </div>
+                  </Link>
+                ))}
+                {selEntries.length > 6 && (
+                  <Link href={`/today?date=${selected}`} className="block text-center text-xs text-muted-brown py-2.5 hover:text-ink-brown transition-colors">
+                    +{selEntries.length - 6}개 더 보기
+                  </Link>
+                )}
+              </div>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }

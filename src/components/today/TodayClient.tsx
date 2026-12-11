@@ -48,9 +48,10 @@ interface Props {
   allStickers: Sticker[]
   selectedDateStr: string
   timezone: string
+  userId: string
 }
 
-export default function TodayClient({ entries, allStickers, selectedDateStr, timezone }: Props) {
+export default function TodayClient({ entries, allStickers, selectedDateStr, timezone, userId }: Props) {
   const router = useRouter()
   const [isPending, startTransition] = useTransition()      // create / delete
   const [isUpdating, startUpdating] = useTransition()       // edit (separate so composer stays enabled)
@@ -151,6 +152,7 @@ export default function TodayClient({ entries, allStickers, selectedDateStr, tim
       <QuickEntryComposer
         selectedDateStr={selectedDateStr}
         timezone={timezone}
+        userId={userId}
         onCreate={handleCreate}
         onExpand={(text) => setExpand({ text })}
         isPending={isPending}

@@ -15,21 +15,25 @@ interface Props {
   activeStickerId: string
   jarOnly: boolean
   sort: 'asc' | 'desc'
+  from: string
+  to: string
   timezone: string
 }
 
-function buildUrl(opts: { q: string; st: string; jar: boolean; sort: 'asc' | 'desc' }): string {
+function buildUrl(opts: { q: string; st: string; jar: boolean; sort: 'asc' | 'desc'; from: string; to: string }): string {
   const p = new URLSearchParams()
   if (opts.q.trim()) p.set('q', opts.q.trim())
   if (opts.st) p.set('st', opts.st)
   if (opts.jar) p.set('jar', '1')
   if (opts.sort === 'asc') p.set('sort', 'asc')
+  if (opts.from) p.set('from', opts.from)
+  if (opts.to) p.set('to', opts.to)
   const qs = p.toString()
   return qs ? `/search?${qs}` : '/search'
 }
 
 export default function SearchClient({
-  initialQuery, entries, allStickers, activeStickerId, jarOnly, sort, timezone,
+  initialQuery, entries, allStickers, activeStickerId, jarOnly, sort, from, to, timezone,
 }: Props) {
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
@@ -44,7 +48,7 @@ export default function SearchClient({
     startTransition(() => router.replace(url))
   }, [router])
 
-  const current = { q: value, st: activeStickerId, jar: jarOnly, sort }
+  const current = { q: value, st: activeStickerId, jar: jarOnly, sort, from, to }
 
   const handleChange = (v: string) => {
     setValue(v)
@@ -56,8 +60,11 @@ export default function SearchClient({
     go(buildUrl({ ...current, st: activeStickerId === id ? '' : id, jar: false }))
   const toggleJar = () => go(buildUrl({ ...current, jar: !jarOnly, st: '' }))
   const toggleSort = () => go(buildUrl({ ...current, sort: sort === 'desc' ? 'asc' : 'desc' }))
+  const setFrom = (v: string) => go(buildUrl({ ...current, from: v }))
+  const setTo = (v: string) => go(buildUrl({ ...current, to: v }))
+  const clearDates = () => go(buildUrl({ ...current, from: '', to: '' }))
 
-  const hasCriteria = value.trim() || activeStickerId || jarOnly
+  const hasCriteria = value.trim() || activeStickerId || jarOnly || from || to
 
   return (
     <div className="flex flex-col gap-3">
@@ -103,6 +110,30 @@ export default function SearchClient({
             {sort === 'desc' ? <ArrowUpNarrowWide size={13} strokeWidth={1.5} /> : <ArrowDownNarrowWide size={13} strokeWidth={1.5} />}
             {sort === 'desc' ? '최신순' : '오래된순'}
           </button>
+        </div>
+
+        {/* 날짜 범위 */}
+        <div className="flex items-center gap-1.5 text-xs">
+          <input
+            type="date"
+            value={from}
+            max={to || undefined}
+            onChange={e => setFrom(e.target.value)}
+            className="flex-1 min-w-0 bg-soft-white border border-paper-edge rounded-xl px-2.5 py-1.5 text-ink-brown outline-none focus:border-warm-taupe transition-colors"
+          />
+          <span className="text-muted-brown/50">~</span>
+          <input
+            type="date"
+            value={to}
+            min={from || undefined}
+            onChange={e => setTo(e.target.value)}
+            className="flex-1 min-w-0 bg-soft-white border border-paper-edge rounded-xl px-2.5 py-1.5 text-ink-brown outline-none focus:border-warm-taupe transition-colors"
+          />
+          {(from || to) && (
+            <button onClick={clearDates} className="p-1.5 rounded-lg text-muted-brown hover:bg-paper-edge transition-colors shrink-0" aria-label="날짜 초기화">
+              <X size={14} />
+            </button>
+          )}
         </div>
 
         {/* 스티커 필터 */}
