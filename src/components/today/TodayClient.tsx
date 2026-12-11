@@ -2,11 +2,14 @@
 
 import { useOptimistic, useTransition, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { AnimatePresence } from 'framer-motion'
 import type { EntryWithStickers, Sticker } from '@/types'
 import { createEntry, deleteEntry, updateEntry } from '@/app/(main)/today/actions'
 import { addEntrySticker, removeEntrySticker, createSticker } from '@/app/(main)/stickers/actions'
+import { todayInTimezone, localNoonISO } from '@/lib/utils/timezone'
 import Timeline from './Timeline'
 import QuickEntryComposer from './QuickEntryComposer'
+import ExpandedEditor from './ExpandedEditor'
 import StickerPicker from '@/components/sticker/StickerPicker'
 
 type OptAction =
@@ -53,24 +56,25 @@ export default function TodayClient({ entries, allStickers, selectedDateStr, tim
   const [isCreating, startCreating] = useTransition()
   const [optimistic, dispatch] = useOptimistic(entries, reducer)
   const [pickerEntryId, setPickerEntryId] = useState<string | null>(null)
+  const [expand, setExpand] = useState<{ text: string } | null>(null)
 
   const selectedEntry = pickerEntryId ? optimistic.find(e => e.id === pickerEntryId) : null
 
-  const handleCreate = (text: string, recordedAt: string, timezone: string) => {
+  const handleCreate = (text: string, recordedAt: string, tz: string, contentJson?: object) => {
     const temp: EntryWithStickers = {
       id: 'opt-' + Date.now(),
       user_id: '',
-      content: {},
+      content: contentJson ?? {},
       plain_text: text,
       recorded_at: recordedAt,
-      recorded_timezone: timezone,
+      recorded_timezone: tz,
       created_at: recordedAt,
       updated_at: recordedAt,
       stickers: [],
     }
     startTransition(async () => {
       dispatch({ type: 'add', entry: temp })
-      const r = await createEntry(text, recordedAt, timezone)
+      const r = await createEntry(text, recordedAt, tz, contentJson)
       if ('error' in r) console.error('createEntry:', r.error)
       router.refresh()
     })
@@ -123,6 +127,13 @@ export default function TodayClient({ entries, allStickers, selectedDateStr, tim
     })
   }
 
+  const handleExpandSave = (plainText: string, contentJson: object) => {
+    const isToday = selectedDateStr === todayInTimezone(timezone)
+    const recordedAt = isToday ? new Date().toISOString() : localNoonISO(selectedDateStr, timezone)
+    handleCreate(plainText, recordedAt, timezone, contentJson)
+    setExpand(null)
+  }
+
   return (
     <>
       <Timeline
@@ -136,6 +147,7 @@ export default function TodayClient({ entries, allStickers, selectedDateStr, tim
         selectedDateStr={selectedDateStr}
         timezone={timezone}
         onCreate={handleCreate}
+        onExpand={(text) => setExpand({ text })}
         isPending={isPending}
       />
       {selectedEntry && (
@@ -149,6 +161,15 @@ export default function TodayClient({ entries, allStickers, selectedDateStr, tim
           isCreating={isCreating}
         />
       )}
+      <AnimatePresence>
+        {expand && (
+          <ExpandedEditor
+            initialText={expand.text}
+            onSave={handleExpandSave}
+            onClose={() => setExpand(null)}
+          />
+        )}
+      </AnimatePresence>
     </>
   )
 }

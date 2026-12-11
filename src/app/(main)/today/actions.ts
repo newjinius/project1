@@ -21,14 +21,19 @@ function toTiptapDoc(text: string) {
   }
 }
 
-export async function createEntry(text: string, recordedAt: string, timezone: string) {
+export async function createEntry(
+  text: string,
+  recordedAt: string,
+  timezone: string,
+  contentJson?: object, // rich Tiptap doc from the expanded editor; falls back to plain text
+) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return { error: 'Unauthorized' }
 
   const { error } = await supabase.from('entries').insert({
     user_id: user.id,
-    content: toTiptapDoc(text),
+    content: contentJson ?? toTiptapDoc(text),
     plain_text: text,
     recorded_at: recordedAt,
     recorded_timezone: timezone,

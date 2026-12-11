@@ -1,7 +1,7 @@
 'use client'
 
 import { useRef, useEffect, useState } from 'react'
-import { Send } from 'lucide-react'
+import { Send, Maximize2 } from 'lucide-react'
 import { cn } from '@/lib/utils/cn'
 import { todayInTimezone, localNoonISO } from '@/lib/utils/timezone'
 
@@ -9,10 +9,11 @@ interface Props {
   selectedDateStr: string
   timezone: string
   onCreate: (text: string, recordedAt: string, timezone: string) => void
+  onExpand: (text: string) => void
   isPending: boolean
 }
 
-export default function QuickEntryComposer({ selectedDateStr, timezone, onCreate, isPending }: Props) {
+export default function QuickEntryComposer({ selectedDateStr, timezone, onCreate, onExpand, isPending }: Props) {
   const [text, setText] = useState('')
   const taRef = useRef<HTMLTextAreaElement>(null)
 
@@ -51,10 +52,18 @@ export default function QuickEntryComposer({ selectedDateStr, timezone, onCreate
     >
       <div className="max-w-lg mx-auto w-full px-4 py-2">
         <div className={cn(
-          'flex items-end gap-2 bg-soft-white rounded-2xl pl-4 pr-2 py-2',
+          'flex items-end gap-1.5 bg-soft-white rounded-2xl pl-2 pr-2 py-2',
           'border transition-all',
           text ? 'border-paper-dark shadow-sm' : 'border-paper-edge'
         )}>
+          <button
+            onClick={() => onExpand(text)}
+            className="shrink-0 w-8 h-8 flex items-center justify-center rounded-xl text-muted-brown/50 hover:text-warm-taupe hover:bg-paper-cream/80 transition-colors"
+            aria-label="확장 에디터"
+            title="긴 글 작성"
+          >
+            <Maximize2 size={15} strokeWidth={1.5} />
+          </button>
           <textarea
             ref={taRef}
             value={text}
