@@ -4,6 +4,7 @@ import WeekCalendar from '@/components/today/WeekCalendar'
 import TodayClient from '@/components/today/TodayClient'
 import { mapEntryWithStickers, type EntryWithStickersRaw, type Sticker } from '@/types'
 import { getDayRange, todayInTimezone, DEFAULT_TIMEZONE } from '@/lib/utils/timezone'
+import { withAttachments } from '@/lib/supabase/withAttachments'
 
 export default async function TodayPage({
   searchParams,
@@ -40,7 +41,8 @@ export default async function TodayPage({
       .order('sort_order', { ascending: true }),
   ])
 
-  const entries = (rawEntries ?? []).map(r => mapEntryWithStickers(r as EntryWithStickersRaw))
+  const entriesBase = (rawEntries ?? []).map(r => mapEntryWithStickers(r as EntryWithStickersRaw))
+  const entries = await withAttachments(supabase, entriesBase)
 
   return (
     <>

@@ -4,11 +4,12 @@ import { useOptimistic, useTransition, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { AnimatePresence } from 'framer-motion'
 import type { EntryWithStickers, Sticker } from '@/types'
-import { createEntry, deleteEntry, updateEntry } from '@/app/(main)/today/actions'
+import { createEntry, deleteEntry, updateEntry, createAttachment } from '@/app/(main)/today/actions'
 import { addEntrySticker, removeEntrySticker, createSticker } from '@/app/(main)/stickers/actions'
+import { createClient } from '@/lib/supabase/client'
 import { todayInTimezone, localNoonISO } from '@/lib/utils/timezone'
 import Timeline from './Timeline'
-import QuickEntryComposer from './QuickEntryComposer'
+import QuickEntryComposer, { type PhotoDraft } from './QuickEntryComposer'
 import ExpandedEditor from './ExpandedEditor'
 import SaveToJarEffect from './SaveToJarEffect'
 import StickerPicker from '@/components/sticker/StickerPicker'
@@ -63,7 +64,7 @@ export default function TodayClient({ entries, allStickers, selectedDateStr, tim
 
   const selectedEntry = pickerEntryId ? optimistic.find(e => e.id === pickerEntryId) : null
 
-  const handleCreate = (text: string, recordedAt: string, tz: string, contentJson?: object) => {
+  const handleCreate = (text: string, recordedAt: string, tz: string, contentJson?: object, photos: PhotoDraft[] = []) => {
     const temp: EntryWithStickers = {
       id: 'opt-' + Date.now(),
       user_id: '',
@@ -74,11 +75,34 @@ export default function TodayClient({ entries, allStickers, selectedDateStr, tim
       created_at: recordedAt,
       updated_at: recordedAt,
       stickers: [],
+      attachments: photos.map((p, i) => ({
+        id: 'opt-att-' + i, entry_id: '', user_id: '', storage_path: '',
+        width: p.width, height: p.height, byte_size: p.blob.size, sort_order: i,
+        created_at: recordedAt, url: p.previewUrl,
+      })),
     }
     startTransition(async () => {
       dispatch({ type: 'add', entry: temp })
       const r = await createEntry(text, recordedAt, tz, contentJson)
-      if ('error' in r) console.error('createEntry:', r.error)
+      if ('error' in r) {
+        console.error('createEntry:', r.error)
+        router.refresh()
+        return
+      }
+      // 사진 업로드 → attachment 연결
+      if (photos.length > 0 && 'id' in r) {
+        const supabase = createClient()
+        for (let i = 0; i < photos.length; i++) {
+          const p = photos[i]
+          const path = `${userId}/${r.id}/${crypto.randomUUID()}.webp`
+          const { error: upErr } = await supabase.storage
+            .from('entry-photos')
+            .upload(path, p.blob, { contentType: 'image/webp' })
+          if (upErr) { console.error('upload:', upErr.message); continue }
+          const ar = await createAttachment(r.id, path, p.width, p.height, p.blob.size, i)
+          if ('error' in ar) console.error('createAttachment:', ar.error)
+        }
+      }
       router.refresh()
     })
   }
@@ -153,7 +177,7 @@ export default function TodayClient({ entries, allStickers, selectedDateStr, tim
         selectedDateStr={selectedDateStr}
         timezone={timezone}
         userId={userId}
-        onCreate={handleCreate}
+        onCreate={(text, recordedAt, tz, photos) => handleCreate(text, recordedAt, tz, undefined, photos)}
         onExpand={(text) => setExpand({ text })}
         isPending={isPending}
       />

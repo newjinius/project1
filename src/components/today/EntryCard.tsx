@@ -119,9 +119,33 @@ export default function EntryCard({ entry, onDelete, onStickerOpen, onUpdate, ti
               </div>
             </>
           ) : (
-            <p className="text-ink-brown text-[15px] leading-relaxed whitespace-pre-wrap break-words">
-              {entry.plain_text}
-            </p>
+            entry.plain_text.trim() && (
+              <p className="text-ink-brown text-[15px] leading-relaxed whitespace-pre-wrap break-words">
+                {entry.plain_text}
+              </p>
+            )
+          )}
+
+          {/* 첨부 사진 */}
+          {entry.attachments && entry.attachments.length > 0 && (
+            <div className={cn(
+              'grid gap-1.5 mt-2',
+              entry.attachments.length === 1 ? 'grid-cols-1' : 'grid-cols-2',
+            )}>
+              {entry.attachments.map(a => (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  key={a.id}
+                  src={a.url}
+                  alt=""
+                  loading="lazy"
+                  className={cn(
+                    'w-full rounded-xl object-cover border border-paper-edge/60',
+                    entry.attachments!.length === 1 ? 'max-h-72' : 'aspect-square',
+                  )}
+                />
+              ))}
+            </div>
           )}
 
           {entry.stickers.length > 0 && (

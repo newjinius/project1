@@ -31,12 +31,39 @@ export async function createEntry(
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return { error: 'Unauthorized' }
 
-  const { error } = await supabase.from('entries').insert({
+  const { data, error } = await supabase.from('entries').insert({
     user_id: user.id,
     content: contentJson ?? toTiptapDoc(text),
     plain_text: text,
     recorded_at: recordedAt,
     recorded_timezone: timezone,
+  }).select('id').single()
+
+  if (error) return { error: error.message }
+  revalidateEntryViews()
+  return { success: true, id: data.id as string }
+}
+
+export async function createAttachment(
+  entryId: string,
+  storagePath: string,
+  width: number,
+  height: number,
+  byteSize: number,
+  sortOrder = 0,
+) {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return { error: 'Unauthorized' }
+
+  const { error } = await supabase.from('attachments').insert({
+    entry_id: entryId,
+    user_id: user.id,
+    storage_path: storagePath,
+    width,
+    height,
+    byte_size: byteSize,
+    sort_order: sortOrder,
   })
 
   if (error) return { error: error.message }
@@ -48,6 +75,17 @@ export async function deleteEntry(id: string) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return { error: 'Unauthorized' }
+
+  // 첨부 사진의 Storage 파일 정리 (DB row는 FK CASCADE로 함께 삭제됨)
+  const { data: atts } = await supabase
+    .from('attachments')
+    .select('storage_path')
+    .eq('entry_id', id)
+    .eq('user_id', user.id)
+  const paths = (atts ?? []).map(a => a.storage_path as string)
+  if (paths.length > 0) {
+    await supabase.storage.from('entry-photos').remove(paths)
+  }
 
   const { error } = await supabase
     .from('entries')

@@ -1,15 +1,22 @@
 'use client'
 
 import { useRef, useEffect, useState } from 'react'
-import { Send, Maximize2, Clock } from 'lucide-react'
+import { Send, Maximize2, Clock, ImagePlus, X } from 'lucide-react'
 import { cn } from '@/lib/utils/cn'
 import { todayInTimezone, localNoonISO, localTimeISO } from '@/lib/utils/timezone'
+import { resizeImage, type ResizedImage } from '@/lib/utils/image'
+
+export interface PhotoDraft extends ResizedImage {
+  previewUrl: string
+}
+
+const MAX_PHOTOS = 4
 
 interface Props {
   selectedDateStr: string
   timezone: string
   userId: string
-  onCreate: (text: string, recordedAt: string, timezone: string) => void
+  onCreate: (text: string, recordedAt: string, timezone: string, photos: PhotoDraft[]) => void
   onExpand: (text: string) => void
   isPending: boolean
 }
@@ -18,8 +25,34 @@ export default function QuickEntryComposer({ selectedDateStr, timezone, userId, 
   const isToday = selectedDateStr === todayInTimezone(timezone)
   const [text, setText] = useState('')
   const [time, setTime] = useState('12:00') // used only for past-date entries
+  const [photos, setPhotos] = useState<PhotoDraft[]>([])
+  const [photoError, setPhotoError] = useState('')
   const taRef = useRef<HTMLTextAreaElement>(null)
+  const fileRef = useRef<HTMLInputElement>(null)
   const draftKey = `chagok-draft-${userId}`
+
+  const addPhotos = async (files: FileList | null) => {
+    if (!files || files.length === 0) return
+    setPhotoError('')
+    const room = MAX_PHOTOS - photos.length
+    const picked = Array.from(files).slice(0, room)
+    for (const file of picked) {
+      try {
+        const r = await resizeImage(file)
+        setPhotos(prev => [...prev, { ...r, previewUrl: URL.createObjectURL(r.blob) }])
+      } catch (e) {
+        setPhotoError(e instanceof Error ? e.message : '사진 처리 실패')
+      }
+    }
+    if (fileRef.current) fileRef.current.value = ''
+  }
+
+  const removePhoto = (idx: number) => {
+    setPhotos(prev => {
+      URL.revokeObjectURL(prev[idx].previewUrl)
+      return prev.filter((_, i) => i !== idx)
+    })
+  }
 
   // Restore draft on mount (per account)
   useEffect(() => {
@@ -46,15 +79,17 @@ export default function QuickEntryComposer({ selectedDateStr, timezone, userId, 
 
   const submit = () => {
     const trimmed = text.trim()
-    if (!trimmed || isPending) return
+    // 사진만 있고 텍스트 없을 때도 허용 (텍스트 없으면 공백 1칸을 본문으로)
+    if ((!trimmed && photos.length === 0) || isPending) return
 
     // 오늘이면 현재 시각, 과거 날짜면 사용자가 지정한 시간(기본 정오, 설정 타임존 기준)
     const recordedAt = isToday
       ? new Date().toISOString()
       : (time ? localTimeISO(selectedDateStr, time, timezone) : localNoonISO(selectedDateStr, timezone))
 
-    onCreate(trimmed, recordedAt, timezone)
+    onCreate(trimmed || ' ', recordedAt, timezone, photos)
     setText('')
+    setPhotos([])
     try { localStorage.removeItem(draftKey) } catch { /* ignore */ }
   }
 
@@ -85,11 +120,49 @@ export default function QuickEntryComposer({ selectedDateStr, timezone, userId, 
             />
           </div>
         )}
+
+        {/* 사진 미리보기 */}
+        {photos.length > 0 && (
+          <div className="flex gap-2 mb-2 px-1 overflow-x-auto">
+            {photos.map((p, i) => (
+              <div key={i} className="relative shrink-0">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={p.previewUrl} alt="" className="w-16 h-16 rounded-xl object-cover border border-paper-edge" />
+                <button
+                  onClick={() => removePhoto(i)}
+                  className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-ink-brown/80 text-soft-white flex items-center justify-center"
+                  aria-label="사진 제거"
+                >
+                  <X size={11} strokeWidth={2} />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+        {photoError && <p className="text-[11px] text-red-400 mb-1.5 px-1">{photoError}</p>}
+
         <div className={cn(
           'flex items-end gap-1.5 bg-soft-white rounded-2xl pl-2 pr-2 py-2',
           'border transition-all',
-          text ? 'border-paper-dark shadow-sm' : 'border-paper-edge'
+          text || photos.length ? 'border-paper-dark shadow-sm' : 'border-paper-edge'
         )}>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/*"
+            multiple
+            className="hidden"
+            onChange={e => addPhotos(e.target.files)}
+          />
+          <button
+            onClick={() => fileRef.current?.click()}
+            disabled={photos.length >= MAX_PHOTOS}
+            className="shrink-0 w-8 h-8 flex items-center justify-center rounded-xl text-muted-brown/50 hover:text-warm-taupe hover:bg-paper-cream/80 transition-colors disabled:opacity-30"
+            aria-label="사진 첨부"
+            title="사진 첨부"
+          >
+            <ImagePlus size={15} strokeWidth={1.5} />
+          </button>
           <button
             onClick={() => onExpand(text)}
             className="shrink-0 w-8 h-8 flex items-center justify-center rounded-xl text-muted-brown/50 hover:text-warm-taupe hover:bg-paper-cream/80 transition-colors"
@@ -110,10 +183,10 @@ export default function QuickEntryComposer({ selectedDateStr, timezone, userId, 
           />
           <button
             onClick={submit}
-            disabled={!text.trim() || isPending}
+            disabled={(!text.trim() && photos.length === 0) || isPending}
             className={cn(
               'shrink-0 w-8 h-8 flex items-center justify-center rounded-xl transition-all',
-              text.trim()
+              text.trim() || photos.length
                 ? 'bg-warm-taupe text-soft-white hover:bg-ink-brown active:scale-95'
                 : 'text-muted-brown/30 cursor-default'
             )}

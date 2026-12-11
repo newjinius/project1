@@ -40,9 +40,27 @@ export interface UserSettings {
   updated_at: string
 }
 
+export interface Attachment {
+  id: string
+  entry_id: string
+  user_id: string
+  storage_path: string
+  width: number | null
+  height: number | null
+  byte_size: number | null
+  sort_order: number
+  created_at: string
+}
+
+// Attachment with a resolved (signed) display URL
+export interface AttachmentWithUrl extends Attachment {
+  url: string
+}
+
 // Extended for UI
 export interface EntryWithStickers extends Entry {
   stickers: Sticker[]
+  attachments?: AttachmentWithUrl[]
 }
 
 // Raw shape from Supabase join
