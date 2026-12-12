@@ -32,6 +32,10 @@ export default function RecipePage() {
   const [visibleCount, setVisibleCount] = useState(30)
   const [favoritesOnly, setFavoritesOnly] = useState(false)
   const [selectedIngIds, setSelectedIngIds] = useState<string[]>([])
+  // 상세 필터 (카테고리 / 조리시간 / 즐겨찾기) — 필터 시트
+  const [filterOpen, setFilterOpen] = useState(false)
+  const [filterCats, setFilterCats] = useState<Set<string>>(new Set())
+  const [filterTime, setFilterTime] = useState<'' | '15' | '30' | '60' | '60+'>('')
   const [aiPromptOpen, setAiPromptOpen] = useState(false)
   const [aiUserRequest, setAiUserRequest] = useState('')
   const [cookToast, setCookToast] = useState<{ msg: string; onUndo?: () => void } | null>(null)
@@ -142,7 +146,22 @@ export default function RecipePage() {
     setVisibleCount(30)
     setFavoritesOnly(false)
     setSelectedIngIds([])
+    setFilterCats(new Set())
+    setFilterTime('')
   }, [activeType])
+
+  // 현재 추천 결과에 존재하는 카테고리(dishType) 목록 (빈도순)
+  const catOptions = useMemo(() => {
+    const counts = new Map<string, number>()
+    for (const m of matches) {
+      const d = m.recipe.dishType
+      if (d) counts.set(d, (counts.get(d) ?? 0) + 1)
+    }
+    return [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([name, count]) => ({ name, count }))
+  }, [matches])
+
+  const activeFilterCount =
+    filterCats.size + (filterTime ? 1 : 0) + (favoritesOnly && activeType !== 'favorites' ? 1 : 0)
 
   const favoriteIds = useMemo(
     () => new Set(settings?.favoriteRecipeIds ?? []),
@@ -156,11 +175,25 @@ export default function RecipePage() {
   }
 
   const displayedMatches = useMemo(() => {
+    let r = matches
     if (activeType === 'favorites' || favoritesOnly) {
-      return matches.filter(m => favoriteIds.has(m.recipe.id))
+      r = r.filter(m => favoriteIds.has(m.recipe.id))
     }
-    return matches
-  }, [matches, activeType, favoritesOnly, favoriteIds])
+    if (filterCats.size > 0) {
+      r = r.filter(m => m.recipe.dishType != null && filterCats.has(m.recipe.dishType))
+    }
+    if (filterTime) {
+      r = r.filter(m => {
+        const min = m.recipe.minutes
+        if (min == null) return false
+        if (filterTime === '15') return min <= 15
+        if (filterTime === '30') return min <= 30
+        if (filterTime === '60') return min <= 60
+        return min > 60 // '60+'
+      })
+    }
+    return r
+  }, [matches, activeType, favoritesOnly, favoriteIds, filterCats, filterTime])
 
   // AI prompt
   const aiPrompt = useMemo(() => {
@@ -200,9 +233,18 @@ export default function RecipePage() {
     <div className="page">
       <header className={styles.header}>
         <h1 className={styles.pageTitle}>📖 레시피</h1>
-        <button className={styles.aiBtn} onClick={() => setAiPromptOpen(true)} title="AI 프롬프트 생성">
-          AI
-        </button>
+        <div className={styles.headerActions}>
+          <button
+            className={`${styles.filterBtn} ${activeFilterCount > 0 ? styles.filterBtnActive : ''}`}
+            onClick={() => setFilterOpen(true)}
+            title="필터"
+          >
+            ⚙ 필터{activeFilterCount > 0 && <span className={styles.filterBadge}>{activeFilterCount}</span>}
+          </button>
+          <button className={styles.aiBtn} onClick={() => setAiPromptOpen(true)} title="AI 프롬프트 생성">
+            AI
+          </button>
+        </div>
       </header>
 
       {/* Type chips */}
@@ -261,14 +303,25 @@ export default function RecipePage() {
         </div>
       )}
 
-      {/* Favorites-only toggle (shown only on non-favorites tabs) */}
-      {activeType !== 'favorites' && activeType !== 'custom' && (
-        <div className={styles.favFilterRow}>
+      {/* 활성 필터 요약 칩 */}
+      {activeFilterCount > 0 && (
+        <div className={styles.activeFilterRow}>
+          {favoritesOnly && activeType !== 'favorites' && (
+            <span className={styles.activeFilterChip}>⭐ 즐겨찾기</span>
+          )}
+          {[...filterCats].map(c => (
+            <span key={c} className={styles.activeFilterChip}>{c}</span>
+          ))}
+          {filterTime && (
+            <span className={styles.activeFilterChip}>
+              {filterTime === '60+' ? '60분 초과' : `${filterTime}분 이내`}
+            </span>
+          )}
           <button
-            className={`${styles.favFilterBtn} ${favoritesOnly ? styles.favFilterBtnActive : ''}`}
-            onClick={() => { setFavoritesOnly(v => !v); setVisibleCount(30) }}
+            className={styles.activeFilterClear}
+            onClick={() => { setFilterCats(new Set()); setFilterTime(''); setFavoritesOnly(false); setVisibleCount(30) }}
           >
-            {favoritesOnly ? '⭐ 즐겨찾기만 보는 중' : '⭐ 즐겨찾기만 보기'}
+            초기화
           </button>
         </div>
       )}
@@ -336,6 +389,22 @@ export default function RecipePage() {
         </div>
       )}
 
+      {filterOpen && (
+        <FilterSheet
+          catOptions={catOptions}
+          filterCats={filterCats}
+          filterTime={filterTime}
+          favoritesOnly={favoritesOnly}
+          showFavorites={activeType !== 'favorites'}
+          resultCount={displayedMatches.length}
+          onToggleCat={c => { setFilterCats(prev => { const n = new Set(prev); if (n.has(c)) n.delete(c); else n.add(c); return n }); setVisibleCount(30) }}
+          onSetTime={t => { setFilterTime(t); setVisibleCount(30) }}
+          onToggleFavorites={() => { setFavoritesOnly(v => !v); setVisibleCount(30) }}
+          onReset={() => { setFilterCats(new Set()); setFilterTime(''); setFavoritesOnly(false); setVisibleCount(30) }}
+          onClose={() => setFilterOpen(false)}
+        />
+      )}
+
       {aiPromptOpen && (
         <AiPromptModal
           prompt={aiPrompt}
@@ -344,6 +413,86 @@ export default function RecipePage() {
           onClose={() => setAiPromptOpen(false)}
         />
       )}
+    </div>
+  )
+}
+
+function FilterSheet({ catOptions, filterCats, filterTime, favoritesOnly, showFavorites, resultCount, onToggleCat, onSetTime, onToggleFavorites, onReset, onClose }: {
+  catOptions: { name: string; count: number }[]
+  filterCats: Set<string>
+  filterTime: '' | '15' | '30' | '60' | '60+'
+  favoritesOnly: boolean
+  showFavorites: boolean
+  resultCount: number
+  onToggleCat: (c: string) => void
+  onSetTime: (t: '' | '15' | '30' | '60' | '60+') => void
+  onToggleFavorites: () => void
+  onReset: () => void
+  onClose: () => void
+}) {
+  const { panelRef, handleRef, handleClick } = useDragToClose(onClose)
+  const TIMES: { value: '' | '15' | '30' | '60' | '60+'; label: string }[] = [
+    { value: '', label: '전체' },
+    { value: '15', label: '15분 이내' },
+    { value: '30', label: '30분 이내' },
+    { value: '60', label: '60분 이내' },
+    { value: '60+', label: '60분 초과' },
+  ]
+  return (
+    <div className={styles.overlay} onClick={onClose}>
+      <div className={styles.filterSheet} ref={panelRef} onClick={e => e.stopPropagation()}>
+        <div className={styles.detailHandle} ref={handleRef} onClick={handleClick} />
+        <div className={styles.filterSheetHead}>
+          <h2 className={styles.filterSheetTitle}>필터</h2>
+          <button className={styles.filterResetBtn} onClick={onReset}>초기화</button>
+        </div>
+        <div className={styles.filterSheetBody}>
+          {showFavorites && (
+            <section className={styles.filterGroup}>
+              <h3 className={styles.filterGroupTitle}>즐겨찾기</h3>
+              <button
+                className={`${styles.filterChip} ${favoritesOnly ? styles.filterChipActive : ''}`}
+                onClick={onToggleFavorites}
+              >
+                ⭐ 내가 즐겨찾기한 레시피만 보기
+              </button>
+            </section>
+          )}
+          <section className={styles.filterGroup}>
+            <h3 className={styles.filterGroupTitle}>조리 시간</h3>
+            <div className={styles.filterChips}>
+              {TIMES.map(t => (
+                <button
+                  key={t.value || 'all'}
+                  className={`${styles.filterChip} ${filterTime === t.value ? styles.filterChipActive : ''}`}
+                  onClick={() => onSetTime(t.value)}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          </section>
+          {catOptions.length > 0 && (
+            <section className={styles.filterGroup}>
+              <h3 className={styles.filterGroupTitle}>카테고리</h3>
+              <div className={styles.filterChips}>
+                {catOptions.map(c => (
+                  <button
+                    key={c.name}
+                    className={`${styles.filterChip} ${filterCats.has(c.name) ? styles.filterChipActive : ''}`}
+                    onClick={() => onToggleCat(c.name)}
+                  >
+                    {c.name} <span className={styles.filterChipCount}>{c.count}</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
+        <button className={styles.filterApplyBtn} onClick={onClose}>
+          {resultCount}개 레시피 보기
+        </button>
+      </div>
     </div>
   )
 }

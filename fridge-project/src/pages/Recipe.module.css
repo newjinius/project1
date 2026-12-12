@@ -51,6 +51,127 @@
   border-color: var(--color-primary);
 }
 
+/* ── 필터 ── */
+.headerActions { display: flex; align-items: center; gap: 8px; }
+
+.filterBtn {
+  position: relative;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 20px;
+  border: 1.5px solid var(--color-border);
+  color: var(--color-text-secondary);
+  background: transparent;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.filterBtnActive {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 8%, transparent);
+}
+.filterBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  margin-left: 4px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.activeFilterRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 0 16px 10px;
+}
+.activeFilterChip {
+  font-size: var(--font-size-xs);
+  padding: 4px 10px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  color: var(--color-primary);
+  font-weight: 600;
+}
+.activeFilterClear {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  background: none;
+  border: none;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.filterSheet {
+  background: var(--color-surface);
+  border-radius: 20px 20px 0 0;
+  width: 100%;
+  max-height: 85dvh;
+  display: flex;
+  flex-direction: column;
+  overscroll-behavior: contain;
+  padding-bottom: env(safe-area-inset-bottom, 16px);
+}
+.filterSheetHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 16px 8px;
+}
+.filterSheetTitle { font-size: var(--font-size-lg); font-weight: var(--font-weight-bold); margin: 0; }
+.filterResetBtn {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.filterSheetBody { overflow-y: auto; overscroll-behavior: contain; padding: 0 16px; }
+.filterGroup { margin-bottom: 18px; }
+.filterGroupTitle {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-secondary);
+  margin: 0 0 8px;
+}
+.filterChips { display: flex; flex-wrap: wrap; gap: 8px; }
+.filterChip {
+  padding: 7px 14px;
+  border-radius: 20px;
+  border: 1.5px solid var(--color-border);
+  background: var(--color-bg);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+.filterChipActive {
+  background: var(--color-primary);
+  color: #fff;
+  border-color: var(--color-primary);
+}
+.filterChipCount { font-size: 11px; opacity: 0.7; margin-left: 2px; }
+.filterApplyBtn {
+  margin: 8px 16px 0;
+  padding: 14px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: #fff;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+
 /* Loading / empty */
 .loading {
   display: flex;
@@ -335,6 +456,8 @@
   z-index: 200;
   display: flex;
   align-items: flex-end;
+  /* 백드롭 자체도 스크롤 체이닝 차단 */
+  overscroll-behavior: contain;
 }
 
 .detail {
@@ -343,6 +466,8 @@
   width: 100%;
   max-height: 92dvh;
   overflow-y: auto;
+  /* 레이어 스크롤 끝에서 뒷화면으로 스크롤 체이닝 방지 */
+  overscroll-behavior: contain;
   padding-bottom: env(safe-area-inset-bottom, 16px);
 }
 

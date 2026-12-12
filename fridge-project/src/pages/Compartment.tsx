@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useMemo } from 'react'
 import { useNavigate, useParams, Link } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import {
@@ -73,6 +73,23 @@ export default function CompartmentPage() {
 
   const categories = useCategories()
   const basketIds = useBasketLotIds()
+  // 바구니 낙관적 반영 — 로그인 시 realtime이 늦거나 안 와도 즉시 UI 갱신(true=담김/false=제거)
+  const [basketOverride, setBasketOverride] = useState<Map<string, boolean>>(new Map())
+  const effectiveBasketIds = useMemo(() => {
+    if (basketOverride.size === 0) return basketIds
+    const s = new Set(basketIds)
+    for (const [id, inB] of basketOverride) { if (inB) s.add(id); else s.delete(id) }
+    return s
+  }, [basketIds, basketOverride])
+  // 실제 basketIds가 낙관적 값과 일치하면 override 정리
+  useEffect(() => {
+    if (basketOverride.size === 0) return
+    setBasketOverride(prev => {
+      const n = new Map(prev); let changed = false
+      for (const [id, inB] of n) { if (basketIds.has(id) === inB) { n.delete(id); changed = true } }
+      return changed ? n : prev
+    })
+  }, [basketIds])
   const [viewMode, setViewMode] = useState<'category' | 'priority' | 'deadline'>('priority')
   const [search, setSearch] = useState('')
   const [filterCat, setFilterCat] = useState('')
@@ -191,19 +208,25 @@ export default function CompartmentPage() {
     )
   }
 
+  function setBasketOpt(id: string, inBasket: boolean) {
+    setBasketOverride(prev => new Map(prev).set(id, inBasket))
+  }
+
   async function handleBasketToggle(lot: StockLot) {
-    if (basketIds.has(lot.id)) {
+    if (effectiveBasketIds.has(lot.id)) {
+      setBasketOpt(lot.id, false) // 낙관적 제거
+      setActionLot(null)
       await removeFromBasket(lot.id)
-      setActionLot(null)
-      showToast(`${lot.displayName} 바구니에서 제거됨`, () => addToBasket(lot.id))
+      showToast(`${lot.displayName} 바구니에서 제거됨`, () => { setBasketOpt(lot.id, true); addToBasket(lot.id) })
     } else {
-      const result = await addToBasket(lot.id)
+      setBasketOpt(lot.id, true) // 낙관적 담기
       setActionLot(null)
+      const result = await addToBasket(lot.id)
       if (result === 'duplicate') {
         showToast('이미 바구니에 있어요')
       } else {
         triggerBasketAnim(lot.id)
-        showToast(`🧺 ${lot.displayName} 담김`, () => removeFromBasket(lot.id))
+        showToast(`🧺 ${lot.displayName} 담김`, () => { setBasketOpt(lot.id, false); removeFromBasket(lot.id) })
       }
     }
   }
@@ -277,11 +300,12 @@ export default function CompartmentPage() {
         ) : viewMode === 'priority' ? (
           <PriorityBoard
             lots={lots}
-            basketIds={basketIds}
+            basketIds={effectiveBasketIds}
             onAction={setActionLot}
             showToast={showToast}
             onDragChange={setIsDragging}
             onBasketAdd={triggerBasketAnim}
+            onBasketOverride={setBasketOpt}
             onOverride={(id, changes) => {
               setOverrides(prev => {
                 const n = new Map(prev)
@@ -291,7 +315,7 @@ export default function CompartmentPage() {
             }}
           />
         ) : viewMode === 'deadline' ? (
-          <DeadlineView lots={lots} basketIds={basketIds} onAction={setActionLot} />
+          <DeadlineView lots={lots} basketIds={effectiveBasketIds} onAction={setActionLot} />
         ) : filtered.length === 0 ? (
           <div className={styles.empty}><p>검색 결과 없음</p></div>
         ) : (
@@ -312,7 +336,7 @@ export default function CompartmentPage() {
                     <LotRow
                       key={lot.id}
                       lot={lot}
-                      inBasket={basketIds.has(lot.id)}
+                      inBasket={effectiveBasketIds.has(lot.id)}
                       onAction={() => setActionLot(lot)}
                     />
                   ))}
@@ -339,7 +363,7 @@ export default function CompartmentPage() {
       <button
         className={`${styles.basketBtn} ${isDragging ? styles.basketBtnHidden : ''}`}
         onClick={() => setBasketPopupOpen(true)}
-        aria-label={`냉털 바구니 열기 (${basketIds.size}개)`}
+        aria-label={`냉털 바구니 열기 (${effectiveBasketIds.size}개)`}
         aria-hidden={isDragging}
       >
         <BasketIllustration
@@ -348,8 +372,8 @@ export default function CompartmentPage() {
           newItemId={newBasketItem}
           maxIcons={0}
         />
-        {basketIds.size > 0 && (
-          <span className={styles.basketBadge}>{basketIds.size}</span>
+        {effectiveBasketIds.size > 0 && (
+          <span className={styles.basketBadge}>{effectiveBasketIds.size}</span>
         )}
       </button>
 
@@ -392,9 +416,9 @@ export default function CompartmentPage() {
             <div className={styles.basketToggleRow}>
               <span className={styles.basketToggleLabel}>🧺 냉털 바구니</span>
               <button
-                className={`${styles.toggle} ${basketIds.has(actionLot.id) ? styles.toggleOn : ''}`}
+                className={`${styles.toggle} ${effectiveBasketIds.has(actionLot.id) ? styles.toggleOn : ''}`}
                 onClick={() => handleBasketToggle(actionLot)}
-                aria-pressed={basketIds.has(actionLot.id)}
+                aria-pressed={effectiveBasketIds.has(actionLot.id)}
                 aria-label="냉털 바구니 토글"
               >
                 <span className={styles.toggleThumb} />
@@ -447,13 +471,14 @@ function basketAwareCollision(args: Parameters<typeof pointerWithin>[0]) {
 
 /* ── Priority Board ── */
 
-function PriorityBoard({ lots, basketIds, onAction, showToast, onDragChange, onBasketAdd, onOverride }: {
+function PriorityBoard({ lots, basketIds, onAction, showToast, onDragChange, onBasketAdd, onBasketOverride, onOverride }: {
   lots: StockLot[]
   basketIds: Set<string>
   onAction: (lot: StockLot) => void
   showToast: (msg: string, onUndo?: () => void) => void
   onDragChange: (v: boolean) => void
   onBasketAdd: (lotId: string) => void
+  onBasketOverride: (id: string, inBasket: boolean) => void
   onOverride: (id: string, changes: Partial<StockLot> | null) => void
 }) {
   const [activeId, setActiveId] = useState<string | null>(null)
@@ -488,6 +513,7 @@ function PriorityBoard({ lots, basketIds, onAction, showToast, onDragChange, onB
     if (overId === 'basket-drop') {
       const srcLot = lots.find(l => l.id === activeIdStr)
       if (!srcLot) return
+      onBasketOverride(srcLot.id, true) // 낙관적 담기
       const result = await addToBasket(srcLot.id)
       if (result === 'added') {
         setDragNewItem(srcLot.id)
@@ -526,16 +552,16 @@ function PriorityBoard({ lots, basketIds, onAction, showToast, onDragChange, onB
     } else if (targetContainer !== 'none' && srcContainer !== targetContainer) {
       const newLevel = Number(targetContainer) as PriorityLevel
       const oldLevel = srcLot.priorityLevel as PriorityLevel
+      // 낙관적 등급 반영은 유지하고, rawLots가 실제로 동기화되면 상위의 useEffect가 override를 정리한다.
+      // (성공 즉시 clear하면 realtime 지연 시 옛 등급으로 되돌아가 보임)
       onOverride(activeIdStr, { priorityLevel: newLevel })
       changePriority(activeIdStr, newLevel)
-        .then(() => onOverride(activeIdStr, null))
         .catch(() => onOverride(activeIdStr, null))
       showToast(
         `${srcLot.displayName} → ${PRIORITY_LABEL[newLevel]}`,
         () => {
           onOverride(activeIdStr, { priorityLevel: oldLevel })
           changePriority(activeIdStr, oldLevel)
-            .then(() => onOverride(activeIdStr, null))
             .catch(() => onOverride(activeIdStr, null))
         },
       )
