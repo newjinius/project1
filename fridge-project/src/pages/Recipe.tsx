@@ -126,7 +126,9 @@ export default function RecipePage() {
     if (!recipes || loading) return []
     if (activeType === 'mine') {
       if (!userRecipes?.length) return []
-      return recommendRecipes('noShopping', lots, basketIds, effectiveSettings, userRecipes, ingredientMap, undefined, 300)
+      // 'favorites' 타입은 재고 필터를 걸지 않음 → 등록한 레시피 전부 표시
+      // ('noShopping'은 지금 재고로 만들 수 있는 것만 남겨서, 재료 없는 내 레시피가 사라졌음)
+      return recommendRecipes('favorites', lots, basketIds, effectiveSettings, userRecipes, ingredientMap, undefined, 300)
     }
     if (activeType === 'custom' && selectedIngIds.length > 0) {
       const idTerms: string[] = []
