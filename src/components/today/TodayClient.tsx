@@ -19,6 +19,7 @@ type OptAction =
   | { type: 'add'; entry: EntryWithStickers }
   | { type: 'delete'; id: string }
   | { type: 'update'; id: string; text: string }
+  | { type: 'updateTime'; id: string; recordedAt: string }
   | { type: 'addSticker'; entryId: string; sticker: Sticker }
   | { type: 'removeSticker'; entryId: string; stickerId: string }
 
@@ -29,7 +30,11 @@ function reducer(state: EntryWithStickers[], action: OptAction): EntryWithSticke
     case 'delete':
       return state.filter(e => e.id !== action.id)
     case 'update':
-      return state.map(e => e.id === action.id ? { ...e, plain_text: action.text } : e)
+      // content(리치텍스트)도 비워 RichText가 새 plain_text로 즉시 표시 (서버가 refresh 때 정식 doc 재생성)
+      return state.map(e => e.id === action.id ? { ...e, plain_text: action.text, content: {} } : e)
+    case 'updateTime':
+      // 시간 표시만 즉시 반영(위치 재정렬은 정렬설정을 몰라 서버 refresh에 맡김)
+      return state.map(e => e.id === action.id ? { ...e, recorded_at: action.recordedAt } : e)
     case 'addSticker':
       return state.map(e =>
         e.id === action.entryId
@@ -153,6 +158,7 @@ export default function TodayClient({ entries, allStickers, selectedDateStr, tim
   // 날짜·시간 변경 (§5)
   const handleChangeTime = (id: string, recordedAtISO: string) => {
     startUpdating(async () => {
+      dispatch({ type: 'updateTime', id, recordedAt: recordedAtISO }) // 낙관적: 시간 즉시 반영
       const r = await updateEntryRecordedAt(id, recordedAtISO, timezone)
       if ('error' in r) console.error('updateRecordedAt:', r.error)
       router.refresh()
