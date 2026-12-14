@@ -229,6 +229,40 @@
   font-weight: var(--font-weight-medium);
   color: var(--color-sage-dark, #5a7a5a);
 }
+.ingSearchRow {
+  position: relative;
+  margin-bottom: 8px;
+}
+.ingSearchInput {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 32px 8px 12px;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  font-size: var(--font-size-sm);
+  outline: none;
+}
+.ingSearchInput:focus { border-color: var(--color-primary); }
+.ingSearchClear {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 22px;
+  height: 22px;
+  border: none;
+  background: var(--color-border-light);
+  border-radius: 50%;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  line-height: 1;
+}
+.ingSearchEmpty {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  margin: 4px 0;
+}
 .customPickerChips {
   display: flex;
   flex-wrap: wrap;

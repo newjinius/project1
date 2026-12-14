@@ -36,6 +36,7 @@ export default function RecipePage() {
   const [filterOpen, setFilterOpen] = useState(false)
   const [filterCats, setFilterCats] = useState<Set<string>>(new Set())
   const [filterTime, setFilterTime] = useState<'' | '15' | '30' | '60' | '60+'>('')
+  const [ingSearch, setIngSearch] = useState('') // 재료 골라서 — 재료 검색
   const [aiPromptOpen, setAiPromptOpen] = useState(false)
   const [aiUserRequest, setAiUserRequest] = useState('')
   const [cookToast, setCookToast] = useState<{ msg: string; onUndo?: () => void } | null>(null)
@@ -150,7 +151,15 @@ export default function RecipePage() {
     setSelectedIngIds([])
     setFilterCats(new Set())
     setFilterTime('')
+    setIngSearch('')
   }, [activeType])
+
+  // 재료 골라서 — 검색어로 재료 칩 필터
+  const filteredIngOptions = useMemo(() => {
+    const q = ingSearch.trim().toLowerCase().replace(/\s/g, '')
+    if (!q) return customIngOptions
+    return customIngOptions.filter(o => o.name.toLowerCase().replace(/\s/g, '').includes(q))
+  }, [customIngOptions, ingSearch])
 
   // 현재 추천 결과에 존재하는 카테고리(dishType) 목록 (빈도순)
   const catOptions = useMemo(() => {
@@ -277,8 +286,23 @@ export default function RecipePage() {
           <p className={styles.customPickerLabel}>
             포함할 재료 선택 {selectedIngIds.length > 0 && <span className={styles.customPickerCount}>({selectedIngIds.length}개 선택됨)</span>}
           </p>
+          <div className={styles.ingSearchRow}>
+            <input
+              className={styles.ingSearchInput}
+              type="search"
+              placeholder="🔍 재료 검색"
+              value={ingSearch}
+              onChange={e => setIngSearch(e.target.value)}
+              aria-label="재료 검색"
+            />
+            {ingSearch && (
+              <button className={styles.ingSearchClear} onClick={() => setIngSearch('')} aria-label="검색 지우기">×</button>
+            )}
+          </div>
           <div className={styles.customPickerChips}>
-            {customIngOptions.map(opt => {
+            {filteredIngOptions.length === 0 ? (
+              <p className={styles.ingSearchEmpty}>검색 결과가 없어요</p>
+            ) : filteredIngOptions.map(opt => {
               const key = opt.resolvedId ?? `__text__${opt.name}`
               const active = selectedIngIds.includes(key)
               return (
