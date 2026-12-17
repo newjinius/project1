@@ -923,7 +923,7 @@ function DeadlineView({ lots, basketIds, onAction }: {
   onAction: (lot: StockLot) => void
 }) {
   const withDate = lots
-    .filter(l => l.dateValue)
+    .filter(l => l.dateKind && l.dateValue)
     .map(l => ({ lot: l, daysLeft: Math.floor((new Date(l.dateValue!).getTime() - Date.now()) / 86400000) }))
     .sort((a, b) => a.daysLeft - b.daysLeft)
 
@@ -968,7 +968,7 @@ function LotRow({ lot, inBasket, onAction }: {
     [lot.categoryId], false
   )
 
-  const hasDate = Boolean(lot.dateValue)
+  const hasDate = Boolean(lot.dateKind && lot.dateValue)
   const dateLabel = hasDate && lot.dateValue
     ? `${lot.dateKind === 'useBy' ? '소비' : '유통'} ${formatDate(lot.dateValue)} (${formatDaysRemaining(lot.dateValue)})`
     : ''

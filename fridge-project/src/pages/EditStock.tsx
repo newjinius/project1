@@ -78,7 +78,8 @@ export default function EditStockPage() {
         unit: quantityMode === 'exact' ? unit : null,
         roughQuantity: quantityMode === 'rough' ? roughQty : null,
         dateKind: dateKind || null,
-        dateValue: dateValue || null,
+        // 기한 종류가 '없음'이면 날짜도 반드시 null (옛 날짜가 남아 기한별 탭에 계속 뜨던 버그 수정)
+        dateValue: dateKind ? (dateValue || null) : null,
         state,
         note,
       })
@@ -213,7 +214,11 @@ export default function EditStockPage() {
         <section className={styles.section}>
           <label className={styles.label}>기한</label>
           <div className={styles.dateRow}>
-            <select className={styles.selectSm} value={dateKind} onChange={e => setDateKind(e.target.value as DateKind | '')}>
+            <select className={styles.selectSm} value={dateKind} onChange={e => {
+              const k = e.target.value as DateKind | ''
+              setDateKind(k)
+              if (!k) setDateValue('') // '없음' 선택 시 날짜 초기화
+            }}>
               <option value="">없음</option>
               <option value="useBy">소비기한</option>
               <option value="bestBefore">유통기한</option>
