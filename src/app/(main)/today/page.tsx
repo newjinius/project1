@@ -1,7 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import AppHeader from '@/components/layout/AppHeader'
-import WeekCalendar from '@/components/today/WeekCalendar'
-import TodayClient from '@/components/today/TodayClient'
+import TodayView from '@/components/today/TodayView'
 import { mapEntryWithStickers, type EntryWithStickersRaw, type Sticker } from '@/types'
 import { getDayRange, todayInTimezone, DEFAULT_TIMEZONE } from '@/lib/utils/timezone'
 import { withAttachments } from '@/lib/supabase/withAttachments'
@@ -47,19 +46,14 @@ export default async function TodayPage({
   return (
     <>
       <AppHeader />
-      <WeekCalendar selectedDateStr={dateStr} timezone={timezone} />
-      <div
-        className="max-w-lg mx-auto w-full px-4 pt-3"
-        style={{ paddingBottom: 'calc(var(--composer-height, 96px) + 12px)' }}
-      >
-        <TodayClient
-          entries={entries}
-          allStickers={(stickers as Sticker[]) ?? []}
-          selectedDateStr={dateStr}
-          timezone={timezone}
-          userId={user!.id}
-        />
-      </div>
+      <TodayView
+        initialEntries={entries}
+        allStickers={(stickers as Sticker[]) ?? []}
+        initialDateStr={dateStr}
+        timezone={timezone}
+        userId={user!.id}
+        ascending={ascending}
+      />
     </>
   )
 }

@@ -1,0 +1,99 @@
+'use client'
+
+import { useCallback, useEffect, useRef, useState } from 'react'
+import WeekCalendar from './WeekCalendar'
+import TodayClient from './TodayClient'
+import { createClient } from '@/lib/supabase/client'
+import { getDayRange, todayInTimezone } from '@/lib/utils/timezone'
+import { withAttachments } from '@/lib/supabase/withAttachments'
+import {
+  mapEntryWithStickers,
+  type EntryWithStickers,
+  type EntryWithStickersRaw,
+  type Sticker,
+} from '@/types'
+
+interface Props {
+  initialEntries: EntryWithStickers[]
+  allStickers: Sticker[]
+  initialDateStr: string
+  timezone: string
+  userId: string
+  ascending: boolean
+}
+
+export default function TodayView({
+  initialEntries,
+  allStickers: initialStickers,
+  initialDateStr,
+  timezone,
+  userId,
+  ascending,
+}: Props) {
+  const [dateStr, setDateStr] = useState(initialDateStr)
+  const [entries, setEntries] = useState(initialEntries)
+  const [stickers, setStickers] = useState(initialStickers)
+  const [loading, setLoading] = useState(false)
+  const reqId = useRef(0)
+
+  // 서버 재검증(mutation 후 router.refresh)으로 새 props가 오면 동기화 — 서버가 진실.
+  // 순수 클라 날짜 전환은 router.refresh를 부르지 않으므로 props 불변 → 이 effect 미발동.
+  useEffect(() => {
+    setEntries(initialEntries)
+    setDateStr(initialDateStr)
+  }, [initialEntries, initialDateStr])
+  useEffect(() => { setStickers(initialStickers) }, [initialStickers])
+
+  const fetchFor = useCallback(async (ds: string) => {
+    const my = ++reqId.current
+    setLoading(true)
+    const supabase = createClient()
+    const { start, end } = getDayRange(ds, timezone)
+    const { data: raw } = await supabase
+      .from('entries')
+      .select('*, entry_stickers(sticker_id, sticker:stickers(*))')
+      .gte('recorded_at', start)
+      .lte('recorded_at', end)
+      .order('recorded_at', { ascending })
+    if (my !== reqId.current) return // 더 최신 요청 있으면 폐기(빠른 연속 탭 경합 방지)
+    const base = (raw ?? []).map(r => mapEntryWithStickers(r as EntryWithStickersRaw))
+    const withAtt = await withAttachments(supabase, base)
+    if (my !== reqId.current) return
+    setEntries(withAtt)
+    setLoading(false)
+  }, [timezone, ascending])
+
+  const handleSelectDate = useCallback((ds: string) => {
+    if (ds === dateStr) return
+    setDateStr(ds) // 헤더 즉시 반영
+    // URL만 동기화(서버 왕복 X). 새로고침/딥링크/네비 '오늘' 유지 대비.
+    const url = ds === todayInTimezone(timezone) ? '/today' : `/today?date=${ds}`
+    window.history.replaceState(null, '', url)
+    void fetchFor(ds)
+  }, [dateStr, fetchFor, timezone])
+
+  return (
+    <>
+      <WeekCalendar
+        selectedDateStr={dateStr}
+        timezone={timezone}
+        onSelectDate={handleSelectDate}
+        loading={loading}
+      />
+      <div
+        className="max-w-lg mx-auto w-full px-4 pt-3 transition-opacity"
+        style={{ paddingBottom: 'calc(var(--composer-height, 96px) + 12px)' }}
+      >
+        <div className={loading ? 'opacity-50 transition-opacity' : 'transition-opacity'}>
+          <TodayClient
+            entries={entries}
+            allStickers={stickers}
+            selectedDateStr={dateStr}
+            timezone={timezone}
+            userId={userId}
+          />
+        </div>
+      </div>
+    </>
+  )
+}

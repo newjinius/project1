@@ -38,11 +38,11 @@ export function toDateString(date: Date): string {
 
 export function getWeekDates(referenceDate: Date): Date[] {
   const day = referenceDate.getDay() // 0=Sun
-  const monday = new Date(referenceDate)
-  monday.setDate(referenceDate.getDate() - ((day + 6) % 7)) // Monday-based week
+  const sunday = new Date(referenceDate)
+  sunday.setDate(referenceDate.getDate() - day) // Sunday-based week (일~토)
   return Array.from({ length: 7 }, (_, i) => {
-    const d = new Date(monday)
-    d.setDate(monday.getDate() + i)
+    const d = new Date(sunday)
+    d.setDate(sunday.getDate() + i)
     return d
   })
 }
