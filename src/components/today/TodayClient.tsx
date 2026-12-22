@@ -69,7 +69,19 @@ export default function TodayClient({ entries, allStickers, selectedDateStr, tim
   const [saveEffect, setSaveEffect] = useState<{ color: string } | null>(null)
   const [toast, setToast] = useState<ToastState | null>(null)
   const [deletingIds, setDeletingIds] = useState<Set<string>>(new Set())
+  const [editingIds, setEditingIds] = useState<Set<string>>(new Set())
   const delTimers = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map())
+
+  // 기록 인라인 수정 중에는 하단 고정 입력영역을 숨김 (커서가 가려지는 문제 방지)
+  const anyEditing = editingIds.size > 0
+  const handleEditingChange = useCallback((id: string, editing: boolean) => {
+    setEditingIds(prev => {
+      if (editing === prev.has(id)) return prev
+      const n = new Set(prev)
+      if (editing) n.add(id); else n.delete(id)
+      return n
+    })
+  }, [])
 
   // 삭제 대기중(Undo 창)인 기록은 타임라인에서 숨김
   const visible = optimistic.filter(e => !deletingIds.has(e.id))
@@ -222,6 +234,7 @@ export default function TodayClient({ entries, allStickers, selectedDateStr, tim
         onStickerOpen={setPickerEntryId}
         onChangeTime={handleChangeTime}
         onCopied={() => setToast({ message: '기록을 복사했어요' })}
+        onEditingChange={handleEditingChange}
         timezone={timezone}
       />
       <QuickEntryComposer
@@ -231,6 +244,7 @@ export default function TodayClient({ entries, allStickers, selectedDateStr, tim
         onCreate={(text, recordedAt, tz, photos) => handleCreate(text, recordedAt, tz, undefined, photos)}
         onExpand={(text) => setExpand({ text })}
         isPending={isPending}
+        hidden={anyEditing}
       />
       {selectedEntry && (
         <StickerPicker

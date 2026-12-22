@@ -15,11 +15,12 @@ interface Props {
   onUpdate: (text: string) => void
   onChangeTime: (recordedAtISO: string) => void
   onCopied: () => void
+  onEditingChange?: (id: string, editing: boolean) => void
   timezone: string
   isOptimistic?: boolean
 }
 
-export default function EntryCard({ entry, onDelete, onStickerOpen, onUpdate, onChangeTime, onCopied, timezone, isOptimistic }: Props) {
+export default function EntryCard({ entry, onDelete, onStickerOpen, onUpdate, onChangeTime, onCopied, onEditingChange, timezone, isOptimistic }: Props) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [isEditing, setIsEditing] = useState(false)
   const [isTimeEditing, setIsTimeEditing] = useState(false)
@@ -40,14 +41,25 @@ export default function EntryCard({ entry, onDelete, onStickerOpen, onUpdate, on
     }
   }, [isEditing])
 
-  // Auto-resize while typing
+  // Auto-resize while typing (스크롤 위치 보존: height='auto' 축소로 화면이 textarea 상단으로 튀는 문제 방지)
   useEffect(() => {
     if (isEditing && textareaRef.current) {
       const el = textareaRef.current
+      const scroller = document.scrollingElement || document.documentElement
+      const prevTop = scroller.scrollTop
       el.style.height = 'auto'
       el.style.height = el.scrollHeight + 'px'
+      scroller.scrollTop = prevTop
     }
   }, [editText, isEditing])
+
+  // 수정 모드 진입/종료를 상위에 통보 → 수정 중 하단 고정 입력영역 숨김(커서 가림 방지)
+  useEffect(() => {
+    onEditingChange?.(entry.id, isEditing)
+  }, [isEditing, onEditingChange, entry.id])
+
+  // 언마운트 시 수정 상태 해제 통보
+  useEffect(() => () => { onEditingChange?.(entry.id, false) }, [onEditingChange, entry.id])
 
   const startEdit = () => {
     setEditText(entry.plain_text)

@@ -19,9 +19,10 @@ interface Props {
   onCreate: (text: string, recordedAt: string, timezone: string, photos: PhotoDraft[]) => void
   onExpand: (text: string) => void
   isPending: boolean
+  hidden?: boolean
 }
 
-export default function QuickEntryComposer({ selectedDateStr, timezone, userId, onCreate, onExpand, isPending }: Props) {
+export default function QuickEntryComposer({ selectedDateStr, timezone, userId, onCreate, onExpand, isPending, hidden }: Props) {
   const isToday = selectedDateStr === todayInTimezone(timezone)
   const [text, setText] = useState('')
   const [time, setTime] = useState('12:00') // used only for past-date entries
@@ -121,7 +122,10 @@ export default function QuickEntryComposer({ selectedDateStr, timezone, userId, 
   return (
     <div
       ref={rootRef}
-      className="fixed inset-x-0 z-30 bg-paper-cream/95 backdrop-blur-sm border-t border-paper-edge/50"
+      className={cn(
+        'fixed inset-x-0 z-30 bg-paper-cream/95 backdrop-blur-sm border-t border-paper-edge/50',
+        hidden && 'hidden',
+      )}
       style={{ bottom: 'calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px))' }}
     >
       <div className="max-w-lg mx-auto w-full px-4 py-2">
