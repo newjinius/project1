@@ -48,7 +48,10 @@ export default async function TodayPage({
     <>
       <AppHeader />
       <WeekCalendar selectedDateStr={dateStr} timezone={timezone} />
-      <div className="max-w-lg mx-auto w-full px-4 pt-3 pb-24">
+      <div
+        className="max-w-lg mx-auto w-full px-4 pt-3"
+        style={{ paddingBottom: 'calc(var(--composer-height, 96px) + 12px)' }}
+      >
         <TodayClient
           entries={entries}
           allStickers={(stickers as Sticker[]) ?? []}

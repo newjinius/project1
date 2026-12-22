@@ -29,7 +29,24 @@ export default function QuickEntryComposer({ selectedDateStr, timezone, userId, 
   const [photoError, setPhotoError] = useState('')
   const taRef = useRef<HTMLTextAreaElement>(null)
   const fileRef = useRef<HTMLInputElement>(null)
+  const rootRef = useRef<HTMLDivElement>(null)
   const draftKey = `chagok-draft-${userId}`
+
+  // 고정 입력영역의 실제 높이를 CSS 변수로 노출 → 타임라인 하단 패딩이 이를 반영해
+  // (과거 날짜 시간선택 행·사진 미리보기로 높이가 커져도) 콘텐츠가 가려지지 않게 함
+  useEffect(() => {
+    const el = rootRef.current
+    if (!el) return
+    const setVar = () =>
+      document.documentElement.style.setProperty('--composer-height', `${el.offsetHeight}px`)
+    setVar()
+    const ro = new ResizeObserver(setVar)
+    ro.observe(el)
+    return () => {
+      ro.disconnect()
+      document.documentElement.style.removeProperty('--composer-height')
+    }
+  }, [])
 
   const addPhotos = async (files: FileList | null) => {
     if (!files || files.length === 0) return
@@ -103,6 +120,7 @@ export default function QuickEntryComposer({ selectedDateStr, timezone, userId, 
 
   return (
     <div
+      ref={rootRef}
       className="fixed inset-x-0 z-30 bg-paper-cream/95 backdrop-blur-sm border-t border-paper-edge/50"
       style={{ bottom: 'calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px))' }}
     >
