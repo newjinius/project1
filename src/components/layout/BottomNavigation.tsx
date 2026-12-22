@@ -89,22 +89,23 @@ export default function BottomNavigation() {
             <Link
               key={href}
               href={href}
-              className={cn(
-                'flex flex-1 flex-col items-center justify-center gap-0.5 py-2 min-h-16 transition-colors',
-                isActive
-                  ? 'text-warm-taupe'
-                  : 'text-muted-brown hover:text-ink-brown'
-              )}
+              aria-current={isActive ? 'page' : undefined}
+              className="flex flex-1 flex-col items-center justify-center gap-1 py-2 min-h-16"
             >
-              <Icon
-                size={22}
-                strokeWidth={isActive ? 2 : 1.5}
-                className="transition-all"
-              />
+              <span
+                className={cn(
+                  'flex items-center justify-center rounded-full px-5 py-1 transition-all',
+                  isActive
+                    ? 'bg-warm-taupe text-soft-white shadow-sm'
+                    : 'text-muted-brown/70'
+                )}
+              >
+                <Icon size={22} strokeWidth={isActive ? 2.2 : 1.5} className="transition-all" />
+              </span>
               <span
                 className={cn(
                   'text-[10px] transition-all',
-                  isActive ? 'font-semibold' : 'font-normal'
+                  isActive ? 'font-semibold text-ink-brown' : 'font-normal text-muted-brown/70'
                 )}
               >
                 {label}
