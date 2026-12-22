@@ -71,6 +71,33 @@ export async function createAttachment(
   return { success: true }
 }
 
+// 여러 첨부를 한 번에 insert (getUser 1회 + insert 1회) — 사진 N장 업로드 시 왕복 축소
+export async function createAttachments(
+  entryId: string,
+  items: { storagePath: string; width: number; height: number; byteSize: number; sortOrder: number }[],
+) {
+  if (items.length === 0) return { success: true }
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return { error: 'Unauthorized' }
+
+  const { error } = await supabase.from('attachments').insert(
+    items.map(it => ({
+      entry_id: entryId,
+      user_id: user.id,
+      storage_path: it.storagePath,
+      width: it.width,
+      height: it.height,
+      byte_size: it.byteSize,
+      sort_order: it.sortOrder,
+    })),
+  )
+
+  if (error) return { error: error.message }
+  revalidateEntryViews()
+  return { success: true }
+}
+
 export async function deleteEntry(id: string) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()

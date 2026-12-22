@@ -4,7 +4,7 @@ import { useOptimistic, useTransition, useState, useRef, useEffect, useCallback 
 import { useRouter } from 'next/navigation'
 import { AnimatePresence } from 'framer-motion'
 import type { EntryWithStickers, Sticker } from '@/types'
-import { createEntry, deleteEntry, updateEntry, updateEntryRecordedAt, createAttachment } from '@/app/(main)/today/actions'
+import { createEntry, deleteEntry, updateEntry, updateEntryRecordedAt, createAttachments } from '@/app/(main)/today/actions'
 import { addEntrySticker, removeEntrySticker, createSticker } from '@/app/(main)/stickers/actions'
 import { createClient } from '@/lib/supabase/client'
 import { todayInTimezone, localNoonISO } from '@/lib/utils/timezone'
@@ -56,9 +56,11 @@ interface Props {
   selectedDateStr: string
   timezone: string
   userId: string
+  // 기록 변경 후 현재 날짜 entries만 가볍게 재조회(서버 풀 리렌더 router.refresh 대체)
+  onRefetch: () => void
 }
 
-export default function TodayClient({ entries, allStickers, selectedDateStr, timezone, userId }: Props) {
+export default function TodayClient({ entries, allStickers, selectedDateStr, timezone, userId, onRefetch }: Props) {
   const router = useRouter()
   const [isPending, startTransition] = useTransition()      // create / delete
   const [, startUpdating] = useTransition()                 // edit (separate so composer stays enabled)
@@ -109,24 +111,25 @@ export default function TodayClient({ entries, allStickers, selectedDateStr, tim
       const r = await createEntry(text, recordedAt, tz, contentJson)
       if ('error' in r) {
         console.error('createEntry:', r.error)
-        router.refresh()
+        onRefetch()
         return
       }
-      // 사진 업로드 → attachment 연결
+      // 사진 업로드: 병렬 업로드 후 attachment 일괄 insert (순차 왕복 → 동시 처리로 체감 단축)
       if (photos.length > 0 && 'id' in r) {
         const supabase = createClient()
-        for (let i = 0; i < photos.length; i++) {
-          const p = photos[i]
+        const uploaded = await Promise.all(photos.map(async (p, i) => {
           const path = `${userId}/${r.id}/${crypto.randomUUID()}.webp`
           const { error: upErr } = await supabase.storage
             .from('entry-photos')
             .upload(path, p.blob, { contentType: 'image/webp' })
-          if (upErr) { console.error('upload:', upErr.message); continue }
-          const ar = await createAttachment(r.id, path, p.width, p.height, p.blob.size, i)
-          if ('error' in ar) console.error('createAttachment:', ar.error)
-        }
+          if (upErr) { console.error('upload:', upErr.message); return null }
+          return { storagePath: path, width: p.width, height: p.height, byteSize: p.blob.size, sortOrder: i }
+        }))
+        const items = uploaded.filter((x): x is NonNullable<typeof x> => x !== null)
+        const ar = await createAttachments(r.id, items)
+        if ('error' in ar) console.error('createAttachments:', ar.error)
       }
-      router.refresh()
+      onRefetch()
     })
   }
 
@@ -135,7 +138,7 @@ export default function TodayClient({ entries, allStickers, selectedDateStr, tim
       dispatch({ type: 'update', id, text })
       const result = await updateEntry(id, text)
       if ('error' in result) console.error('updateEntry failed:', result.error)
-      router.refresh()
+      onRefetch()
     })
   }
 
@@ -146,7 +149,7 @@ export default function TodayClient({ entries, allStickers, selectedDateStr, tim
       const r = await deleteEntry(id)
       if ('error' in r) console.error('deleteEntry:', r.error)
       setDeletingIds(prev => { const n = new Set(prev); n.delete(id); return n })
-      router.refresh()
+      onRefetch()
     })
   }, [router])
 
@@ -173,7 +176,7 @@ export default function TodayClient({ entries, allStickers, selectedDateStr, tim
       dispatch({ type: 'updateTime', id, recordedAt: recordedAtISO }) // 낙관적: 시간 즉시 반영
       const r = await updateEntryRecordedAt(id, recordedAtISO, timezone)
       if ('error' in r) console.error('updateRecordedAt:', r.error)
-      router.refresh()
+      onRefetch()
     })
     setToast({ message: '기록 시각을 변경했어요' })
   }
@@ -197,7 +200,7 @@ export default function TodayClient({ entries, allStickers, selectedDateStr, tim
     startTransition(async () => {
       dispatch({ type: 'addSticker', entryId, sticker })
       await addEntrySticker(entryId, stickerId)
-      router.refresh()
+      onRefetch()
     })
   }
 
@@ -207,7 +210,7 @@ export default function TodayClient({ entries, allStickers, selectedDateStr, tim
     startTransition(async () => {
       dispatch({ type: 'removeSticker', entryId, stickerId })
       await removeEntrySticker(entryId, stickerId)
-      router.refresh()
+      onRefetch()
     })
   }
 

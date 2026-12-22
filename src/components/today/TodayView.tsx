@@ -44,9 +44,10 @@ export default function TodayView({
   }, [initialEntries, initialDateStr])
   useEffect(() => { setStickers(initialStickers) }, [initialStickers])
 
-  const fetchFor = useCallback(async (ds: string) => {
+  // silent=true: 낙관적 UI가 이미 반영된 mutation 후 백그라운드 재조회(디밍 없음)
+  const fetchFor = useCallback(async (ds: string, silent = false) => {
     const my = ++reqId.current
-    setLoading(true)
+    if (!silent) setLoading(true)
     const supabase = createClient()
     const { start, end } = getDayRange(ds, timezone)
     const { data: raw } = await supabase
@@ -62,6 +63,9 @@ export default function TodayView({
     setEntries(withAtt)
     setLoading(false)
   }, [timezone, ascending])
+
+  // 현재 날짜 entries만 가볍게 재조회 (TodayClient mutation 후 호출)
+  const refetchCurrent = useCallback(() => { void fetchFor(dateStr, true) }, [fetchFor, dateStr])
 
   const handleSelectDate = useCallback((ds: string) => {
     if (ds === dateStr) return
@@ -91,6 +95,7 @@ export default function TodayView({
             selectedDateStr={dateStr}
             timezone={timezone}
             userId={userId}
+            onRefetch={refetchCurrent}
           />
         </div>
       </div>

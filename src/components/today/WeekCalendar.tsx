@@ -19,7 +19,9 @@ export default function WeekCalendar({ selectedDateStr, timezone, onSelectDate, 
   const todayStr = todayInTimezone(timezone)
   const today = parseISO(todayStr)
   const weekDays = getWeekDates(selectedDate)
-  const showTodayBtn = !isSameDayAs(selectedDate, today)
+  const isToday = isSameDayAs(selectedDate, today)
+  const showTodayBtn = !isToday
+  const isPast = selectedDateStr < todayStr
 
   const shiftWeek = (offsetDays: number) => {
     const d = new Date(selectedDate)
@@ -32,9 +34,19 @@ export default function WeekCalendar({ selectedDateStr, timezone, onSelectDate, 
       <div className="max-w-lg mx-auto w-full px-4 pt-2 pb-1.5">
         {/* Row 1: 월 타이틀 + 오늘로 */}
         <div className="flex items-center justify-between mb-1.5 h-6">
-          <span className="text-sm font-medium text-ink-brown">
-            {selectedDate.getFullYear()}년 {selectedDate.getMonth() + 1}월
-          </span>
+          {isToday ? (
+            <span className="text-sm font-medium text-ink-brown">
+              {selectedDate.getFullYear()}년 {selectedDate.getMonth() + 1}월
+            </span>
+          ) : (
+            // 과거/미래 날짜를 보는 중임을 명확히 (하단 네비 '오늘' 탭과의 괴리 보완)
+            <span className="flex items-baseline gap-1.5">
+              <span className="text-sm font-semibold text-ink-brown">
+                {selectedDate.getMonth() + 1}월 {formatDayNumber(selectedDate)}일 ({formatDayOfWeek(selectedDate)})
+              </span>
+              <span className="text-[10px] text-muted-brown">{isPast ? '지난 기록' : '예정'}</span>
+            </span>
+          )}
           {showTodayBtn && (
             <button
               onClick={() => onSelectDate(todayStr)}
