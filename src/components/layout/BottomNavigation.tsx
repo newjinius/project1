@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils/cn'
 const NAV_ITEMS = [
   {
     href: '/today',
-    label: '오늘',
+    label: '타임라인',
     icon: TodayIcon,
   },
   {

@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { getUserId } from '@/lib/supabase/getUserId'
 import AppHeader from '@/components/layout/AppHeader'
 import TodayView from '@/components/today/TodayView'
 import { mapEntryWithStickers, type EntryWithStickersRaw, type Sticker } from '@/types'
@@ -13,12 +14,12 @@ export default async function TodayPage({
   const { date: dateParam } = await searchParams
 
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const userId = await getUserId(supabase)
 
   const { data: settings } = await supabase
     .from('user_settings')
     .select('timezone, timeline_sort_order')
-    .eq('user_id', user!.id)
+    .eq('user_id', userId!)
     .maybeSingle()
 
   const timezone = settings?.timezone ?? DEFAULT_TIMEZONE
@@ -51,7 +52,7 @@ export default async function TodayPage({
         allStickers={(stickers as Sticker[]) ?? []}
         initialDateStr={dateStr}
         timezone={timezone}
-        userId={user!.id}
+        userId={userId!}
         ascending={ascending}
       />
     </>

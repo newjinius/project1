@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { getUserId } from '@/lib/supabase/getUserId'
 import AppHeader from '@/components/layout/AppHeader'
 import MonthCalendar from '@/components/past/MonthCalendar'
 import { getDayRange, todayInTimezone, dateStrInTimezone, DEFAULT_TIMEZONE } from '@/lib/utils/timezone'
@@ -14,12 +15,12 @@ export default async function PastPage({
   const { month: monthParam } = await searchParams
 
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const userId = await getUserId(supabase)
 
   const { data: settings } = await supabase
     .from('user_settings')
     .select('timezone')
-    .eq('user_id', user!.id)
+    .eq('user_id', userId!)
     .maybeSingle()
 
   const timezone = settings?.timezone ?? DEFAULT_TIMEZONE

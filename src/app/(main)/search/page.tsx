@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { getUserId } from '@/lib/supabase/getUserId'
 import AppHeader from '@/components/layout/AppHeader'
 import SearchClient from '@/components/search/SearchClient'
 import { mapEntryWithStickers, type EntryWithStickersRaw, type EntryWithStickers, type Sticker } from '@/types'
@@ -20,14 +21,14 @@ export default async function SearchPage({
   const to = sp.to && DATE_RE.test(sp.to) ? sp.to : ''
 
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const userId = await getUserId(supabase)
 
   // Escape LIKE wildcards so literal % and _ in the query don't become wildcards
   const escaped = query.replace(/[\\%_]/g, '\\$&')
 
   const [{ data: stickers }, { data: settings }] = await Promise.all([
     supabase.from('stickers').select('*').order('sort_order', { ascending: true }),
-    supabase.from('user_settings').select('timezone').eq('user_id', user!.id).maybeSingle(),
+    supabase.from('user_settings').select('timezone').eq('user_id', userId!).maybeSingle(),
   ])
   const timezone = settings?.timezone ?? DEFAULT_TIMEZONE
 

@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { getUserId } from '@/lib/supabase/getUserId'
 import AppHeader from '@/components/layout/AppHeader'
 import SignOutButton from '@/components/settings/SignOutButton'
 import DeleteAccountButton from '@/components/settings/DeleteAccountButton'
@@ -9,11 +10,11 @@ import type { Sticker } from '@/types'
 
 export default async function SettingsPage() {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const userId = await getUserId(supabase)
 
   const [{ data: stickers }, { data: settings }] = await Promise.all([
     supabase.from('stickers').select('*').order('sort_order', { ascending: true }),
-    supabase.from('user_settings').select('timezone, timeline_sort_order').eq('user_id', user!.id).maybeSingle(),
+    supabase.from('user_settings').select('timezone, timeline_sort_order').eq('user_id', userId!).maybeSingle(),
   ])
 
   const timezone = settings?.timezone ?? DEFAULT_TIMEZONE
