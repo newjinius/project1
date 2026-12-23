@@ -138,7 +138,7 @@ export default function EntryCard({ entry, onDelete, onStickerOpen, onUpdate, on
                 onChange={e => setEditText(e.target.value)}
                 onKeyDown={handleKeyDown}
                 rows={1}
-                className="w-full bg-transparent text-ink-brown text-[15px] leading-relaxed outline-none resize-none placeholder:text-muted-brown/40"
+                className="w-full bg-transparent text-ink-brown text-[length:var(--entry-font-size)] leading-relaxed outline-none resize-none placeholder:text-muted-brown/40"
               />
               <div className="flex items-center gap-1 mt-2 justify-end">
                 <button
@@ -168,7 +168,7 @@ export default function EntryCard({ entry, onDelete, onStickerOpen, onUpdate, on
               <RichText
                 content={entry.content}
                 plainText={entry.plain_text}
-                className="text-ink-brown text-[15px] leading-relaxed"
+                className="text-ink-brown text-[length:var(--entry-font-size)] leading-relaxed"
               />
             )
           )}

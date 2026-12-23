@@ -35,7 +35,12 @@
   --background: var(--color-paper-cream);
   --foreground: var(--color-ink-brown);
   --bottom-nav-height: 64px;
+  /* 타임라인 기록 본문 글자 크기 (유저 설정, localStorage 'chagok-entry-font') */
+  --entry-font-size: 15px;
 }
+html[data-entry-font="sm"] { --entry-font-size: 13px; }
+html[data-entry-font="md"] { --entry-font-size: 15px; }
+html[data-entry-font="lg"] { --entry-font-size: 17px; }
 
 /* Reset / Base */
 *, *::before, *::after {

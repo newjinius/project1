@@ -40,6 +40,14 @@ export default function RootLayout({
 }) {
   return (
     <html lang="ko" className={notoSansKR.variable}>
+      <head>
+        {/* 타임라인 글자 크기를 페인트 전에 적용(깜빡임 방지) */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var f=localStorage.getItem('chagok-entry-font');if(f==='sm'||f==='md'||f==='lg')document.documentElement.dataset.entryFont=f;}catch(e){}`,
+          }}
+        />
+      </head>
       <body>{children}</body>
     </html>
   )

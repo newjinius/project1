@@ -5,6 +5,7 @@ import SignOutButton from '@/components/settings/SignOutButton'
 import DeleteAccountButton from '@/components/settings/DeleteAccountButton'
 import StickerManager from '@/components/settings/StickerManager'
 import PreferencesManager from '@/components/settings/PreferencesManager'
+import FontSizeSetting from '@/components/settings/FontSizeSetting'
 import { DEFAULT_TIMEZONE } from '@/lib/utils/timezone'
 import type { Sticker } from '@/types'
 
@@ -30,6 +31,9 @@ export default async function SettingsPage() {
             환경 설정
           </h2>
           <PreferencesManager timezone={timezone} sortOrder={sortOrder} />
+          <div className="mt-3">
+            <FontSizeSetting />
+          </div>
         </section>
 
         {/* 내 스티커 */}

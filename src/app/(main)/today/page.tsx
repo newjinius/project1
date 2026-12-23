@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server'
 import { getUserId } from '@/lib/supabase/getUserId'
 import AppHeader from '@/components/layout/AppHeader'
 import TodayView from '@/components/today/TodayView'
+import FontSizeToggle from '@/components/today/FontSizeToggle'
 import { mapEntryWithStickers, type EntryWithStickersRaw, type Sticker } from '@/types'
 import { getDayRange, todayInTimezone, DEFAULT_TIMEZONE } from '@/lib/utils/timezone'
 import { withAttachments } from '@/lib/supabase/withAttachments'
@@ -46,7 +47,7 @@ export default async function TodayPage({
 
   return (
     <>
-      <AppHeader />
+      <AppHeader right={<FontSizeToggle />} />
       <TodayView
         initialEntries={entries}
         allStickers={(stickers as Sticker[]) ?? []}
