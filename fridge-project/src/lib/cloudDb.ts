@@ -7,7 +7,7 @@ import { supabase } from './supabase'
 import { nanoid } from '../utils/nanoid'
 import { getToday } from '../utils/date'
 import type {
-  Storage, Compartment, Category, StockLot, BasketEntry,
+  Storage, Compartment, Category, StockLot, BasketEntry, StockEvent, EventType,
   StorageType, CompartmentMode, PriorityLevel, StockStatus,
 } from '../db/types'
 
@@ -286,6 +286,36 @@ export async function cloudGetStockLots(compartmentId?: string): Promise<StockLo
 export async function cloudGetStockLot(id: string): Promise<StockLot | undefined> {
   const { data } = await supabase.from('fridge_stock_lots').select('*').eq('id', id).single()
   return data ? mapLot(data as Record<string, unknown>) : undefined
+}
+
+// 경영일지(Diary)용 — 모든 상태(소비/폐기 포함) 재고 + 이벤트. 이름 매핑·통계에 사용.
+export async function cloudGetAllLots(): Promise<StockLot[]> {
+  const user = await getUser()
+  const { data } = await supabase.from('fridge_stock_lots').select('*').eq('user_id', user.id)
+  return (data ?? []).map(r => mapLot(r as Record<string, unknown>))
+}
+
+export async function cloudGetStockEvents(): Promise<StockEvent[]> {
+  const user = await getUser()
+  const { data } = await supabase
+    .from('fridge_stock_events')
+    .select('*')
+    .eq('user_id', user.id)
+    .order('timestamp', { ascending: false })
+  return (data ?? []).map(r => {
+    const row = r as Record<string, unknown>
+    return {
+      id: row.id as string,
+      lotId: row.lot_id as string,
+      eventType: row.event_type as EventType,
+      timestamp: Number(row.timestamp),
+      before: row.before_data,
+      after: row.after_data,
+      recipeId: (row.recipe_id as string | null) ?? null,
+      transactionId: row.transaction_id as string,
+      actor: row.actor as 'user' | 'auto',
+    }
+  })
 }
 
 type AddLotParams = Pick<StockLot,

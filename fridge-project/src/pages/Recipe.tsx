@@ -2,8 +2,8 @@ import { useState, useEffect, useMemo } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useNavigate } from 'react-router-dom'
 import { db } from '../db'
-import { useStockLots } from '../hooks/useStockLots'
-import { useBasketLotIds } from '../hooks/useBasket'
+import { useStockLots, consumeStockLot, updateStockLot } from '../hooks/useStockLots'
+import { useBasketLotIds, addToBasket } from '../hooks/useBasket'
 import { recommendRecipes, type RecommendType, type RecipeMatch } from '../lib/recipeEngine'
 import { findIngredientByName } from '../hooks/useIngredients'
 import { useDragToClose } from '../hooks/useDragToClose'
@@ -829,40 +829,31 @@ function CookCompleteModal({ match, lots, onClose, onDone }: {
       const eventId = crypto.randomUUID()
 
       if (item.action === 'all') {
-        await db.stockLots.update(item.lotId, { status: 'consumed' })
-        await db.basketEntries.delete(item.lotId)
-        await db.stockEvents.add({
-          id: eventId, lotId: item.lotId, eventType: 'consumed', timestamp: now,
-          before: { status: item.lot.status },
-          after: { status: 'consumed' },
-          recipeId: match.recipe.id, transactionId: txId, actor: 'user',
-        })
+        // cloud/local 자동 분기 (status consumed + 바구니 제거 + 이벤트 기록)
+        await consumeStockLot(item.lotId)
         snapshots.push({
           lotId: item.lotId, originalStatus: item.lot.status,
           originalAmount: item.lot.amount, originalRough: item.lot.roughQuantity,
           wasInBasket, eventId,
         })
       } else if (item.action === 'partial') {
-        const updates: Partial<StockLot> = {}
         if (item.lot.quantityMode === 'rough' && item.remainRough) {
-          updates.roughQuantity = item.remainRough
-        } else if (item.lot.quantityMode === 'exact') {
-          const n = parseFloat(item.remainAmount)
-          if (!isNaN(n) && n >= 0) updates.amount = n
-        }
-        if (Object.keys(updates).length > 0) {
-          await db.stockLots.update(item.lotId, updates)
-          await db.stockEvents.add({
-            id: eventId, lotId: item.lotId, eventType: 'consumed', timestamp: now,
-            before: { amount: item.lot.amount, roughQuantity: item.lot.roughQuantity },
-            after: updates,
-            recipeId: match.recipe.id, transactionId: txId, actor: 'user',
-          })
+          await updateStockLot(item.lotId, { roughQuantity: item.remainRough })
           snapshots.push({
             lotId: item.lotId, originalStatus: item.lot.status,
             originalAmount: item.lot.amount, originalRough: item.lot.roughQuantity,
             wasInBasket: false, eventId,
           })
+        } else if (item.lot.quantityMode === 'exact') {
+          const n = parseFloat(item.remainAmount)
+          if (!isNaN(n) && n >= 0) {
+            await consumeStockLot(item.lotId, { amount: n, unit: item.lot.unit ?? null })
+            snapshots.push({
+              lotId: item.lotId, originalStatus: item.lot.status,
+              originalAmount: item.lot.amount, originalRough: item.lot.roughQuantity,
+              wasInBasket: false, eventId,
+            })
+          }
         }
       }
     }
@@ -876,15 +867,12 @@ function CookCompleteModal({ match, lots, onClose, onDone }: {
 
     async function undo() {
       for (const snap of snapshots) {
-        await db.stockLots.update(snap.lotId, {
+        await updateStockLot(snap.lotId, {
           status: snap.originalStatus,
           amount: snap.originalAmount,
           roughQuantity: snap.originalRough,
         })
-        if (snap.wasInBasket) {
-          await db.basketEntries.put({ lotId: snap.lotId, addedAt: now, sortOrder: 0 })
-        }
-        await db.stockEvents.delete(snap.eventId)
+        if (snap.wasInBasket) await addToBasket(snap.lotId)
       }
     }
 

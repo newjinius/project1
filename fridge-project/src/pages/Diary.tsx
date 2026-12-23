@@ -1,7 +1,9 @@
-import { useMemo } from 'react'
+import { useMemo, useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db'
-import type { StockLot } from '../db/types'
+import { useAuth } from '../contexts/AuthContext'
+import { cloudGetStockEvents, cloudGetAllLots } from '../lib/cloudDb'
+import type { StockLot, StockEvent } from '../db/types'
 import styles from './Diary.module.css'
 
 function getWeekStart(ts: number): string {
@@ -39,8 +41,19 @@ function formatWeekLabel(weekStart: string): string {
 }
 
 export default function DiaryPage() {
-  const allEvents = useLiveQuery(() => db.stockEvents.orderBy('timestamp').reverse().toArray(), [], [])
-  const allLots = useLiveQuery(() => db.stockLots.toArray(), [], [])
+  const { user } = useAuth()
+  // 로그인(cloud) 시 cloud에서, 비로그인 시 로컬 Dexie에서 읽는다.
+  const localEvents = useLiveQuery(() => (user ? Promise.resolve([]) : db.stockEvents.orderBy('timestamp').reverse().toArray()), [user], [])
+  const localLots = useLiveQuery(() => (user ? Promise.resolve([]) : db.stockLots.toArray()), [user], [])
+  const [cloudEvents, setCloudEvents] = useState<StockEvent[]>([])
+  const [cloudLots, setCloudLots] = useState<StockLot[]>([])
+  useEffect(() => {
+    if (!user) return
+    cloudGetStockEvents().then(setCloudEvents).catch(() => {})
+    cloudGetAllLots().then(setCloudLots).catch(() => {})
+  }, [user?.id])
+  const allEvents = user ? cloudEvents : (localEvents ?? [])
+  const allLots = user ? cloudLots : (localLots ?? [])
 
   const lotMap = useMemo(() => {
     const m = new Map<string, StockLot>()
