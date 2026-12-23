@@ -1,0 +1,87 @@
+'use server'
+
+import { createClient } from '@/lib/supabase/server'
+
+function toDoc(text: string) {
+  return {
+    type: 'doc',
+    content: text.split('\n').map(line => ({
+      type: 'paragraph',
+      content: line ? [{ type: 'text', text: line }] : [],
+    })),
+  }
+}
+
+const TZ = 'Asia/Seoul'
+
+/**
+ * 익명(둘러보기) 계정에 샘플 기록·스티커를 심는다. 멱등: 이미 기록이 있으면 건너뜀.
+ * 로그인 없이 전 기능을 체험하도록 로그인 화면의 "둘러보기"에서 호출.
+ */
+export async function seedDemoData() {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return { error: 'Unauthorized' }
+
+  // 이미 데이터가 있으면 재시드 안 함
+  const { count } = await supabase
+    .from('entries')
+    .select('id', { count: 'exact', head: true })
+  if ((count ?? 0) > 0) return { success: true }
+
+  // 1) 스티커
+  const { data: stickers } = await supabase
+    .from('stickers')
+    .insert([
+      { user_id: user.id, name: '기쁨', icon_key: 'heart', color: '#F1D5CF', sort_order: 0 },
+      { user_id: user.id, name: '일상', icon_key: 'coffee', color: '#DCE7F3', sort_order: 1 },
+      { user_id: user.id, name: '운동', icon_key: 'star', color: '#DFE9D5', sort_order: 2 },
+    ])
+    .select('id, name')
+
+  const byName = (n: string) => stickers?.find(s => s.name === n)?.id
+
+  // 2) 기록 (오늘~2일 전)
+  const now = new Date()
+  const at = (daysAgo: number, h: number, m: number) => {
+    const d = new Date(now)
+    d.setDate(d.getDate() - daysAgo)
+    d.setHours(h, m, 0, 0)
+    return d.toISOString()
+  }
+  const seeds: { text: string; at: string; sticker?: string }[] = [
+    { text: '아침 러닝 3km 완료 🏃 날씨가 선선해서 좋았다', at: at(0, 7, 20), sticker: '운동' },
+    { text: '점심은 회사 앞 김치찌개. 든든하다', at: at(0, 12, 30), sticker: '일상' },
+    { text: '오후에 카페에서 책 한 챕터 읽음', at: at(0, 15, 10) },
+    { text: '친구랑 오랜만에 영화 봤다. 엔딩이 좋았어', at: at(1, 20, 0), sticker: '기쁨' },
+    { text: '저녁 산책. 공기가 맑아서 기분 좋음', at: at(1, 21, 30), sticker: '일상' },
+    { text: '드디어 프로젝트 마감! 수고했다 나 자신', at: at(2, 18, 45), sticker: '기쁨' },
+    { text: '늦잠 자버림… 그래도 주말이니까', at: at(2, 10, 0) },
+  ]
+
+  const { data: entries } = await supabase
+    .from('entries')
+    .insert(
+      seeds.map(s => ({
+        user_id: user.id,
+        content: toDoc(s.text),
+        plain_text: s.text,
+        recorded_at: s.at,
+        recorded_timezone: TZ,
+      })),
+    )
+    .select('id')
+
+  // 3) 스티커 연결 (멀티로우 insert는 VALUES 순서대로 반환 → index로 매칭)
+  if (entries && entries.length === seeds.length && stickers) {
+    const links: { entry_id: string; sticker_id: string; user_id: string }[] = []
+    seeds.forEach((s, i) => {
+      if (!s.sticker) return
+      const sid = byName(s.sticker)
+      if (sid) links.push({ entry_id: entries[i].id, sticker_id: sid, user_id: user.id })
+    })
+    if (links.length > 0) await supabase.from('entry_stickers').insert(links)
+  }
+
+  return { success: true }
+}
