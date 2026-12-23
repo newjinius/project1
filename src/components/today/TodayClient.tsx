@@ -1,7 +1,6 @@
 'use client'
 
 import { useOptimistic, useTransition, useState, useRef, useEffect, useCallback } from 'react'
-import { useRouter } from 'next/navigation'
 import { AnimatePresence } from 'framer-motion'
 import type { EntryWithStickers, Sticker } from '@/types'
 import { createEntry, deleteEntry, updateEntry, updateEntryRecordedAt, createAttachments } from '@/app/(main)/today/actions'
@@ -58,10 +57,11 @@ interface Props {
   userId: string
   // 기록 변경 후 현재 날짜 entries만 가볍게 재조회(서버 풀 리렌더 router.refresh 대체)
   onRefetch: () => void
+  // 스티커 목록 변경(새 스티커 생성) 후 즉시 재조회
+  onStickersChange: () => void
 }
 
-export default function TodayClient({ entries, allStickers, selectedDateStr, timezone, userId, onRefetch }: Props) {
-  const router = useRouter()
+export default function TodayClient({ entries, allStickers, selectedDateStr, timezone, userId, onRefetch, onStickersChange }: Props) {
   const [isPending, startTransition] = useTransition()      // create / delete
   const [, startUpdating] = useTransition()                 // edit (separate so composer stays enabled)
   const [isCreating, startCreating] = useTransition()
@@ -151,7 +151,7 @@ export default function TodayClient({ entries, allStickers, selectedDateStr, tim
       setDeletingIds(prev => { const n = new Set(prev); n.delete(id); return n })
       onRefetch()
     })
-  }, [router])
+  }, [onRefetch])
 
   const handleDelete = (id: string) => {
     const existing = delTimers.current.get(id)
@@ -217,7 +217,7 @@ export default function TodayClient({ entries, allStickers, selectedDateStr, tim
   const handleCreateSticker = (name: string, iconKey: string, color: string) => {
     startCreating(async () => {
       await createSticker(name, iconKey, color)
-      router.refresh()
+      onStickersChange() // 새 스티커 즉시 목록 반영(새로고침 불필요)
     })
   }
 

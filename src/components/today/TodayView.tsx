@@ -67,6 +67,13 @@ export default function TodayView({
   // 현재 날짜 entries만 가볍게 재조회 (TodayClient mutation 후 호출)
   const refetchCurrent = useCallback(() => { void fetchFor(dateStr, true) }, [fetchFor, dateStr])
 
+  // 스티커 목록 재조회 (새 스티커 생성 즉시 반영)
+  const refetchStickers = useCallback(async () => {
+    const supabase = createClient()
+    const { data } = await supabase.from('stickers').select('*').order('sort_order', { ascending: true })
+    if (data) setStickers(data as Sticker[])
+  }, [])
+
   const handleSelectDate = useCallback((ds: string) => {
     if (ds === dateStr) return
     setDateStr(ds) // 헤더 즉시 반영
@@ -96,6 +103,7 @@ export default function TodayView({
             timezone={timezone}
             userId={userId}
             onRefetch={refetchCurrent}
+            onStickersChange={refetchStickers}
           />
         </div>
       </div>
