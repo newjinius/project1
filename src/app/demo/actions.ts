@@ -16,7 +16,7 @@ const TZ = 'Asia/Seoul'
 
 /**
  * 익명(둘러보기) 계정에 샘플 기록·스티커를 심는다. 멱등: 이미 기록이 있으면 건너뜀.
- * 로그인 없이 전 기능을 체험하도록 로그인 화면의 "둘러보기"에서 호출.
+ * 히든 경로 /demo 에서만 호출(공개 버튼 없음, AI 체험용).
  */
 export async function seedDemoData() {
   const supabase = await createClient()

@@ -31,7 +31,7 @@ export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname
 
   // Public paths that don't require authentication
-  const publicPaths = ['/login', '/auth/callback']
+  const publicPaths = ['/login', '/auth/callback', '/demo']
   const isPublicPath = publicPaths.some(p => pathname.startsWith(p))
 
   if (!user && !isPublicPath) {

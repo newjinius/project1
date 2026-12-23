@@ -1,14 +1,11 @@
 'use client'
 
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { seedDemoData } from './demoActions'
 import Logo from '@/components/ui/Logo'
 
 export default function LoginPage() {
-  const router = useRouter()
-  const [loading, setLoading] = useState<'google' | 'kakao' | 'demo' | null>(null)
+  const [loading, setLoading] = useState<'google' | 'kakao' | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   async function signInWith(provider: 'google' | 'kakao') {
@@ -27,22 +24,6 @@ export default function LoginPage() {
       setError('로그인에 실패했습니다. 다시 시도해 주세요.')
       setLoading(null)
     }
-  }
-
-  async function startDemo() {
-    if (loading) return
-    setLoading('demo')
-    setError(null)
-    const supabase = createClient()
-    const { error } = await supabase.auth.signInAnonymously()
-    if (error) {
-      // 익명 로그인 미활성화 등
-      setError('지금은 둘러보기를 사용할 수 없어요. 잠시 후 다시 시도해 주세요.')
-      setLoading(null)
-      return
-    }
-    await seedDemoData()
-    router.push('/today')
   }
 
   return (
@@ -91,15 +72,6 @@ export default function LoginPage() {
           >
             <GoogleLogo />
             {loading === 'google' ? '로그인 중...' : 'Google로 시작하기'}
-          </button>
-
-          {/* 둘러보기(로그인 없이 체험) */}
-          <button
-            onClick={startDemo}
-            disabled={loading !== null}
-            className="w-full h-11 rounded-xl text-sm text-muted-brown underline underline-offset-4 transition-opacity disabled:opacity-60 hover:text-ink-brown"
-          >
-            {loading === 'demo' ? '체험 준비 중...' : '로그인 없이 둘러보기'}
           </button>
         </div>
 
