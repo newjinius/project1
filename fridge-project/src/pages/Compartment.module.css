@@ -475,7 +475,9 @@
   border-radius: var(--radius-full);
   padding: 6px 12px;
   font-size: var(--font-size-sm);
-  touch-action: none;
+  /* pan-y: chip 위에서 시작한 세로 스크롤을 네이티브로 허용(롱프레스 시에만 드래그 활성).
+     none이면 재료칩이 꽉 찬 목록에서 스크롤이 안 먹던 버그 */
+  touch-action: pan-y;
   cursor: pointer;
   user-select: none;
   box-shadow: var(--shadow-sm);

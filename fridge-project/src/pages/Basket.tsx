@@ -9,6 +9,7 @@ import {
 import { CSS } from '@dnd-kit/utilities'
 import { useState } from 'react'
 import { useBasketEntries, useBasketLots, removeFromBasket, reorderBasket } from '../hooks/useBasket'
+import { consumeStockLot, discardStockLot } from '../hooks/useStockLots'
 import { useCompartments } from '../hooks/useStorages'
 import type { StockLot, Compartment, PriorityLevel } from '../db/types'
 import styles from './Basket.module.css'
@@ -46,6 +47,17 @@ export default function BasketPage() {
     setLastRemoved({ lotId: lot.id, name: lot.displayName })
     await removeFromBasket(lot.id)
     showToast(`${lot.displayName} 제거됨`)
+  }
+
+  // 소비 완료 / 폐기 → 재고에서 내려가며 바구니에서도 자동 제거(consume/discard가 basketEntry 삭제)
+  async function handleConsume(lot: StockLot) {
+    await consumeStockLot(lot.id)
+    showToast(`✅ ${lot.displayName} 소비 완료`)
+  }
+
+  async function handleDiscard(lot: StockLot) {
+    await discardStockLot(lot.id)
+    showToast(`🗑️ ${lot.displayName} 폐기됨`)
   }
 
   async function handleDragEnd(event: DragEndEvent) {
@@ -88,7 +100,14 @@ export default function BasketPage() {
               const lot = lots.find(l => l.id === id)
               if (!lot) return null
               return (
-                <SortableBasketItem key={id} lot={lot} compartment={allCompartments.find(c => c.id === lot.compartmentId)} onRemove={() => handleRemove(lot)} />
+                <SortableBasketItem
+                  key={id}
+                  lot={lot}
+                  compartment={allCompartments.find(c => c.id === lot.compartmentId)}
+                  onRemove={() => handleRemove(lot)}
+                  onConsume={() => handleConsume(lot)}
+                  onDiscard={() => handleDiscard(lot)}
+                />
               )
             })}
           </SortableContext>
@@ -104,7 +123,7 @@ export default function BasketPage() {
   )
 }
 
-function SortableBasketItem({ lot, compartment, onRemove }: { lot: StockLot; compartment: Compartment | undefined; onRemove: () => void }) {
+function SortableBasketItem({ lot, compartment, onRemove, onConsume, onDiscard }: { lot: StockLot; compartment: Compartment | undefined; onRemove: () => void; onConsume: () => void; onDiscard: () => void }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: lot.id })
 
   const style = {
@@ -144,9 +163,17 @@ function SortableBasketItem({ lot, compartment, onRemove }: { lot: StockLot; com
         </div>
       </div>
 
-      <button className={styles.removeBtn} onClick={onRemove} aria-label={`${lot.displayName} 바구니에서 빼기`}>
-        ✕
-      </button>
+      <div className={styles.actions}>
+        <button className={`${styles.actionBtn} ${styles.consumeBtn}`} onClick={onConsume} aria-label={`${lot.displayName} 소비 완료`} title="소비 완료">
+          ✅
+        </button>
+        <button className={`${styles.actionBtn} ${styles.discardBtn}`} onClick={onDiscard} aria-label={`${lot.displayName} 폐기`} title="폐기">
+          🗑️
+        </button>
+        <button className={styles.removeBtn} onClick={onRemove} aria-label={`${lot.displayName} 바구니에서 빼기`} title="바구니에서 빼기">
+          ✕
+        </button>
+      </div>
     </div>
   )
 }

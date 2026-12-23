@@ -109,6 +109,24 @@
 }
 .removeBtn:hover { color: var(--color-danger); background: #FFF0F0; }
 
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.actionBtn {
+  width: 32px; height: 32px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-sm);
+  transition: background var(--transition-fast);
+  flex-shrink: 0;
+  min-height: unset; min-width: unset;
+}
+.consumeBtn:hover { background: #E8F5E9; }
+.discardBtn:hover { background: #FFF3E0; }
+
 .hint {
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
