@@ -43,14 +43,19 @@ function MigrationModal({ userId, onDone }: { userId: string; onDone: () => void
   async function handleMigrate() {
     setMigrating(true)
     try {
-      const [storages, compartments, categories, stockLots, basketEntries] = await Promise.all([
+      const [storages, compartments, categories, stockLots, basketEntries, userRecipes, settings] = await Promise.all([
         db.storages.toArray(),
         db.compartments.toArray(),
         db.categories.toArray(),
         db.stockLots.toArray(),
         db.basketEntries.toArray(),
+        db.userRecipes.toArray(),
+        db.settings.get(1),
       ])
-      await migrateLocalToCloud(userId, { storages, compartments, categories, stockLots, basketEntries })
+      await migrateLocalToCloud(userId, {
+        storages, compartments, categories, stockLots, basketEntries,
+        userRecipes, favoriteRecipeIds: settings?.favoriteRecipeIds ?? [],
+      })
       onDone()
     } catch {
       setMigrating(false)

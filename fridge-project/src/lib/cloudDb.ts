@@ -7,7 +7,7 @@ import { supabase } from './supabase'
 import { nanoid } from '../utils/nanoid'
 import { getToday } from '../utils/date'
 import type {
-  Storage, Compartment, Category, StockLot, BasketEntry, StockEvent, EventType,
+  Storage, Compartment, Category, StockLot, BasketEntry, StockEvent, EventType, UserRecipe,
   StorageType, CompartmentMode, PriorityLevel, StockStatus,
 } from '../db/types'
 
@@ -487,6 +487,48 @@ export async function cloudClearBasket() {
   await supabase.from('fridge_basket_entries').delete().eq('user_id', user.id)
 }
 
+// ── Favorites (fridge_settings.favorite_recipe_ids) ─────────────────────────
+
+export async function cloudGetFavorites(): Promise<string[]> {
+  const user = await getUser()
+  const { data } = await supabase
+    .from('fridge_settings').select('favorite_recipe_ids').eq('user_id', user.id).maybeSingle()
+  return ((data?.favorite_recipe_ids as string[] | undefined) ?? [])
+}
+
+export async function cloudSetFavorites(ids: string[]): Promise<void> {
+  const user = await getUser()
+  await supabase.from('fridge_settings')
+    .upsert({ user_id: user.id, favorite_recipe_ids: ids }, { onConflict: 'user_id' })
+}
+
+// ── User recipes (fridge_user_recipes) ──────────────────────────────────────
+
+export async function cloudGetUserRecipes(): Promise<UserRecipe[]> {
+  const user = await getUser()
+  const { data } = await supabase
+    .from('fridge_user_recipes').select('*').eq('user_id', user.id).order('created_at', { ascending: false })
+  return (data ?? []).map(r => ({
+    ...(r.data as UserRecipe),
+    id: r.id as string,
+    createdAt: Number(r.created_at),
+    updatedAt: Number(r.updated_at),
+  }))
+}
+
+export async function cloudSaveUserRecipe(recipe: UserRecipe): Promise<void> {
+  const user = await getUser()
+  await supabase.from('fridge_user_recipes').upsert({
+    id: recipe.id, user_id: user.id, data: recipe,
+    created_at: recipe.createdAt, updated_at: recipe.updatedAt,
+  }, { onConflict: 'id' })
+}
+
+export async function cloudDeleteUserRecipe(id: string): Promise<void> {
+  const user = await getUser()
+  await supabase.from('fridge_user_recipes').delete().eq('id', id).eq('user_id', user.id)
+}
+
 // ── Bulk migration (local → cloud) ─────────────────────────────────────────
 
 export async function migrateLocalToCloud(userId: string, localData: {
@@ -495,6 +537,8 @@ export async function migrateLocalToCloud(userId: string, localData: {
   categories: Category[]
   stockLots: StockLot[]
   basketEntries: BasketEntry[]
+  userRecipes?: UserRecipe[]
+  favoriteRecipeIds?: string[]
 }) {
   if (localData.storages.length > 0) {
     await supabase.from('fridge_storages').insert(localData.storages.map(s => toStorage(s, userId)))
@@ -511,5 +555,14 @@ export async function migrateLocalToCloud(userId: string, localData: {
     await supabase.from('fridge_basket_entries').insert(localData.basketEntries.map(e => ({
       lot_id: e.lotId, user_id: userId, added_at: e.addedAt, sort_order: e.sortOrder,
     })))
+  }
+  if (localData.userRecipes && localData.userRecipes.length > 0) {
+    await supabase.from('fridge_user_recipes').upsert(localData.userRecipes.map(r => ({
+      id: r.id, user_id: userId, data: r, created_at: r.createdAt, updated_at: r.updatedAt,
+    })), { onConflict: 'id' })
+  }
+  if (localData.favoriteRecipeIds && localData.favoriteRecipeIds.length > 0) {
+    await supabase.from('fridge_settings')
+      .upsert({ user_id: userId, favorite_recipe_ids: localData.favoriteRecipeIds }, { onConflict: 'user_id' })
   }
 }

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { db } from '../db'
+import { getUserRecipe, saveUserRecipe, deleteUserRecipe } from '../hooks/useUserRecipes'
 import { nanoid } from '../utils/nanoid'
 import { findIngredientByName } from '../hooks/useIngredients'
 import type { UserRecipe, RecipeIngredient, RecipeStep } from '../db/types'
@@ -62,7 +62,7 @@ export default function UserRecipeFormPage() {
 
   useEffect(() => {
     if (!id) return
-    db.userRecipes.get(id).then(r => {
+    getUserRecipe(id).then(r => {
       if (!r) return
       setForm({
         title: r.title,
@@ -150,11 +150,10 @@ export default function UserRecipeFormPage() {
       tags: [],
       ingredients,
       steps,
-      createdAt: isEdit ? (await db.userRecipes.get(id!))?.createdAt ?? now : now,
+      createdAt: isEdit ? (await getUserRecipe(id!))?.createdAt ?? now : now,
       updatedAt: now,
     }
-    if (isEdit) await db.userRecipes.put(recipe)
-    else await db.userRecipes.add(recipe)
+    await saveUserRecipe(recipe)
     setSaving(false)
     navigate('/recipe')
   }
@@ -162,7 +161,7 @@ export default function UserRecipeFormPage() {
   async function handleDelete() {
     if (!id) return
     if (!confirm('이 레시피를 삭제할까요?')) return
-    await db.userRecipes.delete(id)
+    await deleteUserRecipe(id)
     navigate('/recipe')
   }
 

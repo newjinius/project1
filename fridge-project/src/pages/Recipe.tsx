@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { db } from '../db'
 import { useStockLots, consumeStockLot, updateStockLot } from '../hooks/useStockLots'
 import { useBasketLotIds, addToBasket } from '../hooks/useBasket'
+import { useUserRecipes, useFavorites } from '../hooks/useUserRecipes'
 import { recommendRecipes, type RecommendType, type RecipeMatch } from '../lib/recipeEngine'
 import { findIngredientByName } from '../hooks/useIngredients'
 import { useDragToClose } from '../hooks/useDragToClose'
@@ -62,7 +63,8 @@ export default function RecipePage() {
   const lots = useStockLots()
   const basketIds = useBasketLotIds()
   const settings = useLiveQuery(() => db.settings.get(1))
-  const userRecipes = useLiveQuery(() => db.userRecipes.orderBy('createdAt').reverse().toArray(), [], [])
+  const userRecipes = useUserRecipes()
+  const { favoriteIds, toggle: toggleFavorite } = useFavorites()
 
 
   // Lazy load recipe data
@@ -173,17 +175,6 @@ export default function RecipePage() {
 
   const activeFilterCount =
     filterCats.size + (filterTime ? 1 : 0) + (favoritesOnly && activeType !== 'favorites' ? 1 : 0)
-
-  const favoriteIds = useMemo(
-    () => new Set(settings?.favoriteRecipeIds ?? []),
-    [settings?.favoriteRecipeIds]
-  )
-
-  async function toggleFavorite(id: string) {
-    const favs = new Set(settings?.favoriteRecipeIds ?? [])
-    if (favs.has(id)) favs.delete(id); else favs.add(id)
-    await db.settings.update(1, { favoriteRecipeIds: [...favs] })
-  }
 
   const displayedMatches = useMemo(() => {
     let r = matches
