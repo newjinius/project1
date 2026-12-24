@@ -1,5 +1,5 @@
-# dependencies
-/node_modules
+# dependencies (any depth — chagok/node_modules 등)
+node_modules/
 /.pnp
 .pnp.*
 .yarn/*
@@ -11,8 +11,8 @@
 # testing
 /coverage
 
-# next.js
-/.next/
+# next.js (any depth)
+.next/
 /out/
 
 # production
@@ -22,6 +22,7 @@
 .DS_Store
 *.pem
 Thumbs.db
+*.zip
 
 # debug
 npm-debug.log*
