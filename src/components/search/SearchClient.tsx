@@ -162,18 +162,21 @@ export default function SearchClient({
         )}
       </div>
 
-      {/* Results */}
+      {/* Results — 상태 구분: 조건없음 / 결과있음 / 검색중 / 결과없음 */}
       {!hasCriteria ? (
         <p className="text-center text-muted-brown/55 text-sm pt-12">키워드나 스티커로 찾아보세요</p>
-      ) : entries.length === 0 ? (
-        <p className="text-center text-muted-brown/55 text-sm pt-12">조건에 맞는 기록이 없어요</p>
-      ) : (
+      ) : entries.length > 0 ? (
         <div className="flex flex-col gap-2">
           <p className="text-xs text-muted-brown/70 px-1">{entries.length}개 기록</p>
           {entries.map(entry => (
             <SearchResultItem key={entry.id} entry={entry} query={value.trim()} timezone={timezone} />
           ))}
         </div>
+      ) : isPending ? (
+        // 검색 완료 전 — 결과 없음 메시지 대신 진행 표시
+        <p className="text-center text-muted-brown/45 text-sm pt-12">검색 중…</p>
+      ) : (
+        <p className="text-center text-muted-brown/55 text-sm pt-12">조건에 맞는 기록이 없어요</p>
       )}
     </div>
   )

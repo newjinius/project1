@@ -10,7 +10,7 @@ import type { EntryWithStickers } from '@/types'
 import { formatTimeInTimezone } from '@/lib/utils/timezone'
 import StickerChip from '@/components/sticker/StickerChip'
 
-const WEEKDAYS = ['월', '화', '수', '목', '금', '토', '일']
+const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토']
 
 type DayData = { count: number; keptCount: number; colors: string[] }
 
@@ -27,7 +27,7 @@ export default function MonthCalendar({ monthStr, dayMap, entriesByDate, todaySt
   const [year, month] = monthStr.split('-').map(Number)
   const [selected, setSelected] = useState<string | null>(null)
 
-  const firstDayOfWeek = (new Date(year, month - 1, 1).getDay() + 6) % 7 // Mon=0
+  const firstDayOfWeek = new Date(year, month - 1, 1).getDay() // 일요일 시작(Sun=0) — 주간 캘린더와 통일
   const daysInMonth = new Date(year, month, 0).getDate()
 
   const cells: (number | null)[] = [

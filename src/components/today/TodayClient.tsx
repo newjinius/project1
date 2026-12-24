@@ -67,7 +67,13 @@ export default function TodayClient({ entries, allStickers, selectedDateStr, tim
   const [isCreating, startCreating] = useTransition()
   const [optimistic, dispatch] = useOptimistic(entries, reducer)
   const [pickerEntryId, setPickerEntryId] = useState<string | null>(null)
-  const [expand, setExpand] = useState<{ text: string } | null>(null)
+  const [expand, setExpand] = useState<{ text: string; content?: object } | null>(null)
+  // 확장 에디터 작성중 서식(리치 draft) 보존 — 닫았다 다시 열거나 새로고침해도 유지
+  const richDraftKey = `chagok-rich-draft-${userId}`
+  const richDraftRef = useRef<{ text: string; content: object } | null>(null)
+  useEffect(() => {
+    try { const s = localStorage.getItem(richDraftKey); if (s) richDraftRef.current = JSON.parse(s) } catch { /* ignore */ }
+  }, [richDraftKey])
   const [saveEffect, setSaveEffect] = useState<{ color: string } | null>(null)
   const [toast, setToast] = useState<ToastState | null>(null)
   const [deletingIds, setDeletingIds] = useState<Set<string>>(new Set())
@@ -221,10 +227,29 @@ export default function TodayClient({ entries, allStickers, selectedDateStr, tim
     })
   }
 
+  const clearRichDraft = () => {
+    richDraftRef.current = null
+    try {
+      localStorage.removeItem(richDraftKey)
+      localStorage.removeItem(`chagok-draft-${userId}`) // composer 평문 draft도 함께 정리
+    } catch { /* ignore */ }
+  }
+
   const handleExpandSave = (plainText: string, contentJson: object) => {
     const isToday = selectedDateStr === todayInTimezone(timezone)
     const recordedAt = isToday ? new Date().toISOString() : localNoonISO(selectedDateStr, timezone)
     handleCreate(plainText, recordedAt, timezone, contentJson)
+    clearRichDraft()
+    setExpand(null)
+  }
+
+  const handleExpandClose = (draft?: { text: string; content: object }) => {
+    if (draft) {
+      richDraftRef.current = draft
+      try { localStorage.setItem(richDraftKey, JSON.stringify(draft)) } catch { /* ignore */ }
+    } else {
+      clearRichDraft()
+    }
     setExpand(null)
   }
 
@@ -245,7 +270,7 @@ export default function TodayClient({ entries, allStickers, selectedDateStr, tim
         timezone={timezone}
         userId={userId}
         onCreate={(text, recordedAt, tz, photos) => handleCreate(text, recordedAt, tz, undefined, photos)}
-        onExpand={(text) => setExpand({ text })}
+        onExpand={(text) => setExpand({ text, content: richDraftRef.current?.content })}
         isPending={isPending}
         hidden={anyEditing}
       />
@@ -264,8 +289,9 @@ export default function TodayClient({ entries, allStickers, selectedDateStr, tim
         {expand && (
           <ExpandedEditor
             initialText={expand.text}
+            initialContent={expand.content}
             onSave={handleExpandSave}
-            onClose={() => setExpand(null)}
+            onClose={handleExpandClose}
           />
         )}
       </AnimatePresence>

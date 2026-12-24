@@ -13,8 +13,9 @@ import { cn } from '@/lib/utils/cn'
 
 interface Props {
   initialText?: string
+  initialContent?: object // 리치 서식 보존용 Tiptap JSON (있으면 우선)
   onSave: (plainText: string, contentJson: object) => void
-  onClose: () => void
+  onClose: (draft?: { text: string; content: object }) => void // 닫을 때 작성중 서식 draft 반환
 }
 
 function ToolbarButton({
@@ -62,10 +63,11 @@ function Toolbar({ editor }: { editor: Editor }) {
   )
 }
 
-export default function ExpandedEditor({ initialText, onSave, onClose }: Props) {
+export default function ExpandedEditor({ initialText, initialContent, onSave, onClose }: Props) {
   const editor = useEditor({
     extensions: [StarterKit, Highlight],
-    content: initialText ? initialText.split('\n').map(l => `<p>${l || '<br>'}</p>`).join('') : '',
+    // 서식 JSON이 있으면 그대로 복원(서식 유지), 없으면 평문에서 생성
+    content: initialContent ?? (initialText ? initialText.split('\n').map(l => `<p>${l || '<br>'}</p>`).join('') : ''),
     immediatelyRender: false,
     autofocus: 'end',
     editorProps: {
@@ -80,6 +82,13 @@ export default function ExpandedEditor({ initialText, onSave, onClose }: Props) 
     onSave(text, editor.getJSON())
   }
 
+  // 닫기: 작성중 내용이 있으면 서식 포함 draft로 돌려줘 재진입/새로고침 시 복원
+  const handleClose = () => {
+    if (!editor) { onClose(); return }
+    const text = editor.getText().trim()
+    onClose(text ? { text, content: editor.getJSON() } : undefined)
+  }
+
   return (
     <motion.div
       className="fixed inset-0 z-[55] bg-paper-cream flex flex-col"
@@ -91,7 +100,7 @@ export default function ExpandedEditor({ initialText, onSave, onClose }: Props) 
       {/* Header */}
       <div className="shrink-0 border-b border-paper-edge/60 bg-paper-cream/95">
         <div className="max-w-lg mx-auto w-full flex items-center justify-between h-14 px-4">
-          <button onClick={onClose} className="p-2 -ml-2 rounded-xl hover:bg-paper-edge/60 text-muted-brown transition-colors" aria-label="닫기">
+          <button onClick={handleClose} className="p-2 -ml-2 rounded-xl hover:bg-paper-edge/60 text-muted-brown transition-colors" aria-label="닫기">
             <X size={18} strokeWidth={1.5} />
           </button>
           <h2 className="text-sm font-semibold text-ink-brown">기록 작성</h2>

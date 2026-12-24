@@ -1,6 +1,7 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+import { localTimeISO, todayInTimezone } from '@/lib/utils/timezone'
 
 function toDoc(text: string) {
   return {
@@ -41,13 +42,13 @@ export async function seedDemoData() {
 
   const byName = (n: string) => stickers?.find(s => s.name === n)?.id
 
-  // 2) 기록 (오늘~2일 전)
-  const now = new Date()
+  // 2) 기록 (오늘~2일 전) — KST 벽시계 기준 ISO (서버가 UTC라 setHours 쓰면 9시간 어긋남)
+  const todayStr = todayInTimezone(TZ)
   const at = (daysAgo: number, h: number, m: number) => {
-    const d = new Date(now)
-    d.setDate(d.getDate() - daysAgo)
-    d.setHours(h, m, 0, 0)
-    return d.toISOString()
+    const d = new Date(`${todayStr}T00:00:00Z`)
+    d.setUTCDate(d.getUTCDate() - daysAgo)
+    const ds = d.toISOString().slice(0, 10)
+    return localTimeISO(ds, `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`, TZ)
   }
   const seeds: { text: string; at: string; sticker?: string }[] = [
     { text: '아침 러닝 3km 완료 🏃 날씨가 선선해서 좋았다', at: at(0, 7, 20), sticker: '운동' },
