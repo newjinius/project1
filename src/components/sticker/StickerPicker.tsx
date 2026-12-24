@@ -5,7 +5,7 @@ import type { Sticker, EntryWithStickers } from '@/types'
 import StickerChip from './StickerChip'
 import StickerIcon from './StickerIcon'
 import StickerForm from './StickerForm'
-import { X, Plus } from 'lucide-react'
+import { X, Plus, HelpCircle } from 'lucide-react'
 import { cn } from '@/lib/utils/cn'
 
 interface Props {
@@ -28,6 +28,7 @@ export default function StickerPicker({
   isCreating,
 }: Props) {
   const [showForm, setShowForm] = useState(false)
+  const [showHelp, setShowHelp] = useState(false)
   const attachedIds = new Set(entry.stickers.map(s => s.id))
 
   // Close on Escape
@@ -61,17 +62,36 @@ export default function StickerPicker({
           </div>
 
           {/* Header */}
-          <div className="flex items-center justify-between px-5 py-2 shrink-0">
-            <h3 className="text-sm font-semibold text-ink-brown">
-              {showForm ? '새 스티커 만들기' : '스티커'}
-            </h3>
+          <div className="flex items-center justify-between px-3 py-2 shrink-0">
+            <div className="flex items-center gap-1">
+              <h3 className="text-sm font-semibold text-ink-brown pl-2">
+                {showForm ? '새 스티커 만들기' : '스티커'}
+              </h3>
+              {!showForm && (
+                <button
+                  onClick={() => setShowHelp(v => !v)}
+                  className="w-9 h-9 flex items-center justify-center rounded-xl text-muted-brown hover:bg-paper-edge/60 transition-colors"
+                  aria-label="스티커 도움말"
+                >
+                  <HelpCircle size={16} strokeWidth={1.75} />
+                </button>
+              )}
+            </div>
             <button
               onClick={showForm ? () => setShowForm(false) : onClose}
-              className="p-1.5 rounded-xl hover:bg-paper-edge/60 text-muted-brown transition-colors"
+              className="w-10 h-10 flex items-center justify-center rounded-xl hover:bg-paper-edge/60 text-muted-brown transition-colors"
+              aria-label="닫기"
             >
-              <X size={16} strokeWidth={1.5} />
+              <X size={18} strokeWidth={1.75} />
             </button>
           </div>
+          {showHelp && !showForm && (
+            <div className="px-5 pb-2 shrink-0">
+              <p className="text-[12px] text-muted-brown leading-relaxed bg-paper-cream/70 rounded-xl px-3 py-2">
+                스티커는 기록을 자유롭게 분류·간직하는 표식이에요. 눌러서 붙이거나 떼고, 직접 만들 수도 있어요. 붙이지 않아도 괜찮아요.
+              </p>
+            </div>
+          )}
 
           {/* Scrollable content */}
           <div className="overflow-y-auto flex-1 px-5 pb-4">

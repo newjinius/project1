@@ -30,7 +30,7 @@ export default function Timeline({ entries, onDelete, onStickerOpen, onUpdate, o
 
   return (
     <div className="space-y-2">
-      {entries.map(entry => (
+      {entries.map((entry, i) => (
         <EntryCard
           key={entry.id}
           entry={entry}
@@ -42,6 +42,7 @@ export default function Timeline({ entries, onDelete, onStickerOpen, onUpdate, o
           onEditingChange={onEditingChange}
           timezone={timezone}
           isOptimistic={entry.id.startsWith('opt-')}
+          isLast={i === entries.length - 1}
         />
       ))}
     </div>

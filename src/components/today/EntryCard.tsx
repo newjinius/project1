@@ -18,9 +18,10 @@ interface Props {
   onEditingChange?: (id: string, editing: boolean) => void
   timezone: string
   isOptimistic?: boolean
+  isLast?: boolean
 }
 
-export default function EntryCard({ entry, onDelete, onStickerOpen, onUpdate, onChangeTime, onCopied, onEditingChange, timezone, isOptimistic }: Props) {
+export default function EntryCard({ entry, onDelete, onStickerOpen, onUpdate, onChangeTime, onCopied, onEditingChange, timezone, isOptimistic, isLast }: Props) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [isEditing, setIsEditing] = useState(false)
   const [isTimeEditing, setIsTimeEditing] = useState(false)
@@ -112,22 +113,27 @@ export default function EntryCard({ entry, onDelete, onStickerOpen, onUpdate, on
     return () => window.removeEventListener('keydown', h)
   }, [menuOpen])
 
+  const stickerColor = entry.stickers[0]?.color
   return (
-    <div
-      className={cn(
-        'group relative bg-soft-white rounded-2xl px-4 py-3 border border-paper-edge/60 transition-opacity duration-200',
-        isOptimistic && 'opacity-50',
-      )}
-    >
-      <div className="flex items-start gap-3">
-        {/* Time */}
-        <time
-          className="text-[12px] text-muted-brown font-mono pt-[3px] w-10 shrink-0 text-right leading-none"
-          dateTime={entry.recorded_at}
-        >
+    <div className={cn('group flex gap-2.5 transition-opacity duration-200', isOptimistic && 'opacity-50')}>
+      {/* 타임라인 레일: 시간 + 점 + 세로 연결선 (하루 흐름 시각화) */}
+      <div className="relative flex flex-col items-center w-10 shrink-0">
+        <time className="text-[12px] text-muted-brown font-mono leading-none pt-2.5" dateTime={entry.recorded_at}>
           {formatTimeInTimezone(entry.recorded_at, timezone)}
         </time>
+        <span
+          className="relative z-10 w-2.5 h-2.5 rounded-full mt-1.5 ring-2 ring-paper-cream shrink-0"
+          style={{ backgroundColor: stickerColor ?? 'var(--color-paper-dark)' }}
+        />
+        {!isLast && <span className="absolute top-9 bottom-[-10px] w-px bg-paper-edge" />}
+      </div>
 
+      {/* 메모 카드 — 스티커색을 배경/테두리에 은은히 반영 */}
+      <div
+        className="flex-1 min-w-0 bg-soft-white rounded-2xl px-4 py-3 border border-paper-edge/60"
+        style={stickerColor ? { backgroundColor: stickerColor + '14', borderColor: stickerColor + '33' } : undefined}
+      >
+        <div className="flex items-start gap-2">
         {/* Content */}
         <div className="flex-1 min-w-0">
           {isEditing ? (
@@ -234,9 +240,20 @@ export default function EntryCard({ entry, onDelete, onStickerOpen, onUpdate, on
           )}
         </div>
 
-        {/* 더보기 메뉴 (편집 중 숨김) */}
+        {/* 우측 액션: 스티커 바로가기 + 더보기 (편집 중 숨김) */}
         {!isOptimistic && !isEditing && !isTimeEditing && (
-          <div className="relative shrink-0 -mr-1">
+          <div className="flex items-center shrink-0 -mr-1">
+            {/* 스티커 바로가기 — 카드에서 바로 발견/사용 (완료/미완료 표시 아님) */}
+            <button
+              onClick={e => { e.stopPropagation(); onStickerOpen() }}
+              className="w-11 h-11 flex items-center justify-center rounded-xl text-muted-brown hover:text-warm-taupe hover:bg-paper-cream/80 transition-all"
+              style={entry.stickers.length > 0 ? { color: entry.stickers[0].color } : undefined}
+              aria-label="스티커"
+              title="스티커"
+            >
+              <Sticker size={18} strokeWidth={1.75} />
+            </button>
+          <div className="relative">
             <button
               onClick={e => { e.stopPropagation(); setMenuOpen(v => !v) }}
               className={cn(
@@ -257,7 +274,6 @@ export default function EntryCard({ entry, onDelete, onStickerOpen, onUpdate, on
                     { icon: Pencil, label: '수정', on: startEdit },
                     { icon: Clock, label: '시간 변경', on: startTimeEdit },
                     { icon: Copy, label: '복사', on: handleCopy },
-                    { icon: Sticker, label: '스티커', on: onStickerOpen },
                   ] as const).map(({ icon: Icon, label, on }) => (
                     <button
                       key={label}
@@ -279,7 +295,9 @@ export default function EntryCard({ entry, onDelete, onStickerOpen, onUpdate, on
               </>
             )}
           </div>
+          </div>
         )}
+      </div>
       </div>
     </div>
   )
