@@ -67,7 +67,7 @@ export default function MonthCalendar({ monthStr, dayMap, entriesByDate, todaySt
 
       <div className="grid grid-cols-7 mb-1">
         {WEEKDAYS.map(d => (
-          <div key={d} className="text-center text-[11px] font-medium text-muted-brown/55 py-1.5">{d}</div>
+          <div key={d} className="text-center text-[11px] font-medium text-muted-brown py-1.5">{d}</div>
         ))}
       </div>
 
@@ -96,8 +96,8 @@ export default function MonthCalendar({ monthStr, dayMap, entriesByDate, todaySt
               <span className={cn(
                 'text-sm font-medium leading-none',
                 isToday ? 'text-warm-taupe font-bold'
-                  : isFuture ? 'text-muted-brown/30'
-                  : hasEntries ? 'text-ink-brown' : 'text-muted-brown/55',
+                  : isFuture ? 'text-muted-brown/40'
+                  : hasEntries ? 'text-ink-brown' : 'text-muted-brown',
               )}>
                 {day}
               </span>

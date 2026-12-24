@@ -9,7 +9,8 @@
   --color-paper-cream:  #F7F3EC;
   --color-soft-white:   #FFFDFA;
   --color-ink-brown:    #594C40;
-  --color-muted-brown:  #9C8B76;
+  /* 보조 텍스트/아이콘 — 가독성 위해 기존 #9C8B76 대비 소폭 진하게(따뜻한 톤 유지) */
+  --color-muted-brown:  #87765F;
   --color-warm-taupe:   #8D7962;
   --color-paper-edge:   #E5DCD0;
   --color-paper-dark:   #D4C9B8;

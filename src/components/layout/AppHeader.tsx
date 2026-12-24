@@ -15,10 +15,10 @@ export default function AppHeader({ right }: AppHeaderProps) {
           {right}
           <Link
             href="/settings"
-            className="p-2 rounded-full hover:bg-paper-edge/60 transition-colors text-muted-brown"
+            className="w-11 h-11 flex items-center justify-center rounded-full hover:bg-paper-edge/60 transition-colors text-muted-brown"
             aria-label="설정"
           >
-            <Settings size={20} strokeWidth={1.5} />
+            <Settings size={21} strokeWidth={1.7} />
           </Link>
         </div>
       </div>

@@ -179,19 +179,19 @@ export default function QuickEntryComposer({ selectedDateStr, timezone, userId, 
           <button
             onClick={() => fileRef.current?.click()}
             disabled={photos.length >= MAX_PHOTOS}
-            className="shrink-0 w-8 h-8 flex items-center justify-center rounded-xl text-muted-brown/50 hover:text-warm-taupe hover:bg-paper-cream/80 transition-colors disabled:opacity-30"
+            className="shrink-0 w-10 h-10 flex items-center justify-center rounded-xl text-muted-brown/80 hover:text-warm-taupe hover:bg-paper-cream/80 transition-colors disabled:opacity-30"
             aria-label="사진 첨부"
             title="사진 첨부"
           >
-            <ImagePlus size={15} strokeWidth={1.5} />
+            <ImagePlus size={17} strokeWidth={1.6} />
           </button>
           <button
             onClick={() => onExpand(text)}
-            className="shrink-0 w-8 h-8 flex items-center justify-center rounded-xl text-muted-brown/50 hover:text-warm-taupe hover:bg-paper-cream/80 transition-colors"
+            className="shrink-0 w-10 h-10 flex items-center justify-center rounded-xl text-muted-brown/80 hover:text-warm-taupe hover:bg-paper-cream/80 transition-colors"
             aria-label="확장 에디터"
             title="긴 글 작성"
           >
-            <Maximize2 size={15} strokeWidth={1.5} />
+            <Maximize2 size={17} strokeWidth={1.6} />
           </button>
           <textarea
             ref={taRef}
@@ -199,7 +199,7 @@ export default function QuickEntryComposer({ selectedDateStr, timezone, userId, 
             onChange={e => setText(e.target.value)}
             onKeyDown={handleKey}
             placeholder="지금 이 순간을 기록해보세요…"
-            className="flex-1 resize-none bg-transparent outline-none text-ink-brown text-[15px] leading-relaxed placeholder:text-muted-brown/50 min-h-[22px]"
+            className="flex-1 resize-none bg-transparent outline-none text-ink-brown text-[15px] leading-relaxed placeholder:text-muted-brown/65 min-h-[22px]"
             rows={1}
             disabled={isPending}
           />
@@ -207,17 +207,17 @@ export default function QuickEntryComposer({ selectedDateStr, timezone, userId, 
             onClick={submit}
             disabled={(!text.trim() && photos.length === 0) || isPending}
             className={cn(
-              'shrink-0 w-8 h-8 flex items-center justify-center rounded-xl transition-all',
+              'shrink-0 w-10 h-10 flex items-center justify-center rounded-xl transition-all',
               text.trim() || photos.length
                 ? 'bg-warm-taupe text-soft-white hover:bg-ink-brown active:scale-95'
-                : 'text-muted-brown/30 cursor-default'
+                : 'text-muted-brown/45 cursor-default'
             )}
             aria-label="기록"
           >
-            <Send size={15} strokeWidth={2} />
+            <Send size={17} strokeWidth={2} />
           </button>
         </div>
-        <p className="text-[10px] text-muted-brown/40 text-center mt-1">
+        <p className="text-[11px] text-muted-brown/70 text-center mt-1">
           Enter로 기록 · Shift+Enter로 줄바꿈
         </p>
       </div>

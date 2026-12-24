@@ -122,7 +122,7 @@ export default function EntryCard({ entry, onDelete, onStickerOpen, onUpdate, on
       <div className="flex items-start gap-3">
         {/* Time */}
         <time
-          className="text-[11px] text-muted-brown/70 font-mono pt-[3px] w-9 shrink-0 text-right leading-none"
+          className="text-[12px] text-muted-brown font-mono pt-[3px] w-10 shrink-0 text-right leading-none"
           dateTime={entry.recorded_at}
         >
           {formatTimeInTimezone(entry.recorded_at, timezone)}
@@ -240,19 +240,19 @@ export default function EntryCard({ entry, onDelete, onStickerOpen, onUpdate, on
             <button
               onClick={e => { e.stopPropagation(); setMenuOpen(v => !v) }}
               className={cn(
-                'p-1.5 rounded-xl hover:text-warm-taupe hover:bg-paper-cream/80 transition-all',
-                menuOpen ? 'text-warm-taupe opacity-100' : 'text-muted-brown/40 opacity-60 group-hover:opacity-100',
+                'w-11 h-11 flex items-center justify-center rounded-xl hover:text-warm-taupe hover:bg-paper-cream/80 transition-all',
+                menuOpen ? 'text-warm-taupe' : 'text-muted-brown',
               )}
               aria-label="더보기"
             >
-              <MoreVertical size={16} strokeWidth={1.5} />
+              <MoreVertical size={18} strokeWidth={1.75} />
             </button>
 
             {menuOpen && (
               <>
                 {/* 바깥 클릭 닫기 */}
                 <div className="fixed inset-0 z-30" onClick={() => setMenuOpen(false)} />
-                <div className="absolute right-0 top-9 z-40 w-28 bg-soft-white rounded-xl border border-paper-edge shadow-lg py-1 overflow-hidden">
+                <div className="absolute right-0 top-11 z-40 w-28 bg-soft-white rounded-xl border border-paper-edge shadow-lg py-1 overflow-hidden">
                   {([
                     { icon: Pencil, label: '수정', on: startEdit },
                     { icon: Clock, label: '시간 변경', on: startTimeEdit },

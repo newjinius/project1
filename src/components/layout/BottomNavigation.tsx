@@ -97,15 +97,15 @@ export default function BottomNavigation() {
                   'flex items-center justify-center rounded-full px-5 py-1 transition-all',
                   isActive
                     ? 'bg-warm-taupe text-soft-white shadow-sm'
-                    : 'text-muted-brown/70'
+                    : 'text-muted-brown'
                 )}
               >
-                <Icon size={22} strokeWidth={isActive ? 2.2 : 1.5} className="transition-all" />
+                <Icon size={22} strokeWidth={isActive ? 2.2 : 1.6} className="transition-all" />
               </span>
               <span
                 className={cn(
-                  'text-[10px] transition-all',
-                  isActive ? 'font-semibold text-ink-brown' : 'font-normal text-muted-brown/70'
+                  'text-xs transition-all',
+                  isActive ? 'font-semibold text-ink-brown' : 'font-medium text-muted-brown'
                 )}
               >
                 {label}

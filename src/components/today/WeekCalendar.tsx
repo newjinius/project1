@@ -61,7 +61,7 @@ export default function WeekCalendar({ selectedDateStr, timezone, onSelectDate, 
         <div className={cn('flex items-center gap-1 transition-opacity', loading && 'opacity-60')}>
           <button
             onClick={() => shiftWeek(-7)}
-            className="shrink-0 p-1 rounded-lg hover:bg-paper-edge/60 text-muted-brown transition-colors"
+            className="shrink-0 w-10 h-10 flex items-center justify-center rounded-lg hover:bg-paper-edge/60 text-muted-brown transition-colors"
             aria-label="이전 주"
           >
             <ChevronLeft size={18} strokeWidth={1.5} />
@@ -84,8 +84,8 @@ export default function WeekCalendar({ selectedDateStr, timezone, onSelectDate, 
                   )}
                 >
                   <span className={cn(
-                    'text-[10px] font-medium',
-                    isSelected ? 'text-soft-white/80' : 'text-muted-brown'
+                    'text-[11px] font-medium',
+                    isSelected ? 'text-soft-white/90' : 'text-muted-brown'
                   )}>
                     {formatDayOfWeek(d)}
                   </span>
@@ -109,7 +109,7 @@ export default function WeekCalendar({ selectedDateStr, timezone, onSelectDate, 
 
           <button
             onClick={() => shiftWeek(7)}
-            className="shrink-0 p-1 rounded-lg hover:bg-paper-edge/60 text-muted-brown transition-colors"
+            className="shrink-0 w-10 h-10 flex items-center justify-center rounded-lg hover:bg-paper-edge/60 text-muted-brown transition-colors"
             aria-label="다음 주"
           >
             <ChevronRight size={18} strokeWidth={1.5} />
