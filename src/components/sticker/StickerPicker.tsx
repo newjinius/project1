@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import type { Sticker, EntryWithStickers } from '@/types'
 import StickerChip from './StickerChip'
-import StickerIcon from './StickerIcon'
+import StickerBadge from './StickerBadge'
 import StickerForm from './StickerForm'
 import { X, Plus, HelpCircle } from 'lucide-react'
 import { cn } from '@/lib/utils/cn'
@@ -145,12 +145,7 @@ export default function StickerPicker({
                             )}
                             style={attached ? { backgroundColor: s.color + '33' } : {}}
                           >
-                            <div
-                              className="w-9 h-9 rounded-full flex items-center justify-center"
-                              style={{ backgroundColor: s.color }}
-                            >
-                              <StickerIcon iconKey={s.icon_key} size={18} />
-                            </div>
+                            <StickerBadge color={s.color} iconKey={s.icon_key} size={38} />
                             <span className="text-[10px] text-ink-brown font-medium text-center leading-tight line-clamp-1 w-full">
                               {s.name}
                             </span>

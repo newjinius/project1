@@ -94,8 +94,13 @@ export default function JarScene({ entries, allStickers, timezone }: Props) {
 
         {/* Jar SVG */}
         <motion.svg
-          width="220" height="251" viewBox="0 0 140 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="기억병"
+          width="220" height="251" viewBox="0 0 140 160" fill="none" xmlns="http://www.w3.org/2000/svg"
+          role="button" tabIndex={0}
+          aria-label={entries.length > 0 ? '기억병 — 눌러서 기억 꺼내기' : '기억병'}
+          onClick={() => entries.length > 0 && drawFrom(entries)}
+          onKeyDown={e => { if ((e.key === 'Enter' || e.key === ' ') && entries.length > 0) { e.preventDefault(); drawFrom(entries) } }}
           animate={jarControls}
+          className={entries.length > 0 ? 'cursor-pointer outline-none' : 'outline-none'}
           style={{ transformOrigin: '50% 90%' }}
         >
           <path d="M28 60 Q26 68 26 80 L26 128 Q26 140 38 142 L102 142 Q114 142 114 128 L114 80 Q114 68 112 60 Z" fill="#EDE7DC" opacity="0.6" />
@@ -104,22 +109,31 @@ export default function JarScene({ entries, allStickers, timezone }: Props) {
             const color = entry.stickers[0]?.color ?? FALLBACK_COLORS[i % FALLBACK_COLORS.length]
             const cx = pos.x + pos.w / 2
             const cy = pos.y + pos.h / 2
+            const fold = Math.min(8, pos.w * 0.28)
             return (
-              <motion.rect
+              <motion.g
                 key={entry.id}
-                x={pos.x} y={pos.y} width={pos.w} height={pos.h} rx={3} fill={color}
                 transform={`rotate(${pos.rot} ${cx} ${cy})`}
-                initial={{ opacity: 0 }} animate={{ opacity: 0.9 }}
+                initial={{ opacity: 0, y: 3 }} animate={{ opacity: 0.96, y: 0 }}
                 transition={{ delay: i * 0.08, duration: 0.35 }}
-              />
+              >
+                {/* 접힌 메모지: 본체 + 접힘선 + 접힌 모서리 */}
+                <rect x={pos.x} y={pos.y} width={pos.w} height={pos.h} rx={2.5} fill={color} />
+                <line x1={pos.x + 2} y1={pos.y + pos.h / 2} x2={pos.x + pos.w - 2} y2={pos.y + pos.h / 2} stroke="rgba(89,76,64,0.14)" strokeWidth="0.8" />
+                <line x1={pos.x + pos.w / 2} y1={pos.y + 2} x2={pos.x + pos.w / 2} y2={pos.y + pos.h - 2} stroke="rgba(89,76,64,0.08)" strokeWidth="0.8" />
+                <path d={`M${pos.x + pos.w - fold} ${pos.y} L${pos.x + pos.w} ${pos.y} L${pos.x + pos.w} ${pos.y + fold} Z`} fill="rgba(0,0,0,0.10)" />
+              </motion.g>
             )
           })}
-          <path d="M28 60 Q26 68 26 80 L26 128 Q26 140 38 142 L102 142 Q114 142 114 128 L114 80 Q114 68 112 60 Z" fill="#F7F3EC" opacity="0.28" stroke="#C8BBAA" strokeWidth="1.5" />
-          <rect x="44" y="46" width="52" height="16" rx="4" fill="#EDE7DC" stroke="#C8BBAA" strokeWidth="1.5" />
-          <rect x="40" y="36" width="60" height="12" rx="5" fill="#C8BBAA" />
-          <rect x="44" y="39" width="52" height="6" rx="3" fill="#D6CCC0" />
-          <path d="M32 72 Q31 92 31 114" stroke="white" strokeWidth="3.5" strokeLinecap="round" opacity="0.5" />
-          <path d="M36 68 Q35 73 35 82" stroke="white" strokeWidth="2" strokeLinecap="round" opacity="0.4" />
+          <path d="M28 60 Q26 68 26 80 L26 128 Q26 140 38 142 L102 142 Q114 142 114 128 L114 80 Q114 68 112 60 Z" fill="#F7F3EC" opacity="0.22" stroke="#AE9E89" strokeWidth="1.9" />
+          {/* 우측 테두리 음영으로 유리 입체감 */}
+          <path d="M112 62 Q114 70 114 82 L114 128 Q114 140 102 142" stroke="#C8BBAA" strokeWidth="1" opacity="0.6" fill="none" />
+          <rect x="44" y="46" width="52" height="16" rx="4" fill="#EDE7DC" stroke="#AE9E89" strokeWidth="1.6" />
+          <rect x="40" y="35" width="60" height="13" rx="5" fill="#C2B4A1" />
+          <rect x="44" y="38" width="52" height="6" rx="3" fill="#D8CEC1" />
+          {/* 반사광 */}
+          <path d="M32 72 Q31 92 31 114" stroke="white" strokeWidth="3.5" strokeLinecap="round" opacity="0.6" />
+          <path d="M36 68 Q35 73 35 82" stroke="white" strokeWidth="2" strokeLinecap="round" opacity="0.5" />
           <rect x="49" y="88" width="42" height="22" rx="3" fill="#FFFDFA" opacity="0.55" />
           <line x1="54" y1="96" x2="86" y2="96" stroke="#C8BBAA" strokeWidth="1" />
           <line x1="54" y1="102" x2="82" y2="102" stroke="#C8BBAA" strokeWidth="1" />

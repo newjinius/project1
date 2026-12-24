@@ -3,7 +3,7 @@
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import type { Sticker } from '@/types'
-import StickerIcon from '@/components/sticker/StickerIcon'
+import StickerBadge from '@/components/sticker/StickerBadge'
 import StickerForm from '@/components/sticker/StickerForm'
 import { createSticker, deleteSticker } from '@/app/(main)/stickers/actions'
 import { Plus, Trash2 } from 'lucide-react'
@@ -49,12 +49,7 @@ export default function StickerManager({ initialStickers }: Props) {
             i > 0 && 'border-t border-paper-edge/60'
           )}
         >
-          <div
-            className="w-9 h-9 rounded-full flex items-center justify-center shrink-0"
-            style={{ backgroundColor: s.color }}
-          >
-            <StickerIcon iconKey={s.icon_key} size={17} />
-          </div>
+          <StickerBadge color={s.color} iconKey={s.icon_key} size={36} />
           <span className="flex-1 text-sm text-ink-brown font-medium">{s.name}</span>
           <button
             onClick={() => handleDelete(s.id)}

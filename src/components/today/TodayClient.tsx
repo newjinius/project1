@@ -200,13 +200,22 @@ export default function TodayClient({ entries, allStickers, selectedDateStr, tim
     if (!entryId) return
     const sticker = allStickers.find(s => s.id === stickerId)
     if (!sticker) return
-    // 최초 부착(스티커 0→1)이면 기억병 담기 연출 (기획 §9)
     const target = optimistic.find(e => e.id === entryId)
-    if (target && target.stickers.length === 0) setSaveEffect({ color: sticker.color })
+    const isFirst = !!target && target.stickers.length === 0
     startTransition(async () => {
       dispatch({ type: 'addSticker', entryId, sticker })
-      await addEntrySticker(entryId, stickerId)
+      const r = await addEntrySticker(entryId, stickerId)
       onRefetch()
+      // 저장 실패 시 성공 연출/피드백 금지
+      if (r && 'error' in r) { setToast({ message: '스티커를 붙이지 못했어요' }); return }
+      if (isFirst) {
+        // 최초 부착(0→1): 피커를 닫아 기억병 담기 연출이 가려지지 않게 (기획 §9)
+        setPickerEntryId(null)
+        setSaveEffect({ color: sticker.color })
+      } else {
+        // 추가 부착: 간단한 피드백만
+        setToast({ message: '스티커를 붙였어요' })
+      }
     })
   }
 

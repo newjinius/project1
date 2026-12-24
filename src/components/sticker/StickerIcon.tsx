@@ -9,5 +9,5 @@ interface Props {
 
 export default function StickerIcon({ iconKey, size = 16, className }: Props) {
   const Icon = getIcon(iconKey) ?? Tag
-  return <Icon size={size} strokeWidth={1.5} className={className} />
+  return <Icon size={size} strokeWidth={1.9} className={className} />
 }
