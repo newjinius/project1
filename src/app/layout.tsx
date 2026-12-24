@@ -30,6 +30,9 @@ export const viewport: Viewport = {
   maximumScale: 1,
   userScalable: false,
   viewportFit: 'cover',
+  // 키보드가 뜰 때 레이아웃 뷰포트를 줄여 고정 입력창이 키보드 위로 올라오게 함.
+  // (입력창 포커스 시 페이지가 강제 스크롤돼 날짜/빈 상태가 가려지던 문제 방지)
+  interactiveWidget: 'resizes-content',
   themeColor: '#F7F3EC',
 }
 
