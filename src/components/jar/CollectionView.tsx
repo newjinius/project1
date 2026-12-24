@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
 import type { EntryWithStickers, Sticker } from '@/types'
 import SearchResultItem from '@/components/search/SearchResultItem'
-import StickerIcon from '@/components/sticker/StickerIcon'
+import StickerImage from '@/components/sticker/StickerImage'
 import { X, Shuffle, ArrowDownNarrowWide, ArrowUpNarrowWide } from 'lucide-react'
 import { cn } from '@/lib/utils/cn'
 
@@ -45,7 +45,7 @@ export default function CollectionView({ entries, sticker, timezone, onClose, on
               className="w-7 h-7 rounded-full flex items-center justify-center shrink-0"
               style={{ backgroundColor: sticker.color }}
             >
-              <StickerIcon iconKey={sticker.icon_key} size={15} />
+              <StickerImage iconKey={sticker.icon_key} size={15} />
             </span>
           )}
           <div className="flex-1 min-w-0">

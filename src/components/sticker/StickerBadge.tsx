@@ -1,4 +1,4 @@
-import StickerIcon from './StickerIcon'
+import StickerImage from './StickerImage'
 
 interface Props {
   color: string
@@ -27,7 +27,7 @@ export default function StickerBadge({ color, iconKey, size = 36 }: Props) {
           background: 'rgba(255,255,255,0.55)', filter: 'blur(1px)',
         }}
       />
-      <StickerIcon iconKey={iconKey} size={Math.round(size * 0.5)} className="relative text-white" />
+      <StickerImage iconKey={iconKey} size={Math.round(size * 0.52)} className="relative text-white" />
     </span>
   )
 }

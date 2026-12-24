@@ -1,5 +1,5 @@
 import type { Sticker } from '@/types'
-import StickerIcon from './StickerIcon'
+import StickerImage from './StickerImage'
 import { cn } from '@/lib/utils/cn'
 
 interface Props {
@@ -30,7 +30,7 @@ export default function StickerChip({ sticker, onClick, selected, size = 'sm' }:
         color: '#594C40',
       }}
     >
-      <StickerIcon iconKey={sticker.icon_key} size={size === 'sm' ? 11 : 13} />
+      <StickerImage iconKey={sticker.icon_key} size={size === 'sm' ? 12 : 14} />
       <span className="font-medium leading-none">{sticker.name}</span>
     </Tag>
   )

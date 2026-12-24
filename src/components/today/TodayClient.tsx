@@ -68,6 +68,7 @@ export default function TodayClient({ entries, allStickers, selectedDateStr, tim
   const [optimistic, dispatch] = useOptimistic(entries, reducer)
   const [pickerEntryId, setPickerEntryId] = useState<string | null>(null)
   const [expand, setExpand] = useState<{ text: string; content?: object } | null>(null)
+  const [composerKey, setComposerKey] = useState(0) // 저장 성공 시 ++ → 빠른입력창 리셋
   // 확장 에디터 작성중 서식(리치 draft) 보존 — 닫았다 다시 열거나 새로고침해도 유지
   const richDraftKey = `chagok-rich-draft-${userId}`
   const richDraftRef = useRef<{ text: string; content: object } | null>(null)
@@ -247,9 +248,26 @@ export default function TodayClient({ entries, allStickers, selectedDateStr, tim
   const handleExpandSave = (plainText: string, contentJson: object) => {
     const isToday = selectedDateStr === todayInTimezone(timezone)
     const recordedAt = isToday ? new Date().toISOString() : localNoonISO(selectedDateStr, timezone)
-    handleCreate(plainText, recordedAt, timezone, contentJson)
-    clearRichDraft()
-    setExpand(null)
+    const temp: EntryWithStickers = {
+      id: 'opt-' + Date.now(), user_id: '', content: contentJson, plain_text: plainText,
+      recorded_at: recordedAt, recorded_timezone: timezone, created_at: recordedAt, updated_at: recordedAt,
+      stickers: [], attachments: [],
+    }
+    startTransition(async () => {
+      dispatch({ type: 'add', entry: temp })
+      const r = await createEntry(plainText, recordedAt, timezone, contentJson)
+      if ('error' in r) {
+        // 저장 실패: 작성 내용·서식 보존(에디터 열어둠, draft 유지)
+        setToast({ message: '저장하지 못했어요. 내용은 보관돼요.' })
+        onRefetch()
+        return
+      }
+      // 저장 성공: 모든 작성 상태 초기화(빠른입력창 텍스트·첨부·리치/임시 draft)
+      clearRichDraft()
+      setExpand(null)
+      setComposerKey(k => k + 1) // QuickEntryComposer 리셋(텍스트·사진 비움)
+      onRefetch()
+    })
   }
 
   const handleExpandClose = (draft?: { text: string; content: object }) => {
@@ -275,6 +293,7 @@ export default function TodayClient({ entries, allStickers, selectedDateStr, tim
         timezone={timezone}
       />
       <QuickEntryComposer
+        key={composerKey}
         selectedDateStr={selectedDateStr}
         timezone={timezone}
         userId={userId}

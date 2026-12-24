@@ -5,7 +5,7 @@ import { useCallback, useTransition, useState, useEffect, useRef } from 'react'
 import { Search, X, Sparkles, ArrowDownNarrowWide, ArrowUpNarrowWide } from 'lucide-react'
 import { cn } from '@/lib/utils/cn'
 import type { EntryWithStickers, Sticker } from '@/types'
-import StickerIcon from '@/components/sticker/StickerIcon'
+import StickerImage from '@/components/sticker/StickerImage'
 import SearchResultItem from './SearchResultItem'
 
 interface Props {
@@ -65,6 +65,8 @@ export default function SearchClient({
   const clearDates = () => go(buildUrl({ ...current, from: '', to: '' }))
 
   const hasCriteria = value.trim() || activeStickerId || jarOnly || from || to
+  // 검색 진행 상태: 디바운스 대기(입력값≠서버 반영 질의) 또는 요청 전송 중
+  const loading = isPending || value.trim() !== initialQuery
 
   return (
     <div className="flex flex-col gap-3">
@@ -152,7 +154,7 @@ export default function SearchClient({
                   style={active ? { backgroundColor: s.color + '99' } : {}}
                 >
                   <span className="w-5 h-5 rounded-full flex items-center justify-center" style={{ backgroundColor: s.color }}>
-                    <StickerIcon iconKey={s.icon_key} size={11} />
+                    <StickerImage iconKey={s.icon_key} size={12} />
                   </span>
                   <span className="text-ink-brown">{s.name}</span>
                 </button>
@@ -172,8 +174,8 @@ export default function SearchClient({
             <SearchResultItem key={entry.id} entry={entry} query={value.trim()} timezone={timezone} />
           ))}
         </div>
-      ) : isPending ? (
-        // 검색 완료 전 — 결과 없음 메시지 대신 진행 표시
+      ) : loading ? (
+        // 검색 완료 전(디바운스·요청중) — 결과 없음 메시지 대신 진행 표시
         <p className="text-center text-muted-brown/45 text-sm pt-12">검색 중…</p>
       ) : (
         <p className="text-center text-muted-brown/55 text-sm pt-12">조건에 맞는 기록이 없어요</p>

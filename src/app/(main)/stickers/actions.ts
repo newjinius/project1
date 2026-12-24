@@ -31,6 +31,34 @@ export async function createSticker(name: string, iconKey: string, color: string
   return { success: true, sticker: data }
 }
 
+export async function updateSticker(id: string, patch: { name?: string; icon_key?: string; color?: string }) {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return { error: 'Unauthorized' }
+
+  const clean: Record<string, string> = {}
+  if (patch.name !== undefined) clean.name = patch.name.trim()
+  if (patch.icon_key !== undefined) clean.icon_key = patch.icon_key
+  if (patch.color !== undefined) clean.color = patch.color
+
+  const { error } = await supabase.from('stickers').update(clean).eq('id', id).eq('user_id', user.id)
+  if (error) return { error: error.message }
+  revalidatePath('/today'); revalidatePath('/jar'); revalidatePath('/past'); revalidatePath('/search')
+  return { success: true }
+}
+
+export async function reorderStickers(orderedIds: string[]) {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return { error: 'Unauthorized' }
+
+  await Promise.all(orderedIds.map((id, i) =>
+    supabase.from('stickers').update({ sort_order: i * 10 }).eq('id', id).eq('user_id', user.id),
+  ))
+  revalidatePath('/today'); revalidatePath('/jar')
+  return { success: true }
+}
+
 export async function deleteSticker(id: string) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()

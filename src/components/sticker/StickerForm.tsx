@@ -3,7 +3,8 @@
 import { useState } from 'react'
 import { STICKER_ICONS } from '@/lib/icons/index'
 import { STICKER_COLORS } from '@/types'
-import StickerIcon from './StickerIcon'
+import StickerImage from './StickerImage'
+import StickerBadge from './StickerBadge'
 import { cn } from '@/lib/utils/cn'
 import { Check } from 'lucide-react'
 
@@ -11,12 +12,13 @@ interface Props {
   onSave: (name: string, iconKey: string, color: string) => void
   onCancel: () => void
   isPending?: boolean
+  initial?: { name: string; iconKey: string; color: string } // 편집 모드 초기값
 }
 
-export default function StickerForm({ onSave, onCancel, isPending }: Props) {
-  const [name, setName] = useState('')
-  const [iconKey, setIconKey] = useState('heart')
-  const [color, setColor] = useState<string>(STICKER_COLORS[0].value)
+export default function StickerForm({ onSave, onCancel, isPending, initial }: Props) {
+  const [name, setName] = useState(initial?.name ?? '')
+  const [iconKey, setIconKey] = useState(initial?.iconKey ?? 'heart')
+  const [color, setColor] = useState<string>(initial?.color ?? STICKER_COLORS[0].value)
 
   const handleSave = () => {
     if (!name.trim() || isPending) return
@@ -27,12 +29,7 @@ export default function StickerForm({ onSave, onCancel, isPending }: Props) {
     <div className="flex flex-col gap-4">
       {/* 미리보기 */}
       <div className="flex items-center gap-3 px-1">
-        <div
-          className="w-10 h-10 rounded-full flex items-center justify-center shrink-0"
-          style={{ backgroundColor: color }}
-        >
-          <StickerIcon iconKey={iconKey} size={20} />
-        </div>
+        <StickerBadge color={color} iconKey={iconKey} size={40} />
         <input
           type="text"
           value={name}
@@ -82,7 +79,7 @@ export default function StickerForm({ onSave, onCancel, isPending }: Props) {
               style={iconKey === icon.key ? { backgroundColor: color } : {}}
               title={icon.label}
             >
-              <StickerIcon iconKey={icon.key} size={18} />
+              <StickerImage iconKey={icon.key} size={18} />
             </button>
           ))}
         </div>
