@@ -1,27 +1,25 @@
-// 유리병 일러스트 공통 좌표계 — 모든 레이어가 동일 viewBox/경로를 공유한다.
-// 추후 제작 에셋도 이 캔버스 비율(140x160)에 맞춰 교체한다.
-export const JAR_VIEWBOX = '0 0 140 160'
-export const JAR_RATIO = 140 / 160
+// Paper Cut 유리병 레이어 기하 (back/front 512×620, lid 460×250).
+export const JAR_W = 512
+export const JAR_H = 620
+export const JAR_RATIO = JAR_W / JAR_H
 
-// 유리병 몸통 경로(뒷면/앞면/내부 마스크 공용)
-export const JAR_BODY_PATH =
-  'M28 60 Q26 68 26 80 L26 128 Q26 140 38 142 L102 142 Q114 142 114 128 L114 80 Q114 68 112 60 Z'
+// 뚜껑: 병 캔버스 너비의 약 71% (README)
+export const LID_WIDTH_PCT = 71
 
-// 내부 마스크용 경로(살짝 안쪽 — 메모 조각이 유리 밖으로 넘치지 않도록)
-export const JAR_INTERIOR_PATH =
-  'M30 62 Q28 70 28 80 L28 127 Q28 138 39 140 L101 140 Q112 138 112 127 L112 80 Q112 70 110 62 Z'
+// 메모가 쌓이는 내부 영역(병 몸통 안쪽, % 기준). 이 박스로 clip해 밖으로 삐져나오지 않게 함.
+export const MEMO_REGION = { left: 11, right: 11, top: 34, bottom: 7 } // %
 
-// 내부 메모 조각 위치(아래 → 위로 채움). 최대 8개.
-export interface MemoPos { x: number; y: number; w: number; h: number; rot: number }
-export const MEMO_POSITIONS: MemoPos[] = [
-  { x: 32, y: 120, w: 36, h: 22, rot: -7 },
-  { x: 70, y: 118, w: 32, h: 22, rot: 6 },
-  { x: 36, y: 100, w: 32, h: 20, rot: -5 },
-  { x: 72, y: 102, w: 28, h: 20, rot: 7 },
-  { x: 54, y: 114, w: 24, h: 16, rot: -3 },
-  { x: 38, y: 82, w: 28, h: 18, rot: -6 },
-  { x: 70, y: 80, w: 26, h: 18, rot: 5 },
-  { x: 46, y: 65, w: 22, h: 15, rot: -4 },
+// 메모 1장 너비(내부 영역 대비 %) 및 배치 슬롯(아래→위로 채움, bottom/left %)
+export const MEMO_ITEM_WIDTH = 42 // % of region width
+export interface MemoSlot { left: number; bottom: number; rot: number }
+export const MEMO_SLOTS: MemoSlot[] = [
+  { left: 16, bottom: 1, rot: -8 },
+  { left: 46, bottom: 0, rot: 7 },
+  { left: 30, bottom: 15, rot: -4 },
+  { left: 54, bottom: 18, rot: 9 },
+  { left: 10, bottom: 20, rot: 4 },
+  { left: 40, bottom: 33, rot: -6 },
+  { left: 22, bottom: 44, rot: 5 },
+  { left: 50, bottom: 47, rot: -3 },
 ]
-
-export const MEMO_FALLBACK_COLORS = ['#F6E7BD', '#F1D5CF', '#DCE7F3', '#DFE9D5', '#E5DDF0', '#F2D8B8']
+export const MAX_JAR_MEMOS = MEMO_SLOTS.length

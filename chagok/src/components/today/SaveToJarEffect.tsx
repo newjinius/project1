@@ -2,6 +2,7 @@
 
 import { motion, useReducedMotion } from 'framer-motion'
 import { useEffect } from 'react'
+import { getMemoImagePath } from '@/lib/sticker/stickerImages'
 
 interface Props {
   color: string
@@ -20,25 +21,25 @@ export default function SaveToJarEffect({ color, onDone }: Props) {
 
   return (
     <div className="fixed inset-0 z-[70] pointer-events-none">
-      {/* 날아가는 메모 조각 */}
+      {/* 날아가는 접힌 메모(Paper Cut) — 하단 기억병 쪽으로 */}
       {!reduce && (
-        <motion.div
-          className="absolute w-10 h-10 rounded-md shadow-md overflow-hidden"
-          style={{ backgroundColor: color, left: '50%', top: '46%' }}
+        // eslint-disable-next-line @next/next/no-img-element
+        <motion.img
+          src={getMemoImagePath(color)}
+          alt=""
+          draggable={false}
+          className="absolute w-11 h-11 object-contain select-none"
+          style={{ left: '50%', top: '46%' }}
           initial={{ x: '-50%', y: '-50%', scale: 1, opacity: 0, rotate: -6 }}
           animate={{
             left: ['50%', '58%', '62%'],
             top: ['46%', '68%', '96%'],
-            scale: [1, 0.75, 0.18],
+            scale: [1, 0.78, 0.2],
             opacity: [0, 1, 0],
             rotate: [-6, 10, 22],
           }}
           transition={{ duration: 0.8, ease: 'easeIn' }}
-        >
-          {/* 접힌 메모 느낌 — 중앙 접힘선 + 접힌 모서리 */}
-          <span className="absolute left-0 right-0 top-1/2 h-px bg-black/10" />
-          <span className="absolute top-0 right-0 border-t-[10px] border-l-[10px] border-t-black/10 border-l-transparent" />
-        </motion.div>
+        />
       )}
 
       {/* 토스트 */}

@@ -1,53 +1,50 @@
 'use client'
 
-import { useId } from 'react'
-import { motion, useAnimationControls } from 'framer-motion'
-import { JAR_VIEWBOX, JAR_INTERIOR_PATH, JAR_RATIO } from './jarGeometry'
-
-type JarControls = ReturnType<typeof useAnimationControls>
+import { motion, useAnimationControls, useReducedMotion } from 'framer-motion'
+import { JAR_RATIO } from './jarGeometry'
 import JarBack from './JarBack'
 import MemoryPapers from './MemoryPapers'
 import JarFront from './JarFront'
 import JarLid from './JarLid'
 
+type JarControls = ReturnType<typeof useAnimationControls>
+
 interface Props {
-  colors: string[]          // 내부 메모지 색(스티커 색)
+  memos: { id: string; color?: string | null }[]
   width?: number
   controls?: JarControls
   interactive?: boolean
   onActivate?: () => void
   ariaLabel?: string
+  lidOpen?: boolean
 }
 
-// 유리병 일러스트 — 레이어(뒷면/메모지/앞면/뚜껑)를 합성.
-// 각 레이어는 독립 컴포넌트라 추후 에셋 교체·개별 애니메이션이 가능하고,
-// 메모지는 clipPath로 병 내부에 마스킹된다.
-export default function JarIllustration({ colors, width = 220, controls, interactive, onActivate, ariaLabel }: Props) {
-  const rawId = useId()
-  const clipId = 'jar-clip-' + rawId.replace(/:/g, '')
+// Paper Cut 유리병 — 레이어 합성: 뒷면 → 메모지 → 앞면 → 뚜껑.
+// 앞면·뚜껑은 pointer-events:none, 상호작용은 전면 투명 버튼으로 처리.
+export default function JarIllustration({
+  memos, width = 320, controls, interactive, onActivate, ariaLabel, lidOpen,
+}: Props) {
+  const reduce = useReducedMotion()
   const height = Math.round(width / JAR_RATIO)
 
   return (
-    <motion.svg
-      width={width} height={height} viewBox={JAR_VIEWBOX} fill="none" xmlns="http://www.w3.org/2000/svg"
-      role={interactive ? 'button' : 'img'}
-      tabIndex={interactive ? 0 : undefined}
-      aria-label={ariaLabel}
-      onClick={interactive ? onActivate : undefined}
-      onKeyDown={interactive ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onActivate?.() } } : undefined}
+    <motion.div
       animate={controls}
-      className={interactive ? 'cursor-pointer outline-none' : 'outline-none'}
-      style={{ transformOrigin: '50% 90%' }}
+      style={{ width, height, transformOrigin: '50% 92%' }}
+      className="relative select-none"
     >
-      <defs>
-        <clipPath id={clipId}>
-          <path d={JAR_INTERIOR_PATH} />
-        </clipPath>
-      </defs>
       <JarBack />
-      <MemoryPapers colors={colors} clipId={clipId} />
+      <MemoryPapers memos={memos} reduce={!!reduce} />
       <JarFront />
-      <JarLid />
-    </motion.svg>
+      <JarLid open={lidOpen} reduce={!!reduce} />
+      {interactive && (
+        <button
+          type="button"
+          onClick={onActivate}
+          aria-label={ariaLabel}
+          className="absolute inset-0 z-10 cursor-pointer rounded-[36px] outline-none focus-visible:ring-2 focus-visible:ring-warm-taupe/50"
+        />
+      )}
+    </motion.div>
   )
 }

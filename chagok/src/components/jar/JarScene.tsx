@@ -1,12 +1,11 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { motion, AnimatePresence, useAnimationControls, useReducedMotion } from 'framer-motion'
 import type { EntryWithStickers, Sticker } from '@/types'
 import { Shuffle, Layers, HelpCircle } from 'lucide-react'
 import { dateStrInTimezone } from '@/lib/utils/timezone'
 import JarIllustration from './illustration/JarIllustration'
-import { MEMO_FALLBACK_COLORS } from './illustration/jarGeometry'
 import StickerBoard from './StickerBoard'
 import DrawnMemoryCard from './DrawnMemoryCard'
 import CollectionView from './CollectionView'
@@ -29,6 +28,13 @@ export default function JarScene({ entries, allStickers, timezone }: Props) {
   const jarControls = useAnimationControls()
   const reduceMotion = useReducedMotion()
   const [showHelp, setShowHelp] = useState(false)
+  // 진입 시 뚜껑이 잠깐 열렸다 닫힘(수집 공간 느낌). 기억을 꺼낸 동안엔 열어둠.
+  const [justEntered, setJustEntered] = useState(true)
+  useEffect(() => {
+    if (reduceMotion) { setJustEntered(false); return }
+    const t = setTimeout(() => setJustEntered(false), 1300)
+    return () => clearTimeout(t)
+  }, [reduceMotion])
 
   // Count of jar entries per sticker (only stickers that actually appear)
   const stickerCounts = useMemo(() => {
@@ -62,7 +68,8 @@ export default function JarScene({ entries, allStickers, timezone }: Props) {
     entries.filter(e => e.stickers.some(st => st.id === s.id))
 
   const displayEntries = entries.slice(0, Math.min(entries.length, MAX_JAR_MEMOS))
-  const jarColors = displayEntries.map((e, i) => e.stickers[0]?.color ?? MEMO_FALLBACK_COLORS[i % MEMO_FALLBACK_COLORS.length])
+  // 메모: 기록 id(색/위치 안정) + 스티커 색(없으면 id 해시로 메모색 결정)
+  const jarMemos = displayEntries.map(e => ({ id: e.id, color: e.stickers[0]?.color ?? null }))
 
   return (
     <>
@@ -82,12 +89,13 @@ export default function JarScene({ entries, allStickers, timezone }: Props) {
 
         {/* 유리병 (화면 중심 요소) */}
         <JarIllustration
-          colors={jarColors}
+          memos={jarMemos}
           width={320}
           controls={jarControls}
           interactive={entries.length > 0}
           onActivate={() => drawFrom(entries)}
           ariaLabel={entries.length > 0 ? '기억병 — 눌러서 기억 꺼내기' : '기억병'}
+          lidOpen={justEntered || !!drawn}
         />
 
         {/* 개수 + 시작일 */}

@@ -1,8 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import { STICKER_ICONS } from '@/lib/icons/index'
 import { STICKER_COLORS } from '@/types'
+import { PAPER_STICKER_KEYS } from '@/lib/sticker/stickerImages'
 import StickerImage from './StickerImage'
 import StickerBadge from './StickerBadge'
 import { cn } from '@/lib/utils/cn'
@@ -41,9 +41,31 @@ export default function StickerForm({ onSave, onCancel, isPending, initial }: Pr
         />
       </div>
 
-      {/* 색상 선택 */}
+      {/* 스티커 선택 (Paper Cut) */}
       <div>
-        <p className="text-[11px] font-semibold text-muted-brown uppercase tracking-wider mb-2 px-1">색상</p>
+        <p className="text-[11px] font-semibold text-muted-brown uppercase tracking-wider mb-2 px-1">스티커</p>
+        <div className="grid grid-cols-3 gap-2">
+          {PAPER_STICKER_KEYS.map(key => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setIconKey(key)}
+              className={cn(
+                'flex items-center justify-center rounded-2xl border p-2.5 transition-all active:scale-95',
+                iconKey === key
+                  ? 'border-warm-taupe ring-1 ring-warm-taupe/50 bg-paper-cream/60'
+                  : 'border-paper-edge hover:border-paper-dark'
+              )}
+            >
+              <StickerImage iconKey={key} size={44} />
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* 메모지 색상 (기억병에서 이 색 종이로 쌓임) */}
+      <div>
+        <p className="text-[11px] font-semibold text-muted-brown uppercase tracking-wider mb-2 px-1">메모지 색상</p>
         <div className="flex gap-2 flex-wrap px-1">
           {STICKER_COLORS.map(c => (
             <button
@@ -57,30 +79,6 @@ export default function StickerForm({ onSave, onCancel, isPending, initial }: Pr
               style={{ backgroundColor: c.value }}
               title={c.label}
             />
-          ))}
-        </div>
-      </div>
-
-      {/* 아이콘 선택 */}
-      <div>
-        <p className="text-[11px] font-semibold text-muted-brown uppercase tracking-wider mb-2 px-1">아이콘</p>
-        <div className="grid grid-cols-8 gap-1">
-          {STICKER_ICONS.map(icon => (
-            <button
-              key={icon.key}
-              type="button"
-              onClick={() => setIconKey(icon.key)}
-              className={cn(
-                'flex items-center justify-center w-9 h-9 rounded-xl transition-all active:scale-90',
-                iconKey === icon.key
-                  ? 'ring-2 ring-offset-1 ring-warm-taupe'
-                  : 'hover:bg-paper-edge/50'
-              )}
-              style={iconKey === icon.key ? { backgroundColor: color } : {}}
-              title={icon.label}
-            >
-              <StickerImage iconKey={icon.key} size={18} />
-            </button>
           ))}
         </div>
       </div>

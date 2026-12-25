@@ -1,6 +1,12 @@
-import { JAR_BODY_PATH } from './jarGeometry'
-
-// 유리병 뒷면(반투명 몸통 채움). 추후 에셋으로 교체 가능.
+// 유리병 뒷면 레이어 (Paper Cut 에셋).
 export default function JarBack() {
-  return <path d={JAR_BODY_PATH} fill="#EDE7DC" opacity="0.6" />
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src="/paper-cut/jar/back.png"
+      alt=""
+      draggable={false}
+      className="absolute inset-0 w-full h-full object-contain select-none"
+    />
+  )
 }

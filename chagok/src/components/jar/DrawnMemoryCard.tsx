@@ -7,6 +7,7 @@ import type { EntryWithStickers } from '@/types'
 import { formatFullDateInTimezone, formatTimeInTimezone, dateStrInTimezone } from '@/lib/utils/timezone'
 import StickerChip from '@/components/sticker/StickerChip'
 import RichText from '@/components/ui/RichText'
+import { UNFOLDED_MEMO } from '@/lib/sticker/stickerImages'
 import { X, Shuffle, CalendarDays, Package } from 'lucide-react'
 
 interface Props {
@@ -56,31 +57,29 @@ export default function DrawnMemoryCard({ entry, onClose, onRedraw, timezone }: 
           transition={returning ? { duration: 0.42, ease: 'easeIn' } : { type: 'spring', stiffness: 240, damping: 22 }}
           onClick={e => e.stopPropagation()}
         >
-          {/* Memo card */}
+          {/* Memo card — 펼친 Paper Cut 메모지(색 위에 종이 질감 multiply) */}
           <div
             className="rounded-3xl px-7 pt-7 pb-6 shadow-2xl relative overflow-hidden"
-            style={{
-              backgroundColor: bgColor,
-              backgroundImage: `repeating-linear-gradient(
-                to bottom,
-                transparent,
-                transparent 27px,
-                rgba(0,0,0,0.04) 27px,
-                rgba(0,0,0,0.04) 28px
-              )`,
-            }}
+            style={{ backgroundColor: bgColor }}
           >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={UNFOLDED_MEMO}
+              alt=""
+              draggable={false}
+              className="absolute inset-0 w-full h-full object-cover opacity-60 mix-blend-multiply pointer-events-none select-none"
+            />
             {/* Close */}
             <button
               onClick={onClose}
-              className="absolute top-4 right-4 p-1.5 rounded-xl bg-soft-white/40 hover:bg-soft-white/70 transition-colors"
+              className="absolute top-4 right-4 z-10 p-1.5 rounded-xl bg-soft-white/40 hover:bg-soft-white/70 transition-colors"
               aria-label="닫기"
             >
               <X size={15} strokeWidth={1.5} className="text-ink-brown" />
             </button>
 
             {/* Date */}
-            <div className="mb-4 pr-8">
+            <div className="relative z-10 mb-4 pr-8">
               <p className="text-[11px] text-ink-brown/60 font-medium leading-tight">
                 {formatFullDateInTimezone(entry.recorded_at, timezone)}
               </p>
@@ -93,12 +92,12 @@ export default function DrawnMemoryCard({ entry, onClose, onRedraw, timezone }: 
             <RichText
               content={entry.content}
               plainText={entry.plain_text}
-              className="text-ink-brown text-[15px] leading-[28px] min-h-[84px]"
+              className="relative z-10 text-ink-brown text-[15px] leading-[28px] min-h-[84px]"
             />
 
             {/* Stickers */}
             {entry.stickers.length > 0 && (
-              <div className="flex flex-wrap gap-1.5 mt-5 pt-4 border-t border-ink-brown/10">
+              <div className="relative z-10 flex flex-wrap gap-1.5 mt-5 pt-4 border-t border-ink-brown/10">
                 {entry.stickers.map(s => (
                   <StickerChip key={s.id} sticker={s} size="md" />
                 ))}

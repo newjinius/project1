@@ -1,4 +1,5 @@
 import StickerImage from './StickerImage'
+import { hasStickerImage } from '@/lib/sticker/stickerImages'
 
 interface Props {
   color: string
@@ -6,9 +7,13 @@ interface Props {
   size?: number
 }
 
-// 스티커 전용 엠블럼 — 컬러 디스크 + 흰 아이콘 + 상단 광택.
-// 기능용 라인 아이콘과 시각적으로 구분되는 "모아두는 스티커" 느낌.
+// 스티커 엠블럼.
+// - Paper Cut 이미지 스티커: 원형 배경 없이 PNG 그대로(손으로 오린 종이 느낌).
+// - 이미지 없는 레거시 키: 컬러 디스크 + 라인 아이콘(폴백).
 export default function StickerBadge({ color, iconKey, size = 36 }: Props) {
+  if (hasStickerImage(iconKey)) {
+    return <StickerImage iconKey={iconKey} size={size} className="shrink-0" />
+  }
   return (
     <span
       className="relative inline-flex items-center justify-center rounded-full shrink-0"

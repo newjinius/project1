@@ -1,10 +1,19 @@
-// 유리병 뚜껑 + 목. 추후 에셋으로 교체 및 '열림' 애니메이션 대상.
-export default function JarLid() {
+import { motion } from 'framer-motion'
+import { LID_WIDTH_PCT } from './jarGeometry'
+
+// 코르크 뚜껑 레이어. 병 입구 위에 얹힘. 장식용이라 pointer-events: none.
+// open=true면 살짝 들려 열리는 연출(기억병 진입/꺼내기).
+export default function JarLid({ open = false, reduce = false }: { open?: boolean; reduce?: boolean }) {
   return (
-    <g>
-      <rect x="44" y="46" width="52" height="16" rx="4" fill="#EDE7DC" stroke="#AE9E89" strokeWidth="1.6" />
-      <rect x="40" y="35" width="60" height="13" rx="5" fill="#C2B4A1" />
-      <rect x="44" y="38" width="52" height="6" rx="3" fill="#D8CEC1" />
-    </g>
+    <motion.img
+      src="/paper-cut/jar/lid.png"
+      alt=""
+      draggable={false}
+      className="absolute object-contain select-none pointer-events-none"
+      style={{ width: `${LID_WIDTH_PCT}%`, left: '50%', top: '-3%', x: '-50%' }}
+      initial={false}
+      animate={reduce ? { y: 0, rotate: 0 } : { y: open ? '-32%' : '0%', rotate: open ? -8 : 0 }}
+      transition={{ type: 'spring', stiffness: 240, damping: 18 }}
+    />
   )
 }
