@@ -18,14 +18,14 @@ export default function DemoBanner() {
   }
 
   return (
-    <div style={{ position: 'fixed', top: 'calc(env(safe-area-inset-top, 0px) + 8px)', left: '50%', transform: 'translateX(-50%)', zIndex: 60 }}>
+    <div style={{ position: 'fixed', bottom: 'calc(var(--tab-bar-height, 56px) + env(safe-area-inset-bottom, 0px) + 10px)', left: '50%', transform: 'translateX(-50%)', zIndex: 55, pointerEvents: 'none' }}>
       <button
         onClick={end}
         disabled={pending}
         style={{
           display: 'flex', alignItems: 'center', gap: 6, background: 'rgba(89,76,64,0.92)', color: '#FFFDFA',
           fontSize: 11, padding: '6px 12px', borderRadius: 999, boxShadow: '0 2px 10px rgba(0,0,0,0.18)',
-          backdropFilter: 'blur(4px)',
+          backdropFilter: 'blur(4px)', pointerEvents: 'auto',
         }}
       >
         <span>👀 둘러보기 모드</span>

@@ -1,6 +1,5 @@
 import { useState, useRef, useEffect, useMemo } from 'react'
 import { useNavigate, useParams, Link } from 'react-router-dom'
-import { useLiveQuery } from 'dexie-react-hooks'
 import {
   DndContext, MouseSensor, TouchSensor, KeyboardSensor,
   useSensor, useSensors, type DragEndEvent, type DragStartEvent,
@@ -11,7 +10,6 @@ import {
   rectSortingStrategy, verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { db } from '../db'
 import {
   useStockLots, consumeStockLot, discardStockLot,
   deleteStockLot, restoreDeletedLot,
@@ -68,6 +66,11 @@ export default function CompartmentPage() {
   }, [rawLots])
 
   const categories = useCategories()
+  // 소스·조미료(재고 전용) 카테고리는 소비우선등급·기한·바구니에서 제외
+  const inventoryOnlyCatIds = useMemo(
+    () => new Set(categories.filter(c => c.managementMode === 'inventoryOnly').map(c => c.id)),
+    [categories],
+  )
   const basketIds = useBasketLotIds()
   // 바구니 낙관적 반영 — 로그인 시 realtime이 늦거나 안 와도 즉시 UI 갱신(true=담김/false=제거)
   const [basketOverride, setBasketOverride] = useState<Map<string, boolean>>(new Map())
@@ -86,7 +89,15 @@ export default function CompartmentPage() {
       return changed ? n : prev
     })
   }, [basketIds])
-  const [viewMode, setViewMode] = useState<'category' | 'priority' | 'deadline'>('priority')
+  // 최초=등급별, 이후 마지막 사용 탭 기억
+  const [viewMode, setViewModeRaw] = useState<'category' | 'priority' | 'deadline'>(() => {
+    const saved = typeof localStorage !== 'undefined' ? localStorage.getItem('fridge:compartmentView') : null
+    return saved === 'category' || saved === 'deadline' ? saved : 'priority'
+  })
+  const setViewMode = (m: 'category' | 'priority' | 'deadline') => {
+    setViewModeRaw(m)
+    try { localStorage.setItem('fridge:compartmentView', m) } catch { /* ignore */ }
+  }
   const [search, setSearch] = useState('')
   const [filterCat, setFilterCat] = useState('')
   const [actionLot, setActionLot] = useState<StockLot | null>(null)
@@ -113,7 +124,7 @@ export default function CompartmentPage() {
   function showToast(msg: string, onUndo?: () => void) {
     if (toastTimer.current) clearTimeout(toastTimer.current)
     setToast({ msg, onUndo })
-    toastTimer.current = setTimeout(() => setToast(null), onUndo ? 4000 : 2000)
+    toastTimer.current = setTimeout(() => setToast(null), onUndo ? 5500 : 2200)
   }
 
   // dismiss on click/pointerdown outside the toast
@@ -127,11 +138,13 @@ export default function CompartmentPage() {
     return () => document.removeEventListener('pointerdown', onPointerDown, { capture: true })
   }, [toast])
 
-  const filtered = lots.filter(l => {
-    const matchName = l.displayName.toLowerCase().includes(search.toLowerCase())
-    const matchCat = !filterCat || l.categoryId === filterCat
-    return matchName && matchCat
-  })
+  // 검색은 모든 탭에 적용, 카테고리 필터는 카테고리별 탭에서만
+  const searchedLots = search
+    ? lots.filter(l => l.displayName.toLowerCase().includes(search.toLowerCase()))
+    : lots
+  const filtered = filterCat ? searchedLots.filter(l => l.categoryId === filterCat) : searchedLots
+  // 등급별·기한별 뷰에서는 조미료 제외 (카테고리별 뷰에는 그대로 노출)
+  const managedLots = searchedLots.filter(l => !inventoryOnlyCatIds.has(l.categoryId))
 
   const grouped: Record<string, StockLot[]> = {}
   for (const l of filtered) {
@@ -233,7 +246,10 @@ export default function CompartmentPage() {
         <button onClick={() => navigate('/')} className={styles.backBtn} aria-label="홈으로">←</button>
         <div>
           <div className={styles.storageName}>{storage?.name}</div>
-          <h1 className={styles.compName}>{compartment?.name}</h1>
+          <h1 className={styles.compName}>
+            {compartment?.name}
+            <span className={styles.compCount}>재료 {lots.length}개</span>
+          </h1>
         </div>
       </header>
 
@@ -255,33 +271,31 @@ export default function CompartmentPage() {
             onClick={() => setViewMode('deadline')}
           >기한별</button>
         </div>
+        <input
+          className={styles.search}
+          value={search}
+          onChange={e => setSearch(e.target.value)}
+          placeholder="🔍 재료 검색"
+          aria-label="재료 검색"
+        />
         {viewMode === 'category' && (
-          <>
-            <input
-              className={styles.search}
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              placeholder="🔍 재료 검색"
-              aria-label="재료 검색"
-            />
-            <div className={styles.catChips}>
-              <button
-                className={`${styles.chip} ${!filterCat ? styles.chipActive : ''}`}
-                onClick={() => setFilterCat('')}
-              >전체</button>
-              {categories
-                .filter(c => grouped[c.id]?.length > 0 || filterCat === c.id)
-                .map(c => (
-                  <button
-                    key={c.id}
-                    className={`${styles.chip} ${filterCat === c.id ? styles.chipActive : ''}`}
-                    onClick={() => setFilterCat(c.id)}
-                  >
-                    {c.icon} {c.name}
-                  </button>
-                ))}
-            </div>
-          </>
+          <div className={styles.catChips}>
+            <button
+              className={`${styles.chip} ${!filterCat ? styles.chipActive : ''}`}
+              onClick={() => setFilterCat('')}
+            >전체</button>
+            {categories
+              .filter(c => grouped[c.id]?.length > 0 || filterCat === c.id)
+              .map(c => (
+                <button
+                  key={c.id}
+                  className={`${styles.chip} ${filterCat === c.id ? styles.chipActive : ''}`}
+                  onClick={() => setFilterCat(c.id)}
+                >
+                  {c.icon} {c.name}
+                </button>
+              ))}
+          </div>
         )}
       </div>
 
@@ -293,9 +307,11 @@ export default function CompartmentPage() {
               + 재료 추가
             </button>
           </div>
+        ) : search && searchedLots.length === 0 ? (
+          <div className={styles.empty}><p>검색 결과 없음</p></div>
         ) : viewMode === 'priority' ? (
           <PriorityBoard
-            lots={lots}
+            lots={managedLots}
             basketIds={effectiveBasketIds}
             onAction={setActionLot}
             showToast={showToast}
@@ -311,7 +327,7 @@ export default function CompartmentPage() {
             }}
           />
         ) : viewMode === 'deadline' ? (
-          <DeadlineView lots={lots} basketIds={effectiveBasketIds} onAction={setActionLot} />
+          <DeadlineView lots={managedLots} basketIds={effectiveBasketIds} onAction={setActionLot} />
         ) : filtered.length === 0 ? (
           <div className={styles.empty}><p>검색 결과 없음</p></div>
         ) : (
@@ -334,6 +350,7 @@ export default function CompartmentPage() {
                       lot={lot}
                       inBasket={effectiveBasketIds.has(lot.id)}
                       onAction={() => setActionLot(lot)}
+                      isInventoryOnly={inventoryOnlyCatIds.has(lot.categoryId)}
                     />
                   ))}
                 </section>
@@ -355,12 +372,12 @@ export default function CompartmentPage() {
         <span className={styles.fabLabel}>재료 추가</span>
       </Link>
 
-      {/* Floating basket button (normal state) */}
+      {/* Floating basket button — 등급별 탭에서만 (카테고리별·기한별에서는 숨김) */}
       <button
-        className={`${styles.basketBtn} ${isDragging ? styles.basketBtnHidden : ''}`}
+        className={`${styles.basketBtn} ${(isDragging || viewMode !== 'priority') ? styles.basketBtnHidden : ''}`}
         onClick={() => setBasketPopupOpen(true)}
         aria-label={`냉털 바구니 열기 (${effectiveBasketIds.size}개)`}
-        aria-hidden={isDragging}
+        aria-hidden={isDragging || viewMode !== 'priority'}
       >
         <BasketIllustration
           items={[]}
@@ -394,32 +411,38 @@ export default function CompartmentPage() {
               >✏️ 수정</Link>
             </div>
 
-            <p className={styles.sheetSectionLabel}>소비 순서 변경</p>
-            <div className={styles.sheetPriorityGrid}>
-              {([4, 3, 2, 1] as PriorityLevel[]).map(lv => (
-                <button
-                  key={lv}
-                  className={`${styles.sheetPriorityItem} ${actionLot.priorityLevel === lv ? styles.sheetPriorityItemActive : ''}`}
-                  style={{ '--p-color': `var(${PRIORITY_VAR[lv]})` } as React.CSSProperties}
-                  onClick={() => handlePriority(actionLot, lv)}
-                >
-                  {PRIORITY_LABEL[lv]}{actionLot.priorityLevel === lv ? ' ✓' : ''}
-                </button>
-              ))}
-            </div>
+            {inventoryOnlyCatIds.has(actionLot.categoryId) ? (
+              <p className={styles.sheetInventoryNote}>🧂 소스·조미료는 재고 전용이에요 (등급·기한·바구니 제외)</p>
+            ) : (
+              <>
+                <p className={styles.sheetSectionLabel}>소비 순서 변경</p>
+                <div className={styles.sheetPriorityGrid}>
+                  {([4, 3, 2, 1] as PriorityLevel[]).map(lv => (
+                    <button
+                      key={lv}
+                      className={`${styles.sheetPriorityItem} ${actionLot.priorityLevel === lv ? styles.sheetPriorityItemActive : ''}`}
+                      style={{ '--p-color': `var(${PRIORITY_VAR[lv]})` } as React.CSSProperties}
+                      onClick={() => handlePriority(actionLot, lv)}
+                    >
+                      {PRIORITY_LABEL[lv]}{actionLot.priorityLevel === lv ? ' ✓' : ''}
+                    </button>
+                  ))}
+                </div>
 
-            {/* Basket toggle */}
-            <div className={styles.basketToggleRow}>
-              <span className={styles.basketToggleLabel}>🧺 냉털 바구니</span>
-              <button
-                className={`${styles.toggle} ${effectiveBasketIds.has(actionLot.id) ? styles.toggleOn : ''}`}
-                onClick={() => handleBasketToggle(actionLot)}
-                aria-pressed={effectiveBasketIds.has(actionLot.id)}
-                aria-label="냉털 바구니 토글"
-              >
-                <span className={styles.toggleThumb} />
-              </button>
-            </div>
+                {/* Basket toggle */}
+                <div className={styles.basketToggleRow}>
+                  <span className={styles.basketToggleLabel}>🧺 냉털 바구니</span>
+                  <button
+                    className={`${styles.toggle} ${effectiveBasketIds.has(actionLot.id) ? styles.toggleOn : ''}`}
+                    onClick={() => handleBasketToggle(actionLot)}
+                    aria-pressed={effectiveBasketIds.has(actionLot.id)}
+                    aria-label="냉털 바구니 토글"
+                  >
+                    <span className={styles.toggleThumb} />
+                  </button>
+                </div>
+              </>
+            )}
 
             {/* Consume / discard row */}
             <div className={styles.sheetActionRow}>
@@ -445,7 +468,7 @@ export default function CompartmentPage() {
           <span>{toast.msg}</span>
           {toast.onUndo && (
             <button className={styles.toastUndo} onClick={() => { toast.onUndo?.(); setToast(null) }}>
-              취소
+              실행 취소
             </button>
           )}
         </div>
@@ -640,7 +663,13 @@ function PriorityZone({ level, lots, basketIds, onAction }: {
       ref={setNodeRef}
       className={`${styles.zone} ${isOver ? styles.zoneOver : ''}`}
     >
-      <div className={styles.zoneHeader} style={{ background: PRIORITY_COLOR[level] }}>
+      <div
+        className={styles.zoneHeader}
+        style={{
+          background: `color-mix(in srgb, ${PRIORITY_COLOR[level]} 20%, #fff)`,
+          borderLeft: `4px solid ${PRIORITY_COLOR[level]}`,
+        }}
+      >
         <span>{PRIORITY_LABEL[level]}</span>
         <div className={styles.zoneHeaderRight}>
           <span className={styles.zoneCount}>{lots.length}</span>
@@ -683,6 +712,13 @@ function SortableLotChip({ lot, inBasket, onAction }: {
     transition,
   }
 
+  // 기한이 실제 입력되어 있고 임박(≤3일)·경과한 경우에만 작은 D-day 표시
+  const dday = lot.dateValue
+    ? Math.floor((new Date(lot.dateValue).getTime() - Date.now()) / 86400000)
+    : null
+  const showDday = dday !== null && dday <= 3
+  const ddayLabel = dday === null ? '' : dday < 0 ? `D+${-dday}` : dday === 0 ? 'D-day' : `D-${dday}`
+
   return (
     <div
       ref={setNodeRef}
@@ -694,6 +730,9 @@ function SortableLotChip({ lot, inBasket, onAction }: {
     >
       <span className={styles.lotChipIcon}>{lot.icon}</span>
       <span className={styles.lotChipName}>{lot.displayName}</span>
+      {showDday && (
+        <span className={`${styles.lotChipDday} ${dday < 0 ? styles.lotChipDdayOver : ''}`}>{ddayLabel}</span>
+      )}
       {inBasket && <span className={styles.lotChipBasket} aria-label="바구니에 담김">🧺</span>}
     </div>
   )
@@ -954,16 +993,12 @@ function DeadlineView({ lots, basketIds, onAction }: {
 
 /* ── Category View: Lot Row ── */
 
-function LotRow({ lot, inBasket, onAction }: {
+function LotRow({ lot, inBasket, onAction, isInventoryOnly = false }: {
   lot: StockLot
   inBasket: boolean
   onAction: () => void
+  isInventoryOnly?: boolean
 }) {
-  const isInventoryOnly = useLiveQuery(
-    () => db.categories.get(lot.categoryId).then(c => c?.managementMode === 'inventoryOnly'),
-    [lot.categoryId], false
-  )
-
   const hasDate = Boolean(lot.dateKind && lot.dateValue)
   const dateLabel = hasDate && lot.dateValue
     ? `${lot.dateKind === 'useBy' ? '소비' : '유통'} ${formatDate(lot.dateValue)} (${formatDaysRemaining(lot.dateValue)})`

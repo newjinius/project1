@@ -11,7 +11,8 @@
 .backBtn:hover { background: var(--color-border-light); }
 
 .storageName { font-size: var(--font-size-xs); color: var(--color-text-muted); }
-.compName { font-size: var(--font-size-lg); font-weight: var(--font-weight-semibold); }
+.compName { font-size: var(--font-size-lg); font-weight: var(--font-weight-semibold); display: flex; align-items: baseline; gap: var(--space-2); }
+.compCount { font-size: var(--font-size-xs); font-weight: var(--font-weight-normal); color: var(--color-text-muted); }
 
 .filterBar {
   padding: var(--space-3) var(--space-4);
@@ -421,6 +422,8 @@
   padding: var(--space-2) var(--space-3);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary, #33302b);
+  border-radius: var(--radius-md, 8px) var(--radius-md, 8px) 0 0;
 }
 
 .zoneHeaderRight {
@@ -433,6 +436,16 @@
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-normal);
   opacity: 0.7;
+}
+
+.sheetInventoryNote {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  background: var(--color-surface, #f6f3ee);
+  border-radius: var(--radius-md, 8px);
+  padding: var(--space-3);
+  text-align: center;
+  line-height: 1.5;
 }
 
 .zoneQuickAdd {
@@ -496,6 +509,19 @@
 .lotChipIcon { font-size: 16px; line-height: 1; }
 .lotChipName { font-weight: var(--font-weight-medium); }
 .lotChipBasket { font-size: 12px; opacity: 0.75; min-height: unset; min-width: unset; }
+.lotChipDday {
+  font-size: 10px;
+  font-weight: var(--font-weight-bold);
+  color: #B85C00;
+  background: rgba(240, 160, 60, 0.18);
+  padding: 1px 5px;
+  border-radius: var(--radius-full);
+  line-height: 1.4;
+}
+.lotChipDdayOver {
+  color: #C0392B;
+  background: rgba(220, 80, 60, 0.16);
+}
 
 /* Drag overlay chip */
 .lotChipOverlay {
