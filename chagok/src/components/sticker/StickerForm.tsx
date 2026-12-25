@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { STICKER_COLORS } from '@/types'
-import { PAPER_STICKER_KEYS } from '@/lib/sticker/stickerImages'
+import { STICKER_CATALOG } from '@/lib/sticker/stickerImages'
 import StickerImage from './StickerImage'
 import StickerBadge from './StickerBadge'
 import { cn } from '@/lib/utils/cn'
@@ -26,10 +26,10 @@ export default function StickerForm({ onSave, onCancel, isPending, initial }: Pr
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      {/* 미리보기 */}
-      <div className="flex items-center gap-3 px-1">
-        <StickerBadge color={color} iconKey={iconKey} size={40} />
+    <div className="flex flex-col">
+      {/* 미리보기 + 이름 */}
+      <div className="flex items-center gap-3 px-1 pb-3">
+        <StickerBadge color={color} iconKey={iconKey} size={44} />
         <input
           type="text"
           value={name}
@@ -41,30 +41,34 @@ export default function StickerForm({ onSave, onCancel, isPending, initial }: Pr
         />
       </div>
 
-      {/* 스티커 선택 (Paper Cut) */}
-      <div>
-        <p className="text-[11px] font-semibold text-muted-brown uppercase tracking-wider mb-2 px-1">스티커</p>
-        <div className="grid grid-cols-3 gap-2">
-          {PAPER_STICKER_KEYS.map(key => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setIconKey(key)}
-              className={cn(
-                'flex items-center justify-center rounded-2xl border p-2.5 transition-all active:scale-95',
-                iconKey === key
-                  ? 'border-warm-taupe ring-1 ring-warm-taupe/50 bg-paper-cream/60'
-                  : 'border-paper-edge hover:border-paper-dark'
-              )}
-            >
-              <StickerImage iconKey={key} size={44} />
-            </button>
-          ))}
-        </div>
+      {/* 스티커북 — 카테고리별 5열 격자(스크롤) */}
+      <div className="max-h-[38vh] overflow-y-auto -mx-1 px-1 py-1">
+        {STICKER_CATALOG.map(group => (
+          <div key={group.category} className="mb-2.5 last:mb-0">
+            <p className="text-[10px] font-semibold text-muted-brown/80 mb-1.5 px-0.5">{group.category}</p>
+            <div className="grid grid-cols-5 gap-1.5">
+              {group.keys.map(key => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setIconKey(key)}
+                  aria-label={`스티커 ${key}`}
+                  aria-pressed={iconKey === key}
+                  className={cn(
+                    'relative flex items-center justify-center aspect-square rounded-xl transition-all active:scale-95',
+                    iconKey === key ? 'bg-warm-taupe/15 ring-2 ring-warm-taupe/55' : 'hover:bg-paper-edge/40',
+                  )}
+                >
+                  <StickerImage iconKey={key} size={40} className="w-[82%] h-[82%]" />
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
       </div>
 
       {/* 메모지 색상 (기억병에서 이 색 종이로 쌓임) */}
-      <div>
+      <div className="pt-3">
         <p className="text-[11px] font-semibold text-muted-brown uppercase tracking-wider mb-2 px-1">메모지 색상</p>
         <div className="flex gap-2 flex-wrap px-1">
           {STICKER_COLORS.map(c => (
@@ -72,9 +76,11 @@ export default function StickerForm({ onSave, onCancel, isPending, initial }: Pr
               key={c.key}
               type="button"
               onClick={() => setColor(c.value)}
+              aria-label={`메모지 색 ${c.label}`}
+              aria-pressed={color === c.value}
               className={cn(
                 'w-7 h-7 rounded-full border-2 transition-all active:scale-90',
-                color === c.value ? 'border-ink-brown/60 scale-110' : 'border-transparent hover:border-muted-brown/30'
+                color === c.value ? 'border-ink-brown/60 scale-110' : 'border-transparent hover:border-muted-brown/30',
               )}
               style={{ backgroundColor: c.value }}
               title={c.label}
@@ -83,8 +89,8 @@ export default function StickerForm({ onSave, onCancel, isPending, initial }: Pr
         </div>
       </div>
 
-      {/* 액션 */}
-      <div className="flex gap-2 justify-end pt-1">
+      {/* 액션 — 하단 고정(목록 길어도 접근 쉬움) */}
+      <div className="sticky bottom-0 flex gap-2 justify-end pt-3 mt-2 bg-soft-white border-t border-paper-edge/50">
         <button
           type="button"
           onClick={onCancel}
@@ -97,10 +103,10 @@ export default function StickerForm({ onSave, onCancel, isPending, initial }: Pr
           onClick={handleSave}
           disabled={!name.trim() || isPending}
           className={cn(
-            'flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-xl transition-all',
+            'flex items-center gap-1.5 px-5 py-2 text-sm font-medium rounded-xl transition-all',
             name.trim()
               ? 'bg-warm-taupe text-soft-white hover:bg-ink-brown active:scale-95'
-              : 'bg-paper-edge text-muted-brown/50 cursor-default'
+              : 'bg-paper-edge text-muted-brown/50 cursor-default',
           )}
         >
           <Check size={14} strokeWidth={2} />

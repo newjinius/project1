@@ -6,6 +6,7 @@ import type { EntryWithStickers, Sticker } from '@/types'
 import { Shuffle, Layers, HelpCircle } from 'lucide-react'
 import { dateStrInTimezone } from '@/lib/utils/timezone'
 import JarIllustration from './illustration/JarIllustration'
+import { JAR_LAYER_SRCS } from '@/lib/sticker/stickerImages'
 import StickerBoard from './StickerBoard'
 import DrawnMemoryCard from './DrawnMemoryCard'
 import CollectionView from './CollectionView'
@@ -35,6 +36,11 @@ export default function JarScene({ entries, allStickers, timezone }: Props) {
     const t = setTimeout(() => setJustEntered(false), 1300)
     return () => clearTimeout(t)
   }, [reduceMotion])
+
+  // 병 핵심 레이어 사전 로딩(진입 시 빈 공간/깜빡임 완화)
+  useEffect(() => {
+    JAR_LAYER_SRCS.forEach(src => { const img = new Image(); img.src = src })
+  }, [])
 
   // Count of jar entries per sticker (only stickers that actually appear)
   const stickerCounts = useMemo(() => {
@@ -68,8 +74,12 @@ export default function JarScene({ entries, allStickers, timezone }: Props) {
     entries.filter(e => e.stickers.some(st => st.id === s.id))
 
   const displayEntries = entries.slice(0, Math.min(entries.length, MAX_JAR_MEMOS))
-  // 메모: 기록 id(색/위치 안정) + 스티커 색(없으면 id 해시로 메모색 결정)
-  const jarMemos = displayEntries.map(e => ({ id: e.id, color: e.stickers[0]?.color ?? null }))
+  // 메모: 기록 id(색/위치 안정) + 스티커 색/아이콘(없으면 id 해시로 메모색)
+  const jarMemos = displayEntries.map(e => ({
+    id: e.id,
+    color: e.stickers[0]?.color ?? null,
+    stickerKey: e.stickers[0]?.icon_key ?? null,
+  }))
 
   return (
     <>

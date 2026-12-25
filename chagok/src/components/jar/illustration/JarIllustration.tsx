@@ -10,7 +10,7 @@ import JarLid from './JarLid'
 type JarControls = ReturnType<typeof useAnimationControls>
 
 interface Props {
-  memos: { id: string; color?: string | null }[]
+  memos: { id: string; color?: string | null; stickerKey?: string | null }[]
   width?: number
   controls?: JarControls
   interactive?: boolean

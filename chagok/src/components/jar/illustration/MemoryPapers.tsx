@@ -5,7 +5,7 @@ import { getMemoImagePath } from '@/lib/sticker/stickerImages'
 // 병 내부 메모지 레이어. 내부 영역 박스로 clip(밖으로 안 넘침).
 // 각 메모 색은 스티커 색(없으면 기록 id 기반 안정 색), 위치/회전은 슬롯 고정.
 export default function MemoryPapers({ memos, reduce = false }: {
-  memos: { id: string; color?: string | null }[]
+  memos: { id: string; color?: string | null; stickerKey?: string | null }[]
   reduce?: boolean
 }) {
   const shown = memos.slice(0, MAX_JAR_MEMOS)
@@ -18,7 +18,14 @@ export default function MemoryPapers({ memos, reduce = false }: {
       }}
     >
       {shown.map((m, i) => (
-        <FoldedPaper key={m.id} slot={MEMO_SLOTS[i]} src={getMemoImagePath(m.color, m.id)} index={i} reduce={reduce} />
+        <FoldedPaper
+          key={m.id}
+          slot={MEMO_SLOTS[i]}
+          src={getMemoImagePath(m.color, m.id)}
+          stickerKey={m.stickerKey}
+          index={i}
+          reduce={reduce}
+        />
       ))}
     </div>
   )

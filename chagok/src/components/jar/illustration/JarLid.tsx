@@ -6,9 +6,11 @@ import { LID_WIDTH_PCT } from './jarGeometry'
 export default function JarLid({ open = false, reduce = false }: { open?: boolean; reduce?: boolean }) {
   return (
     <motion.img
-      src="/paper-cut/jar/lid.png"
+      src="/paper-cut/jar/lid.webp"
       alt=""
       draggable={false}
+      loading="eager"
+      decoding="async"
       className="absolute object-contain select-none pointer-events-none"
       style={{ width: `${LID_WIDTH_PCT}%`, left: '50%', top: '-3%', x: '-50%' }}
       initial={false}

@@ -57,9 +57,9 @@ export default function DrawnMemoryCard({ entry, onClose, onRedraw, timezone }: 
           transition={returning ? { duration: 0.42, ease: 'easeIn' } : { type: 'spring', stiffness: 240, damping: 22 }}
           onClick={e => e.stopPropagation()}
         >
-          {/* Memo card — 펼친 Paper Cut 메모지(색 위에 종이 질감 multiply) */}
+          {/* Memo card — 펼친 Paper Cut 종이 자체(둥근 카드 배경 최소화) */}
           <div
-            className="rounded-3xl px-7 pt-7 pb-6 shadow-2xl relative overflow-hidden"
+            className="rounded-[14px] px-7 pt-7 pb-6 shadow-xl relative overflow-hidden"
             style={{ backgroundColor: bgColor }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -67,7 +67,7 @@ export default function DrawnMemoryCard({ entry, onClose, onRedraw, timezone }: 
               src={UNFOLDED_MEMO}
               alt=""
               draggable={false}
-              className="absolute inset-0 w-full h-full object-cover opacity-60 mix-blend-multiply pointer-events-none select-none"
+              className="absolute inset-0 w-full h-full object-cover opacity-80 mix-blend-multiply pointer-events-none select-none"
             />
             {/* Close */}
             <button
@@ -92,7 +92,7 @@ export default function DrawnMemoryCard({ entry, onClose, onRedraw, timezone }: 
             <RichText
               content={entry.content}
               plainText={entry.plain_text}
-              className="relative z-10 text-ink-brown text-[15px] leading-[28px] min-h-[84px]"
+              className="relative z-10 text-ink-brown text-[15px] leading-[28px] min-h-[84px] max-h-[52vh] overflow-y-auto"
             />
 
             {/* Stickers */}

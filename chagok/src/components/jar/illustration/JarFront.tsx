@@ -3,9 +3,13 @@ export default function JarFront() {
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src="/paper-cut/jar/front.png"
+      src="/paper-cut/jar/front.webp"
       alt=""
       draggable={false}
+      loading="eager"
+      decoding="async"
+      // @ts-expect-error fetchPriority는 최신 브라우저 지원 속성
+      fetchpriority="high"
       className="absolute inset-0 w-full h-full object-contain select-none pointer-events-none"
     />
   )
