@@ -461,7 +461,7 @@ export async function cloudGetBasketEntries(): Promise<BasketEntry[]> {
 export async function cloudAddToBasket(lotId: string): Promise<'added' | 'duplicate'> {
   const user = await getUser()
   const { data: existing } = await supabase
-    .from('fridge_basket_entries').select('lot_id').eq('lot_id', lotId).eq('user_id', user.id).single()
+    .from('fridge_basket_entries').select('lot_id').eq('lot_id', lotId).eq('user_id', user.id).maybeSingle()
   if (existing) return 'duplicate'
   const { count } = await supabase
     .from('fridge_basket_entries').select('lot_id', { count: 'exact', head: true }).eq('user_id', user.id)
