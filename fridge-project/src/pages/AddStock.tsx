@@ -1,8 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { useLiveQuery } from 'dexie-react-hooks'
-import { db } from '../db'
 import { addStockLot } from '../hooks/useStockLots'
+import { useStorages, useCompartments, useCategories } from '../hooks/useStorages'
 import IngredientAutocomplete from '../components/IngredientAutocomplete'
 import { findIngredientByName } from '../hooks/useIngredients'
 import type { IngredientDef } from '../db/types'
@@ -40,9 +39,19 @@ export default function AddStockPage() {
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
 
-  const storages = useLiveQuery(() => db.storages.orderBy('order').toArray(), [], [])
-  const compartments = useLiveQuery(() => db.compartments.orderBy('order').toArray(), [], [])
-  const categories = useLiveQuery(() => db.categories.orderBy('order').toArray(), [], [])
+  const storages = useStorages()
+  const compartments = useCompartments()
+  const categories = useCategories()
+
+  /* 보관 위치/카테고리 기본값 보정: 데이터 로드 후 URL 기본값이 유효하지 않으면 보완 */
+  useEffect(() => {
+    if (compartmentId || compartments.length === 0) return
+    // storageId 파라미터가 있으면 그 저장고의 첫 칸, 없으면 전체 첫 칸
+    const pool = defaultStorageId
+      ? compartments.filter(c => c.storageId === defaultStorageId)
+      : compartments
+    if (pool.length > 0) setCompartmentId(pool[0].id)
+  }, [compartments, compartmentId, defaultStorageId])
 
   /* 카테고리 바뀔 때 아이콘 자동 동기화 (ingredient·수동 설정 없을 때만) */
   useEffect(() => {
@@ -179,6 +188,9 @@ export default function AddStockPage() {
               </optgroup>
             ))}
           </select>
+          {storages.length === 0 && (
+            <p className={styles.fieldHint}>저장고를 불러오는 중… 보이지 않으면 홈에서 저장고를 먼저 만들어 주세요.</p>
+          )}
         </section>
 
         <section className={styles.section}>

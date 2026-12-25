@@ -11,6 +11,25 @@ import { useAuth } from '../contexts/AuthContext'
 import type { Storage, Compartment, Category, StorageType, CompartmentMode } from '../db/types'
 import { nanoid } from '../utils/nanoid'
 
+/**
+ * 최초 데이터 하이드레이션 완료 여부.
+ * - 비로그인(Dexie): 즉시 true (로컬은 동기적으로 빠름)
+ * - 로그인/데모(cloud): 첫 저장고 fetch가 끝나야 true → 빈 상태 깜빡임 방지
+ */
+export function useHydrated(): boolean {
+  const { user } = useAuth()
+  const [ready, setReady] = useState(!user)
+  useEffect(() => {
+    if (!user) { setReady(true); return }
+    setReady(false)
+    let cancelled = false
+    const done = () => { if (!cancelled) setReady(true) }
+    cloudGetStorages().then(done).catch(done)
+    return () => { cancelled = true }
+  }, [user?.id])
+  return ready
+}
+
 export function useStorages(): Storage[] {
   const { user } = useAuth()
   const local = useLiveQuery(() => db.storages.orderBy('order').toArray(), [], [])

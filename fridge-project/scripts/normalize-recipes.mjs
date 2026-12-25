@@ -51,19 +51,59 @@ function matchIngredient(rawName) {
   return undefined
 }
 
+// ── HTML → 안전 텍스트 ──
+
+function htmlToText(s) {
+  if (!s) return undefined
+  const out = s
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/p>/gi, '\n')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#0?39;|&apos;/gi, "'")
+    .split('\n').map(l => l.trim()).join('\n')
+    .replace(/\n{2,}/g, '\n')
+    .trim()
+  return out || undefined
+}
+
 // ── MFDS 재료 파싱 ──
 
-function isSectionHeader(line, title) {
-  if (!line) return false
-  const t = line.trim()
-  if (!t) return false
-  if (t === title) return true
-  if (/^[·•●▶◆◇○□■]/.test(t)) return true
-  if (t.endsWith(':') || t.endsWith(' :')) return true
-  if (/^\[.*\]$/.test(t)) return true
-  // Short line without digits or commas → header
-  if (t.length <= 15 && !/\d/.test(t) && !t.includes(',')) return true
-  return false
+// 괄호 안 콤마는 분리하지 않는 top-level 콤마 분리: "참치(캔, 30g), 두부(30g)" → ["참치(캔, 30g)", "두부(30g)"]
+function splitTopComma(s) {
+  const out = []
+  let depth = 0, cur = ''
+  for (const ch of s) {
+    if (ch === '(' || ch === '[') depth++
+    else if (ch === ')' || ch === ']') depth = Math.max(0, depth - 1)
+    if ((ch === ',' || ch === '、') && depth === 0) { out.push(cur); cur = '' }
+    else cur += ch
+  }
+  if (cur) out.push(cur)
+  return out.map(x => x.trim()).filter(Boolean)
+}
+
+function groupNameOrUndef(g, title) {
+  const t = (g ?? '').trim()
+  return (t && norm(t) !== norm(title)) ? t : undefined
+}
+
+function roleFromGroup(g) {
+  if (!g) return 'main'
+  if (/(양념|소스|드레싱|간장|된장|고추장|설탕|소금|식초|참기름|후추|청주|맛술|양념장|양념재료|소스재료)/.test(g)) return 'seasoning'
+  if (/고명/.test(g)) return 'garnish'
+  return 'sub'
+}
+
+// 식재료가 아닌 메타 라벨 (인분/기준/그룹명 단독)
+const META_NAME = /^(\d+인분|\d+인분기준|기준|주재료|부재료|양념|양념재료|양념장|소스|소스재료|드레싱|고명|재료|육수|겉절이|기타|추가재료|가정간편식재료|간편식재료|필수재료|선택재료|데코)$/
+
+function isMetaName(name) {
+  return META_NAME.test(norm(name))
 }
 
 function splitAmountFromName(text) {
@@ -89,95 +129,72 @@ function splitAmountFromName(text) {
   return { name: t, amountText: undefined }
 }
 
+function pushItem(ingredients, rawItem, currentGroup, recipeTitle) {
+  const item = rawItem.trim()
+  if (!item) return
+  const parsed = splitAmountFromName(item)
+  if (!parsed || !parsed.name) return
+  const name = parsed.name.trim()
+  if (!name || name.length > 20) return
+  if (isMetaName(name)) return
+  const ingredientId = matchIngredient(name)
+  const group = groupNameOrUndef(currentGroup, recipeTitle)
+  ingredients.push({
+    raw: item,
+    name,
+    ...(parsed.amountText ? { amountText: parsed.amountText } : {}),
+    ...(group ? { group } : {}),
+    role: roleFromGroup(group),
+    ...(ingredientId ? { ingredientId } : {}),
+  })
+}
+
 function parseMfdsIngredients(partsText, recipeTitle) {
   if (!partsText) return []
   const ingredients = []
   let currentGroup = undefined
 
-  // Handle <br> tags as newlines
-  const cleaned = partsText.replace(/<br\s*\/?>/gi, '\n')
+  // <br> → 줄바꿈, 기타 태그 제거
+  const cleaned = partsText.replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '')
   const lines = cleaned.split(/\r?\n/)
 
   for (const rawLine of lines) {
-    const line = rawLine.trim().replace(/\s+/g, ' ')
+    let line = rawLine.trim().replace(/\s+/g, ' ')
+    // 선두 불릿 기호 제거
+    line = line.replace(/^[·•●▶◆◇○□■\-*\s]+/, '').trim()
     if (!line) continue
 
-    if (isSectionHeader(line, recipeTitle)) {
-      // "•그룹명 : 재료1, 재료2" — 콜론 뒤에 재료가 인라인으로 붙은 경우
-      const inlineMatch = line.match(/^[·•●▶◆◇○□■\s]*(.+?)\s*[:：]\s*(.+)$/)
-      if (inlineMatch && /[\d,]/.test(inlineMatch[2])) {
-        // 그룹명 추출
-        const g = inlineMatch[1].trim()
-        currentGroup = (g && norm(g) !== norm(recipeTitle)) ? g : undefined
-        // 콜론 뒤 재료들을 현재 줄로 재처리
-        const inlineLine = inlineMatch[2]
-        const items = inlineLine.split(',')
-        for (const rawItem of items) {
-          const item = rawItem.trim()
-          if (!item) continue
-          const parsed = splitAmountFromName(item)
-          if (!parsed || !parsed.name || parsed.name.length > 20) continue
-          const ingredientId = matchIngredient(parsed.name)
-          const effectiveGroup = (currentGroup && norm(currentGroup) !== norm(recipeTitle)) ? currentGroup : undefined
-          ingredients.push({
-            raw: item, name: parsed.name,
-            ...(parsed.amountText ? { amountText: parsed.amountText } : {}),
-            ...(effectiveGroup ? { group: effectiveGroup } : {}),
-            role: effectiveGroup
-              ? (/(양념|소스|간장|된장|고추장|설탕|소금|식초|참기름|후추|청주|맛술)/.test(effectiveGroup) ? 'seasoning' : effectiveGroup === '고명' ? 'garnish' : 'sub')
-              : 'main',
-            ...(ingredientId ? { ingredientId } : {}),
-          })
-        }
-        continue
-      }
-      // Extract group name: strip leading symbols, trailing colon
-      const g = line.replace(/^[·•●▶◆◇○□■\s]+/, '').replace(/\s*:$/, '').trim()
-      // Skip if the group name normalizes to the recipe title (title repeated as first line)
-      currentGroup = (g && norm(g) !== norm(recipeTitle)) ? g : undefined
+    // 인분/기준 메타 줄 스킵 ("2인분 기준", "2인분", "기준")
+    if (/^\d+\s*인분(\s*기준)?$/.test(line) || /^기준$/.test(line)) continue
+
+    // "[그룹명] 재료1(..), 재료2(..)" — 브래킷 라벨 + 인라인 재료 (콜론 없음)
+    const bracket = line.match(/^\[([^\]]+)\]\s*(.*)$/)
+    if (bracket) {
+      currentGroup = groupNameOrUndef(bracket[1], recipeTitle)
+      const rest = bracket[2].trim()
+      if (!rest) continue // 브래킷만 있는 헤더
+      for (const it of splitTopComma(rest)) pushItem(ingredients, it, currentGroup, recipeTitle)
       continue
     }
 
-    // Split by comma to get individual items
-    const items = line.split(',')
-    for (const rawItem of items) {
-      let item = rawItem.trim()
-      if (!item) continue
-
-      // "GroupLabel : ingredient amount" — strip group prefix if present
-      // Also update currentGroup so subsequent lines inherit the group
-      const colonPrefixMatch = item.match(/^([^:：\d]{1,20})\s*[:：]\s*(.+)$/)
-      if (colonPrefixMatch) {
-        const prefix = colonPrefixMatch[1].trim()
-        const rest = colonPrefixMatch[2].trim()
-        // Only treat as group if prefix doesn't match an ingredient itself
-        if (rest && !matchIngredient(prefix)) {
-          currentGroup = (norm(prefix) !== norm(recipeTitle)) ? prefix : undefined
-          item = rest
-        }
-      }
-
-      const parsed = splitAmountFromName(item)
-      if (!parsed || !parsed.name || parsed.name.length > 20) continue
-
-      // Skip pseudo-ingredients that are just group labels
-      const PSEUDO_LABELS = new Set(['소스', '양념', '재료', '고명', '육수', '양념장', '겉절이', '소스재료', '양념재료'])
-      if (PSEUDO_LABELS.has(parsed.name)) continue
-
-      const ingredientId = matchIngredient(parsed.name)
-      const effectiveGroup = (currentGroup && norm(currentGroup) !== norm(recipeTitle)) ? currentGroup : undefined
-      const ing = {
-        raw: item,
-        name: parsed.name,
-        ...(parsed.amountText ? { amountText: parsed.amountText } : {}),
-        ...(effectiveGroup ? { group: effectiveGroup } : {}),
-        role: effectiveGroup
-          ? (/(양념|소스|간장|된장|고추장|설탕|소금|식초|참기름|후추|청주|맛술)/.test(effectiveGroup) ? 'seasoning' : effectiveGroup === '고명' ? 'garnish' : 'sub')
-          : 'main',
-        ...(ingredientId ? { ingredientId } : {}),
-      }
-      ingredients.push(ing)
+    // "그룹명 : 재료1, 재료2" — 콜론 그룹 라벨 (접두가 식재료명이 아닐 때만)
+    const colon = line.match(/^([^:：(]{1,20})\s*[:：]\s*(.*)$/)
+    if (colon && !matchIngredient(colon[1].trim())) {
+      currentGroup = groupNameOrUndef(colon[1].trim(), recipeTitle)
+      const rest = colon[2].trim()
+      if (!rest) continue
+      for (const it of splitTopComma(rest)) pushItem(ingredients, it, currentGroup, recipeTitle)
+      continue
     }
+
+    // 숫자/콤마 없는 짧은 줄 = 그룹 헤더 (식재료명 아닐 때)
+    if (line.length <= 15 && !/\d/.test(line) && !line.includes(',') && !matchIngredient(line)) {
+      currentGroup = groupNameOrUndef(line, recipeTitle)
+      continue
+    }
+
+    // 일반 재료 줄 (괄호 인식 콤마 분리)
+    for (const it of splitTopComma(line)) pushItem(ingredients, it, currentGroup, recipeTitle)
   }
 
   return ingredients
@@ -188,7 +205,7 @@ function parseMfdsSteps(row) {
   for (let i = 1; i <= 20; i++) {
     const key = `MANUAL${String(i).padStart(2, '0')}`
     const imgKey = `MANUAL_IMG${String(i).padStart(2, '0')}`
-    let text = row[key]?.trim()
+    let text = htmlToText(row[key])?.trim()
     if (!text) continue
     // Remove leading "N. "
     text = text.replace(/^\d+\.\s*/, '')
@@ -280,14 +297,25 @@ function parseMfdsRow(row) {
   const steps = parseMfdsSteps(row)
   const tags = row.HASH_TAG ? row.HASH_TAG.split(/[,#\s]+/).filter(Boolean) : []
 
+  // 인분 메타 추출 ("2인분 기준" 등)
+  const servingsMatch = row.RCP_PARTS_DTLS?.match(/(\d+)\s*인분/)
+  const servings = servingsMatch ? Number(servingsMatch[1]) : undefined
+
+  // 파싱 검증: 실제 식재료가 하나도 없으면 review (자동 추천 제외)
+  const matchedCount = ingredients.filter(i => i.ingredientId).length
+  const parseStatus = ingredients.length === 0 ? 'review' : 'ok'
   if (ingredients.length === 0) {
     warnings.push({ id, msg: 'no ingredients parsed' })
+  } else if (matchedCount === 0) {
+    warnings.push({ id, msg: 'no ingredientId matched' })
   }
 
   const recipe = {
     id,
     source: { provider: 'mfds', originalId: row.RCP_SEQ, sourceName: '식품의약품안전처 조리식품 레시피 DB' },
     title,
+    ...(servings ? { servings } : {}),
+    ...(parseStatus !== 'ok' ? { parseStatus } : {}),
     ...(row.RCP_WAY2 ? { method: row.RCP_WAY2 } : {}),
     ...(row.RCP_PAT2 ? { dishType: row.RCP_PAT2 } : {}),
     ...(row.INFO_ENG && Number(row.INFO_ENG) > 0 ? { calories: Number(row.INFO_ENG) } : {}),
@@ -301,7 +329,7 @@ function parseMfdsRow(row) {
     } : {}),
     ...(row.ATT_FILE_NO_MK ? { imageUrl: row.ATT_FILE_NO_MK } : {}),
     ...(tags.length > 0 ? { tags } : {}),
-    ...(row.RCP_NA_TIP ? { tip: row.RCP_NA_TIP } : {}),
+    ...(htmlToText(row.RCP_NA_TIP) ? { tip: htmlToText(row.RCP_NA_TIP) } : {}),
     ingredients,
     steps,
   }
@@ -320,6 +348,7 @@ function parseMafraRole(tyNm) {
 function parseMafraIngredient(row) {
   const name = row.IRDNT_NM?.trim()
   if (!name) return null
+  if (isMetaName(name)) return null // "주재료"/"양념"/"2인분" 등 메타행 방어
   const ingredientId = matchIngredient(name)
   return {
     raw: `${name} ${row.IRDNT_CPCTY ?? ''}`.trim(),
@@ -344,12 +373,16 @@ function parseMafraRecipe(infoRow, irdntRows) {
     .map(parseMafraIngredient)
     .filter(Boolean)
 
+  const matchedCount = ingredients.filter(i => i.ingredientId).length
+  const parseStatus = ingredients.length === 0 ? 'review' : 'ok'
   if (ingredients.length === 0) warnings.push({ id, msg: 'no ingredients parsed' })
+  else if (matchedCount === 0) warnings.push({ id, msg: 'no ingredientId matched' })
 
   return {
     id,
     source: { provider: 'mafra', originalId: String(infoRow.RECIPE_ID), sourceName: '농림수산식품교육문화정보원' },
     title,
+    ...(parseStatus !== 'ok' ? { parseStatus } : {}),
     ...(infoRow.NATION_NM ? { cuisine: infoRow.NATION_NM } : {}),
     ...(infoRow.TY_NM ? { dishType: infoRow.TY_NM } : {}),
     ...(minutesMatch ? { minutes: Number(minutesMatch[1]) } : {}),

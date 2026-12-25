@@ -4,7 +4,7 @@ import icSetting from '../assets/ic-setting2.png'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db'
-import { useStorages, useCompartments } from '../hooks/useStorages'
+import { useStorages, useCompartments, useHydrated } from '../hooks/useStorages'
 import { useStockLots } from '../hooks/useStockLots'
 import StorageIllustration, { type CompartmentInfo } from '../components/storage/StorageIllustration'
 import { BasketIllustration, type BasketItem } from '../components/basket/BasketIllustration'
@@ -24,6 +24,7 @@ export default function HomePage() {
   const homeColors = useLiveQuery(() => db.settings.get(1).then(s => s?.homeColors), [])
   const [themeOpen, setThemeOpen] = useState(false)
   const storages = useStorages()
+  const hydrated = useHydrated()
   const allCompartments = useCompartments()
   const allLots = useStockLots()
   const totalActive = allLots.length
@@ -150,7 +151,7 @@ export default function HomePage() {
           <div className={styles.wall}>
             <img src={windowImg} className={styles.windowDecor} alt="" aria-hidden="true" />
             {storages.length === 0 ? (
-              <EmptyWall />
+              hydrated ? <EmptyWall /> : <LoadingWall />
             ) : (
               <>
                 {canScrollLeft && (
@@ -267,6 +268,14 @@ function EmptyWall() {
     <div className={styles.emptyWall}>
       <p className={styles.emptyText}>저장고를 추가하고<br />재료를 등록해 보세요</p>
       <Link to="/storage/new" className={styles.emptyBtn}>저장고 추가하기</Link>
+    </div>
+  )
+}
+
+function LoadingWall() {
+  return (
+    <div className={styles.emptyWall} aria-busy="true" aria-live="polite">
+      <p className={styles.emptyText}>저장고를 불러오는 중…</p>
     </div>
   )
 }

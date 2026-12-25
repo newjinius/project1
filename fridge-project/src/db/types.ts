@@ -161,6 +161,8 @@ export interface Recipe {
   steps: RecipeStep[]
   duplicateGroupId?: string
   parseWarnings?: string[]
+  /** 'review' = 재료 파싱 실패/미검증 → 자동 추천에서 제외 */
+  parseStatus?: 'ok' | 'review'
 }
 
 export interface UserRecipe extends Recipe {

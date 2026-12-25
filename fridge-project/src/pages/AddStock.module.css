@@ -24,6 +24,13 @@
 
 .required { color: var(--color-danger); }
 
+.fieldHint {
+  margin-top: var(--space-2);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-tertiary, var(--color-text-secondary));
+  line-height: 1.4;
+}
+
 .nameRow {
   display: flex;
   gap: var(--space-2);

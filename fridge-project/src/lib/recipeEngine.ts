@@ -91,17 +91,22 @@ export function scoreRecipe(
     const matchingLots = ing.ingredientId ? lotIdx.get(ing.ingredientId) ?? [] : []
     const usableLots = matchingLots.filter(l => !isSafetyExcluded(l))
 
+    // 소스·조미료는 보유율엔 포함하되 냉털 활용 점수(바구니·등급)에선 제외
+    const seasoningLike = def?.inventoryOnly || ing.role === 'seasoning'
+
     if (usableLots.length > 0) {
       const bestLot = usableLots.sort((a, b) => (b.priorityLevel ?? 0) - (a.priorityLevel ?? 0))[0]
       matches.push({ ingredient: ing, status: 'have', lotId: bestLot.id })
       if (ing.role !== 'garnish') {
         haveCount++
-        // Check if in basket
-        if (basketLotIds.has(bestLot.id)) basketUsed++
-        // Priority score
-        if (!def?.inventoryOnly && bestLot.priorityLevel) {
-          prioritySum += (bestLot.priorityLevel - 1) / 3
-          priorityCount++
+        if (!seasoningLike) {
+          // Check if in basket
+          if (basketLotIds.has(bestLot.id)) basketUsed++
+          // Priority score
+          if (bestLot.priorityLevel) {
+            prioritySum += (bestLot.priorityLevel - 1) / 3
+            priorityCount++
+          }
         }
       }
       continue
@@ -193,8 +198,9 @@ export function recommendRecipes(
   const lotIdx = buildLotIndex(lots)
 
   const filtered = recipes.filter(recipe => {
-    // 재료 없는 레시피 제외
+    // 재료 없는 레시피 / 파싱 미검증 레시피 제외
     if (recipe.ingredients.length === 0) return false
+    if (recipe.parseStatus === 'review') return false
     // Exclude if safety-needed lot is a required ingredient
     for (const ing of recipe.ingredients) {
       if (!ing.ingredientId) continue

@@ -1,4 +1,17 @@
 {
-  "matchRate": 81.2,
-  "warnings": []
+  "matchRate": 82.2,
+  "warnings": [
+    {
+      "id": "mfds:688",
+      "msg": "no ingredientId matched"
+    },
+    {
+      "id": "mfds:900",
+      "msg": "no ingredientId matched"
+    },
+    {
+      "id": "mfds:781",
+      "msg": "no ingredientId matched"
+    }
+  ]
 }

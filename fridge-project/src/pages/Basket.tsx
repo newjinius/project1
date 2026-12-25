@@ -10,7 +10,7 @@ import { CSS } from '@dnd-kit/utilities'
 import { useState } from 'react'
 import { useBasketEntries, useBasketLots, removeFromBasket, reorderBasket } from '../hooks/useBasket'
 import { consumeStockLot, discardStockLot } from '../hooks/useStockLots'
-import { useCompartments } from '../hooks/useStorages'
+import { useCompartments, useHydrated } from '../hooks/useStorages'
 import type { StockLot, Compartment, PriorityLevel } from '../db/types'
 import styles from './Basket.module.css'
 
@@ -29,6 +29,7 @@ export default function BasketPage() {
 
   const lots = useBasketLots(entries)
   const allCompartments = useCompartments()
+  const hydrated = useHydrated()
 
   /* Ordered lot IDs from entries */
   const orderedIds = entries.map(e => e.lotId).filter(id => lots.some(l => l.id === id))
@@ -75,13 +76,20 @@ export default function BasketPage() {
         <header className="page-header">
           <h1 className={styles.pageTitle}>🧺 냉털 바구니</h1>
         </header>
-        <div className={styles.empty}>
-          <span className={styles.emptyIcon}>🧺</span>
-          <p>이번 주 냉털할 재료를<br />담아보세요</p>
-          <p className={styles.emptyHint}>
-            재고 목록에서 재료를 탭해 담으세요
-          </p>
-        </div>
+        {!hydrated ? (
+          <div className={styles.empty} aria-busy="true" aria-live="polite">
+            <span className={styles.emptyIcon}>🧺</span>
+            <p>바구니를 불러오는 중…</p>
+          </div>
+        ) : (
+          <div className={styles.empty}>
+            <span className={styles.emptyIcon}>🧺</span>
+            <p>먹고 싶은 재료를<br />바구니에 담아보세요</p>
+            <p className={styles.emptyHint}>
+              재고 목록에서 재료를 탭해 담으세요
+            </p>
+          </div>
+        )}
       </div>
     )
   }

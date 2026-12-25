@@ -18,7 +18,7 @@ import {
   changePriority, reorderLots,
 } from '../hooks/useStockLots'
 import { addToBasket, removeFromBasket, reorderBasket, clearAllBasket, useBasketLotIds, useBasketEntries, useBasketLots } from '../hooks/useBasket'
-import { useCategories } from '../hooks/useStorages'
+import { useCategories, useStorages, useCompartments } from '../hooks/useStorages'
 import type { StockLot, PriorityLevel } from '../db/types'
 import { formatDate, formatDaysRemaining, formatRegisteredAt } from '../utils/date'
 import { BasketIllustration, type BasketItem } from '../components/basket/BasketIllustration'
@@ -41,14 +41,10 @@ export default function CompartmentPage() {
   const navigate = useNavigate()
   const { storageId, compartmentId } = useParams<{ storageId: string; compartmentId: string }>()
 
-  const compartment = useLiveQuery(
-    () => compartmentId ? db.compartments.get(compartmentId) : undefined,
-    [compartmentId]
-  )
-  const storage = useLiveQuery(
-    () => storageId ? db.storages.get(storageId) : undefined,
-    [storageId]
-  )
+  const storages = useStorages()
+  const compartments = useCompartments(storageId)
+  const storage = storages.find(s => s.id === storageId)
+  const compartment = compartments.find(c => c.id === compartmentId)
   const rawLots = useStockLots(compartmentId)
   const [removedIds, setRemovedIds] = useState<Set<string>>(new Set())
   const [overrides, setOverrides] = useState<Map<string, Partial<StockLot>>>(new Map())
