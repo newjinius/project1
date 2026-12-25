@@ -57,52 +57,66 @@ export default function DrawnMemoryCard({ entry, onClose, onRedraw, timezone }: 
           transition={returning ? { duration: 0.42, ease: 'easeIn' } : { type: 'spring', stiffness: 240, damping: 22 }}
           onClick={e => e.stopPropagation()}
         >
-          {/* Memo card — 펼친 Paper Cut 종이 자체(둥근 카드 배경 최소화) */}
-          <div
-            className="rounded-[14px] px-7 pt-7 pb-6 shadow-xl relative overflow-hidden"
-            style={{ backgroundColor: bgColor }}
-          >
+          {/* 펼친 Paper Cut 종이 — 둥근 색상 rect 없이 종이의 찢긴 외곽 그대로 + 아래 은은한 그림자 */}
+          <div className="relative" style={{ filter: 'drop-shadow(0 12px 22px rgba(89,76,64,0.22))' }}>
+            {/* 종이 질감(찢긴 외곽·접힌 자국) */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={UNFOLDED_MEMO}
               alt=""
               draggable={false}
-              className="absolute inset-0 w-full h-full object-cover opacity-80 mix-blend-multiply pointer-events-none select-none"
+              className="absolute inset-0 w-full h-full select-none pointer-events-none"
+              style={{ objectFit: 'fill' }}
             />
-            {/* Close */}
-            <button
-              onClick={onClose}
-              className="absolute top-4 right-4 z-20 p-1.5 rounded-xl bg-soft-white/40 hover:bg-soft-white/70 transition-colors"
-              aria-label="닫기"
-            >
-              <X size={15} strokeWidth={1.5} className="text-ink-brown" />
-            </button>
-
-            {/* Date */}
-            <div className="relative z-10 mb-4 pr-8">
-              <p className="text-[11px] text-ink-brown/60 font-medium leading-tight">
-                {formatFullDateInTimezone(entry.recorded_at, timezone)}
-              </p>
-              <p className="text-[11px] text-ink-brown/45 mt-0.5">
-                {formatTimeInTimezone(entry.recorded_at, timezone)}
-              </p>
-            </div>
-
-            {/* Content */}
-            <RichText
-              content={entry.content}
-              plainText={entry.plain_text}
-              className="relative z-10 text-ink-brown text-[15px] leading-[28px] min-h-[84px] max-h-[52vh] overflow-y-auto"
+            {/* 사용자 메모지 색 — 종이 모양에만 입힘(마스크 + multiply) */}
+            <div
+              className="absolute inset-0 pointer-events-none"
+              style={{
+                backgroundColor: bgColor,
+                mixBlendMode: 'multiply',
+                WebkitMaskImage: `url(${UNFOLDED_MEMO})`,
+                maskImage: `url(${UNFOLDED_MEMO})`,
+                WebkitMaskSize: '100% 100%',
+                maskSize: '100% 100%',
+              }}
             />
+            {/* 내용 (종이 안쪽 여백, 찢긴 가장자리 피함) */}
+            <div className="relative z-10 px-8 pt-8 pb-7">
+              {/* Close */}
+              <button
+                onClick={onClose}
+                className="absolute top-2 right-3 z-20 p-1.5 rounded-xl bg-soft-white/40 hover:bg-soft-white/70 transition-colors"
+                aria-label="닫기"
+              >
+                <X size={15} strokeWidth={1.5} className="text-ink-brown" />
+              </button>
 
-            {/* Stickers */}
-            {entry.stickers.length > 0 && (
-              <div className="relative z-10 flex flex-wrap gap-1.5 mt-5 pt-4 border-t border-ink-brown/10">
-                {entry.stickers.map(s => (
-                  <StickerChip key={s.id} sticker={s} size="md" />
-                ))}
+              {/* Date */}
+              <div className="mb-4 pr-8">
+                <p className="text-[11px] text-ink-brown/60 font-medium leading-tight">
+                  {formatFullDateInTimezone(entry.recorded_at, timezone)}
+                </p>
+                <p className="text-[11px] text-ink-brown/45 mt-0.5">
+                  {formatTimeInTimezone(entry.recorded_at, timezone)}
+                </p>
               </div>
-            )}
+
+              {/* Content */}
+              <RichText
+                content={entry.content}
+                plainText={entry.plain_text}
+                className="text-ink-brown text-[15px] leading-[28px] min-h-[72px] max-h-[52vh] overflow-y-auto"
+              />
+
+              {/* Stickers */}
+              {entry.stickers.length > 0 && (
+                <div className="flex flex-wrap gap-1.5 mt-5 pt-4 border-t border-ink-brown/10">
+                  {entry.stickers.map(s => (
+                    <StickerChip key={s.id} sticker={s} size="md" />
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Actions */}

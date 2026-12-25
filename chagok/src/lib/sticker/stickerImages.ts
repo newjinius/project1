@@ -15,6 +15,15 @@ export const STICKER_CATALOG: { category: string; keys: string[] }[] = [
 // 새 스티커 생성 시 제공하는 전체 아이콘(순서 = 카탈로그). 이름은 사용자 자유.
 export const PAPER_STICKER_KEYS: string[] = STICKER_CATALOG.flatMap(c => c.keys)
 
+// 접근성(aria)용 한국어 명칭. 사용자가 짓는 스티커 이름과는 별개(아이콘 설명).
+export const STICKER_LABELS: Record<string, string> = {
+  heart: '하트', coffee: '커피', star: '별', mail: '편지', trophy: '트로피', lightbulb: '전구',
+  sun: '해', moon: '달', cloud: '구름', raindrop: '빗방울', rainbow: '무지개', clover: '클로버',
+  book: '책', headphones: '헤드폰', camera: '카메라', cake: '케이크', house: '집', suitcase: '여행가방',
+  bear: '곰', ribbon: '리본', gift: '선물', chat: '말풍선', handshake: '악수', 'music-note': '음표',
+  sneaker: '운동화', sprout: '새싹', lightning: '번개', 'sad-tear': '눈물', 'broken-heart': '깨진 하트', bandage: '반창고',
+}
+
 // 앱 iconKey 'mail' = envelope 에셋(기존 호환). 그 외는 파일명 == 키.
 const FILE_OVERRIDE: Record<string, string> = { mail: 'envelope' }
 

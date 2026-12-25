@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { STICKER_COLORS } from '@/types'
-import { STICKER_CATALOG } from '@/lib/sticker/stickerImages'
+import { STICKER_CATALOG, STICKER_LABELS } from '@/lib/sticker/stickerImages'
 import StickerImage from './StickerImage'
 import StickerBadge from './StickerBadge'
 import { cn } from '@/lib/utils/cn'
@@ -46,20 +46,20 @@ export default function StickerForm({ onSave, onCancel, isPending, initial }: Pr
         {STICKER_CATALOG.map(group => (
           <div key={group.category} className="mb-2.5 last:mb-0">
             <p className="text-[10px] font-semibold text-muted-brown/80 mb-1.5 px-0.5">{group.category}</p>
-            <div className="grid grid-cols-5 gap-1.5">
+            <div className="grid grid-cols-6 gap-1.5">
               {group.keys.map(key => (
                 <button
                   key={key}
                   type="button"
                   onClick={() => setIconKey(key)}
-                  aria-label={`스티커 ${key}`}
+                  aria-label={`${STICKER_LABELS[key] ?? key} 스티커`}
                   aria-pressed={iconKey === key}
                   className={cn(
                     'relative flex items-center justify-center aspect-square rounded-xl transition-all active:scale-95',
                     iconKey === key ? 'bg-warm-taupe/15 ring-2 ring-warm-taupe/55' : 'hover:bg-paper-edge/40',
                   )}
                 >
-                  <StickerImage iconKey={key} size={40} className="w-[82%] h-[82%]" />
+                  <StickerImage iconKey={key} size={40} className="w-[84%] h-[84%]" />
                 </button>
               ))}
             </div>

@@ -23,6 +23,7 @@ export default function MemoryPapers({ memos, reduce = false }: {
           slot={MEMO_SLOTS[i]}
           src={getMemoImagePath(m.color, m.id)}
           stickerKey={m.stickerKey}
+          seed={m.id}
           index={i}
           reduce={reduce}
         />
