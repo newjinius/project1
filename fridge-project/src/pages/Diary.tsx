@@ -43,8 +43,8 @@ function formatWeekLabel(weekStart: string): string {
 export default function DiaryPage() {
   const { user } = useAuth()
   // 로그인(cloud) 시 cloud에서, 비로그인 시 로컬 Dexie에서 읽는다.
-  const localEvents = useLiveQuery(() => (user ? Promise.resolve([]) : db.stockEvents.orderBy('timestamp').reverse().toArray()), [user], [])
-  const localLots = useLiveQuery(() => (user ? Promise.resolve([]) : db.stockLots.toArray()), [user], [])
+  const localEvents = useLiveQuery(() => (user ? Promise.resolve<StockEvent[]>([]) : db.stockEvents.orderBy('timestamp').reverse().toArray()), [user], [])
+  const localLots = useLiveQuery(() => (user ? Promise.resolve<StockLot[]>([]) : db.stockLots.toArray()), [user], [])
   const [cloudEvents, setCloudEvents] = useState<StockEvent[]>([])
   const [cloudLots, setCloudLots] = useState<StockLot[]>([])
   useEffect(() => {

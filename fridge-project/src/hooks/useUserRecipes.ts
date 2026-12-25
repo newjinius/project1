@@ -7,13 +7,13 @@ import {
   cloudGetUserRecipes, cloudSaveUserRecipe, cloudDeleteUserRecipe,
   cloudGetFavorites, cloudSetFavorites,
 } from '../lib/cloudDb'
-import type { UserRecipe } from '../db/types'
+import type { UserRecipe, AppSettings } from '../db/types'
 
 /* ── 내 레시피 ── 로그인 시 cloud(+realtime), 아니면 로컬 Dexie ── */
 export function useUserRecipes(): UserRecipe[] {
   const { user } = useAuth()
   const local = useLiveQuery(
-    () => (user ? Promise.resolve([]) : db.userRecipes.orderBy('createdAt').reverse().toArray()),
+    () => (user ? Promise.resolve<UserRecipe[]>([]) : db.userRecipes.orderBy('createdAt').reverse().toArray()),
     [user], [],
   )
   const [cloud, setCloud] = useState<UserRecipe[]>([])
@@ -57,7 +57,10 @@ export async function getUserRecipe(id: string): Promise<UserRecipe | undefined>
 /* ── 즐겨찾기 ── 로그인 시 cloud(fridge_settings.favorite_recipe_ids), 아니면 로컬 ── */
 export function useFavorites(): { favoriteIds: Set<string>; toggle: (recipeId: string) => Promise<void> } {
   const { user } = useAuth()
-  const localSettings = useLiveQuery(() => (user ? Promise.resolve(undefined) : db.settings.get(1)), [user])
+  const localSettings = useLiveQuery(
+    () => (user ? Promise.resolve<AppSettings | undefined>(undefined) : db.settings.get(1)),
+    [user],
+  )
   const [cloudFavs, setCloudFavs] = useState<string[]>([])
 
   useEffect(() => {

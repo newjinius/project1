@@ -802,8 +802,6 @@ function CookCompleteModal({ match, lots, onClose, onDone }: {
   }
 
   async function handleConfirm() {
-    const txId = crypto.randomUUID()
-    const now = Date.now()
     const snapshots: Array<{
       lotId: string
       originalStatus: StockLot['status']
