@@ -97,7 +97,7 @@ export default function RecipePage() {
     allergens: [],
     timezone: 'Asia/Seoul',
     weekStartsOn: 1,
-    autoPriorityEnabled: true,
+    autoPriorityEnabled: false,
     recommendationWeights: { basket: 0.45, stockMatch: 0.30, priority: 0.15, minShopping: 0.10 },
   }), [])
 

@@ -80,7 +80,7 @@ export default function SettingsPage() {
             <div
               className={`${styles.toggle} ${settings?.autoPriorityEnabled ? styles.toggleOn : ''}`}
               role="switch"
-              aria-checked={settings?.autoPriorityEnabled ?? true}
+              aria-checked={settings?.autoPriorityEnabled ?? false}
               tabIndex={0}
               onClick={toggleAutoPriority}
               onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleAutoPriority() } }}

@@ -201,7 +201,7 @@ export default function HomePage() {
         <div className={styles.groundSection}>
           <Link to="/basket" className={styles.basketArea}>
             <div className={styles.basketWrap}>
-              <BasketIllustration items={basketItems} width={250} maxIcons={4} />
+              <BasketIllustration items={basketItems} width={250} maxIcons={5} />
             </div>
             <span className={styles.basketLabel}>
               냉털 바구니{basketItems.length > 0 ? ` · ${basketItems.length}개` : ''}
