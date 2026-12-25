@@ -12,12 +12,12 @@ import { useBasketEntries, useBasketLots } from '../hooks/useBasket'
 import type { Storage, Compartment, StockLot } from '../db/types'
 import styles from './Home.module.css'
 
-const WALL_COLORS   = ['#EDE7D5','#F5F0E8','#E8D5C4','#D4C5B0','#C8D8C0','#C5D0D8','#E0CECC','#D8C8A8','#E0E0D8','#D0C8BC']
-const FLOOR_COLORS  = ['#D8B888','#D4A870','#D0A060','#C8955A','#A89070','#B87850','#A07040','#8B6040','#786050','__checker__']
-const BASE_COLORS   = ['#F7E480','#FFFFFF','#F0E8D0','#E8D0A8','#C0D8A8','#B0C8D8','#E8C8C0','#C8C0E0','#F0C860','#B8D8C8']
+const WALL_COLORS   = ['#F2EEE2','#F5F0E8','#EDE7D5','#E8D5C4','#D8E0D4','#D6DEE4','#E6D8D4','#E0D6C0','#E4E2D8','#D8D2C6']
+const FLOOR_COLORS  = ['#E6D1B3','#E8D8BE','#DEC8A6','#D8C3A0','#D4C2A8','#C8B89C','#D0BE98','#C2AE88','#CAC0AC','#BFB49C']
+const BASE_COLORS   = ['#D8CFB8','#E6DFCF','#D0C6AE','#C8BC9E','#CBB89A','#BBD0C0','#D4C4B4','#C4C0D0','#E0D0A8','#C8D8C8']
 
 type ColorKey = 'wall' | 'floor' | 'baseboard'
-const DEFAULTS: Record<ColorKey, string> = { wall: '#EDE7D5', floor: '#C8955A', baseboard: '#F7E480' }
+const DEFAULTS: Record<ColorKey, string> = { wall: '#F2EEE2', floor: '#E6D1B3', baseboard: '#D8CFB8' }
 
 export default function HomePage() {
   const location = useLocation()
@@ -252,13 +252,15 @@ function ApplianceLabelItem({ storage }: { storage: Storage }) {
   const isLandscape = storage.layoutPreset === 'kimchi_lid'
   return (
     <div className={`${styles.labelItem} ${isLandscape ? styles.labelItemLandscape : ''}`}>
-      <span className={styles.applianceName}>{storage.name}</span>
-      <Link
-        to={`/storage/${storage.id}/edit`}
-        className={styles.editBtn}
-        aria-label="편집"
-        onClick={e => e.stopPropagation()}
-      >✏️</Link>
+      <span className={styles.nameplate}>
+        <span className={styles.applianceName}>{storage.name}</span>
+        <Link
+          to={`/storage/${storage.id}/edit`}
+          className={styles.editBtn}
+          aria-label="편집"
+          onClick={e => e.stopPropagation()}
+        >✏️</Link>
+      </span>
     </div>
   )
 }

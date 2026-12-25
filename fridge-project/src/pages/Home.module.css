@@ -74,11 +74,12 @@
   flex: 1;
   min-height: 0;
   position: relative;
-  background-color: var(--home-wall, #EDE7D5);
+  background-color: var(--home-wall, #F2EEE2);
+  /* 타일 경계: 은은한 저대비 (#E2DCCE 톤) */
   background-image:
-    linear-gradient(rgba(165, 145, 110, 0.18) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(165, 145, 110, 0.18) 1px, transparent 1px);
-  background-size: 36px 36px;
+    linear-gradient(rgba(170, 158, 130, 0.10) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(170, 158, 130, 0.10) 1px, transparent 1px);
+  background-size: 40px 40px;
   display: flex;
   align-items: flex-end;
   /* overflow: visible so label text at wall-floor boundary isn't clipped */
@@ -89,8 +90,23 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(to bottom, rgba(0,0,0,0.06) 0, transparent 80px);
+  background: linear-gradient(to bottom, rgba(0,0,0,0.03) 0, transparent 70px);
   pointer-events: none;
+}
+
+/* 벽/바닥 경계: 얇고 자연스러운 걸레받이 */
+.wall::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 7px;
+  background: var(--home-baseboard, #D8CFB8);
+  border-top: 1px solid rgba(255,255,255,0.5);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+  pointer-events: none;
+  z-index: 4;
 }
 
 /* Appliance scroll row */
@@ -155,16 +171,18 @@
 .navBtnRight::before { transform: rotate(45deg) translateX(-3px); }
 
 /* ── Window decoration in wall (behind fridges) ── */
+/* 벽 장식 창문 — 저장고와 겹치지 않게 상단으로 올리고 약간 왼쪽 오프셋 */
 .windowDecor {
   position: absolute;
-  top: 10%;
-  left: 50%;
+  top: 5%;
+  left: 30%;
   transform: translateX(-50%);
-  width: min(280px, 58vw);
+  width: min(210px, 44vw);
   height: auto;
   pointer-events: none;
   z-index: 0;
-  filter: drop-shadow(0 4px 14px rgba(0,0,0,0.14));
+  opacity: 0.96;
+  filter: drop-shadow(0 4px 14px rgba(0,0,0,0.10));
   object-fit: contain;
 }
 
@@ -172,7 +190,7 @@
 .groundSection {
   flex: 1;
   position: relative;
-  background: var(--home-floor, #C8955A);
+  background: var(--home-floor, #E6D1B3);
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -181,7 +199,7 @@
   overflow: hidden;
 }
 
-/* Perspective checkerboard floor tiles — covers full groundSection */
+/* Perspective checkerboard floor tiles — 따뜻한 2톤 저대비 (#E6D1B3 / #DAC1A0) */
 .groundSection::before {
   content: '';
   position: absolute;
@@ -191,8 +209,8 @@
   height: 250%;
   background:
     repeating-conic-gradient(
-      rgba(255,255,255,0.14) 0% 25%,
-      rgba(0,0,0,0.05) 0% 50%
+      rgba(255,255,255,0.0) 0% 25%,
+      rgba(90, 60, 25, 0.055) 0% 50%
     ) 0 0 / 110px 110px;
   transform-origin: 50% 100%;
   transform: perspective(700px) rotateX(30deg);
@@ -255,21 +273,21 @@
   content: '';
   position: absolute;
   top: 0; left: 0; right: 0;
-  height: 12px;
-  background: linear-gradient(to bottom, #EDD598, #CCA84C);
+  height: 10px;
+  background: linear-gradient(to bottom, #EFE6D2, #DDD0B5);
   border-radius: 2px 2px 0 0;
   box-shadow:
-    inset 0 2px 0 rgba(255,255,255,0.28),
-    0 2px 0 rgba(0,0,0,0.12);
+    inset 0 2px 0 rgba(255,255,255,0.35),
+    0 1px 0 rgba(0,0,0,0.06);
 }
-/* Shelf front panel */
+/* Shelf front panel — 따뜻한 연한 나무톤 (진한 골드 제거) */
 .shelf::after {
   content: '';
   position: absolute;
-  top: 12px; left: 0; right: 0;
-  height: 44px;
-  background: linear-gradient(to bottom, #CCA84C, #A88030);
-  box-shadow: 0 6px 18px rgba(0,0,0,0.30);
+  top: 10px; left: 0; right: 0;
+  height: 46px;
+  background: linear-gradient(to bottom, #DDD0B5, #C9BA9B);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.14);
 }
 
 /* ── Appliance wraps (direct scroll children, no label in slot) ── */
@@ -297,18 +315,17 @@
 }
 
 /* Labels row: baseboard strip — bottom aligns with wall/floor boundary */
+/* 저장고 이름: 전체폭 띠 제거 → 저장고별 독립 이름표(칩). 걸레받이 위에 떠 있음 */
 .labelsRow {
   position: absolute;
-  bottom: 0;
+  bottom: 9px;
   left: 0;
   right: 0;
-  height: 32px;
+  height: 26px;
   overflow: hidden;
-  z-index: 4;
+  z-index: 5;
   pointer-events: none;
-  background: var(--home-baseboard, #F7E480);
-  border-top: 1.5px solid rgba(255,255,255,0.45);
-  box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+  background: transparent;
 }
 .labelsInner {
   display: flex;
@@ -344,11 +361,25 @@
   z-index: 2;
 }
 
+/* 이름표 칩 — 내용만큼만 차지, 저장고 아래 중앙 */
+.nameplate {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 94%;
+  padding: 3px 8px 3px 11px;
+  background: rgba(252, 249, 242, 0.92);
+  border: 1px solid rgba(120, 100, 70, 0.18);
+  border-radius: 999px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.10);
+  pointer-events: auto;
+}
+
 .applianceName {
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
-  color: #5C3812;
-  max-width: 140px;
+  color: #4A3C28;
+  max-width: 130px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
