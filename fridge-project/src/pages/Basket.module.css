@@ -35,10 +35,40 @@
   border: 1px solid var(--color-border-light);
 }
 
+/* ── 상단 히어로: 바구니 일러스트 + 요리추천 CTA ── */
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) 0 var(--space-4);
+  margin-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-border-light);
+}
+.heroBasket {
+  filter: drop-shadow(0 6px 14px rgba(0,0,0,0.16));
+}
+.heroText {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+.cookCta {
+  margin-top: var(--space-1);
+  padding: var(--space-3) var(--space-5);
+  background: var(--color-sage, #8CA97E);
+  color: #fff;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  border-radius: var(--radius-full);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.14);
+  min-height: 46px;
+}
+.cookCta:active { transform: translateY(1px); }
+
 .item {
   display: flex;
-  align-items: center;
-  gap: var(--space-3);
+  flex-direction: column;
+  gap: var(--space-2);
   background: var(--color-surface);
   border-radius: var(--radius-md);
   border: 1px solid var(--color-border-light);
@@ -46,6 +76,11 @@
   margin-bottom: var(--space-2);
   box-shadow: var(--shadow-sm);
   touch-action: auto;
+}
+.itemTop {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
 }
 
 .handle {
@@ -97,35 +132,48 @@
   color: var(--color-text);
 }
 
+/* 빼기 = 안전(재고 유지) — 작은 고스트 버튼, 소비/폐기와 구분 */
 .removeBtn {
-  width: 32px; height: 32px;
-  display: flex; align-items: center; justify-content: center;
-  border-radius: var(--radius-sm);
-  color: var(--color-text-muted);
+  flex-shrink: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-full);
+  color: var(--color-text-secondary);
+  background: var(--color-bg, #f3f0ea);
+  border: 1px solid var(--color-border-light);
   font-size: var(--font-size-sm);
   transition: color var(--transition-fast), background var(--transition-fast);
-  flex-shrink: 0;
-  min-height: unset; min-width: unset;
+  min-height: 36px;
 }
-.removeBtn:hover { color: var(--color-danger); background: #FFF0F0; }
+.removeBtn:hover { color: var(--color-text); background: var(--color-border-light); }
 
-.actions {
+/* 재고 변경 = 소비/폐기 — 큰 터치 영역, 실행취소로 확인 */
+.stockActions {
   display: flex;
-  align-items: center;
-  gap: 2px;
-  flex-shrink: 0;
+  gap: var(--space-2);
 }
-.actionBtn {
-  width: 32px; height: 32px;
-  display: flex; align-items: center; justify-content: center;
-  border-radius: var(--radius-sm);
+.stockBtn {
+  flex: 1;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
   font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  min-height: 42px;
+  border: 1px solid var(--color-border-light);
   transition: background var(--transition-fast);
-  flex-shrink: 0;
-  min-height: unset; min-width: unset;
 }
-.consumeBtn:hover { background: #E8F5E9; }
-.discardBtn:hover { background: #FFF3E0; }
+.consumeBtn { background: #EAF6EC; color: #2E7D47; border-color: #CDE8D3; }
+.consumeBtn:active { background: #DBEFDF; }
+.discardBtn { background: #FBF0E4; color: #B5701C; border-color: #F0DEC7; }
+.discardBtn:active { background: #F5E6D2; }
+
+.toastUndo {
+  margin-left: var(--space-3);
+  color: #FFD9A8;
+  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-sm);
+  min-height: unset; min-width: unset;
+  padding: 2px 4px;
+}
 
 .hint {
   font-size: var(--font-size-xs);
@@ -139,13 +187,15 @@
   bottom: calc(var(--tab-bar-height) + var(--safe-bottom) + 12px);
   left: 50%;
   transform: translateX(-50%);
-  background: rgba(44,44,44,0.9);
+  background: rgba(44,44,44,0.92);
   color: white;
   padding: var(--space-3) var(--space-5);
   border-radius: var(--radius-full);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
   white-space: nowrap;
+  display: flex;
+  align-items: center;
   z-index: 300;
   animation: fadeUp 0.2s ease;
 }

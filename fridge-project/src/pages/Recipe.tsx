@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
 import { db } from '../db'
 import { useStockLots, consumeStockLot, updateStockLot } from '../hooks/useStockLots'
 import { useBasketLotIds, addToBasket } from '../hooks/useBasket'
@@ -25,6 +25,7 @@ const TYPE_LABELS: Record<AllType, string> = {
 
 export default function RecipePage() {
   const navigate = useNavigate()
+  const location = useLocation()
   const [recipes, setRecipes] = useState<Recipe[] | null>(null)
   const [ingredientMap, setIngredientMap] = useState<Map<string, IngredientDef>>(new Map())
   const [loading, setLoading] = useState(true)
@@ -62,6 +63,12 @@ export default function RecipePage() {
 
   const lots = useStockLots()
   const basketIds = useBasketLotIds()
+  const basketLots = useMemo(() => lots.filter(l => basketIds.has(l.id)), [lots, basketIds])
+  // 냉털 탭 '요리 추천' CTA로 진입 시 바구니 중심 추천으로
+  useEffect(() => {
+    const rt = (location.state as { recommendType?: AllType } | null)?.recommendType
+    if (rt) { setActiveType(rt); window.history.replaceState({}, '') }
+  }, [location.state])
   const settings = useLiveQuery(() => db.settings.get(1))
   const userRecipes = useUserRecipes()
   const { favoriteIds, toggle: toggleFavorite } = useFavorites()
@@ -344,20 +351,53 @@ export default function RecipePage() {
       )}
 
       <div className="page-content">
+        {/* 바구니 중심: 현재 담긴 재료를 상단에 표시 */}
+        {activeType === 'basket' && basketLots.length > 0 && (
+          <div className={styles.basketStrip}>
+            <span className={styles.basketStripLabel}>🧺 담은 재료</span>
+            <div className={styles.basketStripChips}>
+              {basketLots.map(l => (
+                <span key={l.id} className={styles.basketStripChip}>{l.icon} {l.displayName}</span>
+              ))}
+            </div>
+          </div>
+        )}
+
         {displayedMatches.length === 0 ? (
           <div className={styles.empty}>
             <span className={styles.emptyIcon}>🍳</span>
-            <p>조건에 맞는 레시피가 없어요</p>
-            <p className={styles.emptyHint}>
-              {activeType === 'mine' ? '아직 등록한 레시피가 없어요' :
-               activeType === 'favorites' ? '레시피 카드의 ♡를 눌러 즐겨찾기에 추가하세요' :
-               favoritesOnly ? '이 탭에서 즐겨찾기한 레시피가 없어요' :
-               activeType === 'custom' && selectedIngIds.length === 0 ? '위에서 포함할 재료를 선택하세요' :
-               activeType === 'custom' ? '선택한 재료를 모두 쓰는 레시피가 없어요' :
-               activeType === 'basket' ? '냉털 바구니에 재료를 담아보세요' :
-               activeType === 'noShopping' ? '더 많은 재료를 등록하면 보여요' :
-               '다른 추천 유형을 시도해보세요'}
-            </p>
+            {activeType === 'basket' && basketLots.length === 0 ? (
+              <>
+                <p>냉털 바구니가 비어있어요</p>
+                <p className={styles.emptyHint}>먹고 싶은 재료를 바구니에 담으면 그 재료로 만들 메뉴를 추천해요</p>
+                <button className={styles.emptyActionBtn} onClick={() => navigate('/basket')}>🧺 바구니에 재료 담으러 가기</button>
+              </>
+            ) : activeType === 'basket' ? (
+              <>
+                <p>담은 재료로 만들 레시피를 못 찾았어요</p>
+                <p className={styles.emptyHint}>조건을 완화하거나 AI에게 맞춤 레시피를 받아보세요</p>
+                <div className={styles.emptyActions}>
+                  <button className={styles.emptyActionBtn} onClick={() => setActiveType('fewMore')}>🛒 한두 개만 더 사서 만들기</button>
+                  <button className={styles.emptyActionBtnAi} onClick={() => setAiPromptOpen(true)}>✨ AI 맞춤 레시피</button>
+                </div>
+              </>
+            ) : (
+              <>
+                <p>조건에 맞는 레시피가 없어요</p>
+                <p className={styles.emptyHint}>
+                  {activeType === 'mine' ? '아직 등록한 레시피가 없어요' :
+                   activeType === 'favorites' ? '레시피 카드의 ♡를 눌러 즐겨찾기에 추가하세요' :
+                   favoritesOnly ? '이 탭에서 즐겨찾기한 레시피가 없어요' :
+                   activeType === 'custom' && selectedIngIds.length === 0 ? '위에서 포함할 재료를 선택하세요' :
+                   activeType === 'custom' ? '선택한 재료를 모두 쓰는 레시피가 없어요' :
+                   activeType === 'noShopping' ? '더 많은 재료를 등록하면 보여요' :
+                   '다른 추천 유형을 시도해보세요'}
+                </p>
+                {(activeType === 'noShopping' || activeType === 'custom') && (
+                  <button className={styles.emptyActionBtnAi} onClick={() => setAiPromptOpen(true)}>✨ AI 맞춤 레시피</button>
+                )}
+              </>
+            )}
           </div>
         ) : (
           <>
@@ -400,7 +440,7 @@ export default function RecipePage() {
           <span>{cookToast.msg}</span>
           {cookToast.onUndo && (
             <button className={styles.cookToastUndo} onClick={() => { cookToast.onUndo!(); setCookToast(null) }}>
-              취소
+              실행 취소
             </button>
           )}
         </div>
@@ -514,6 +554,19 @@ function FilterSheet({ catOptions, filterCats, filterTime, favoritesOnly, showFa
   )
 }
 
+// 이미지 로딩 실패/없음 시 통일된 요리 일러스트 플레이스홀더
+function RecipeThumb({ url, alt, className }: { url?: string; alt?: string; className?: string }) {
+  const [err, setErr] = useState(false)
+  const show = url && !err
+  return (
+    <div className={className}>
+      {show
+        ? <img src={url} alt={alt ?? ''} loading="lazy" onError={() => setErr(true)} />
+        : <div className={styles.thumbPlaceholder} aria-hidden="true">🍳</div>}
+    </div>
+  )
+}
+
 function RecipeCard({ match, isFavorite, onToggleFavorite, onClick, onEdit }: {
   match: RecipeMatch
   isFavorite?: boolean
@@ -545,11 +598,7 @@ function RecipeCard({ match, isFavorite, onToggleFavorite, onClick, onEdit }: {
           {isFavorite ? '♥' : '♡'}
         </button>
       )}
-      {imgUrl && (
-        <div className={styles.cardImg}>
-          <img src={imgUrl} alt="" loading="lazy" onError={e => { (e.target as HTMLImageElement).style.display = 'none' }} />
-        </div>
-      )}
+      <RecipeThumb url={imgUrl} className={styles.cardImg} />
       <div className={styles.cardBody}>
         <div className={styles.cardTop}>
           <span className={styles.cardTitle}>{recipe.title}</span>
@@ -600,11 +649,7 @@ function RecipeDetail({ match, lots, isFavorite, onToggleFavorite, onClose, onCo
         <div className={styles.detailHandle} ref={handleRef} onClick={handleClick} />
 
         {/* Header */}
-        {imgUrl && (
-          <div className={styles.detailImg}>
-            <img src={imgUrl} alt={recipe.title} onError={e => { (e.target as HTMLImageElement).parentElement!.style.display = 'none' }} />
-          </div>
-        )}
+        <RecipeThumb url={imgUrl} alt={recipe.title} className={styles.detailImg} />
         <div className={styles.detailHeader}>
           <div className={styles.detailTitleRow}>
             <h2 className={styles.detailTitle}>{recipe.title}</h2>

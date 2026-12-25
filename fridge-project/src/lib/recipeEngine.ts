@@ -164,14 +164,14 @@ export function scoreRecipe(
   const reasons: string[] = []
   const high = matches.filter(m => m.status === 'have' && m.lotId && lots.find(l => l.id === m.lotId && (l.priorityLevel === 3 || l.priorityLevel === 4)))
   if (high.length > 0) {
-    const names = high.slice(0, 2).map(m => m.ingredient.name).join(', ')
+    const names = [...new Set(high.map(m => m.ingredient.name))].slice(0, 2).join(', ')
     reasons.push(`빨리 먹어야 할 재료: ${names}`)
   }
   if (missingCount > 0) {
-    const missingNames = matches
+    const missingNames = [...new Set(matches
       .filter(m => m.status === 'missing' && !m.ingredient.optional)
+      .map(m => m.ingredient.name))]
       .slice(0, 2)
-      .map(m => m.ingredient.name)
       .join(', ')
     reasons.push(`부족 재료 ${missingCount}개: ${missingNames}`)
   }
