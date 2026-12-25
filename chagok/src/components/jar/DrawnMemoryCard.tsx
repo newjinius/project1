@@ -72,7 +72,7 @@ export default function DrawnMemoryCard({ entry, onClose, onRedraw, timezone }: 
             {/* Close */}
             <button
               onClick={onClose}
-              className="absolute top-4 right-4 z-10 p-1.5 rounded-xl bg-soft-white/40 hover:bg-soft-white/70 transition-colors"
+              className="absolute top-4 right-4 z-20 p-1.5 rounded-xl bg-soft-white/40 hover:bg-soft-white/70 transition-colors"
               aria-label="닫기"
             >
               <X size={15} strokeWidth={1.5} className="text-ink-brown" />
