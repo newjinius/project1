@@ -33,6 +33,8 @@ import AddStockPage from './pages/AddStock'
 import EditStockPage from './pages/EditStock'
 import SettingsPage from './pages/Settings'
 import LoginPage from './pages/Login'
+import DemoPage from './pages/Demo'
+import DemoBanner from './components/DemoBanner'
 import UserRecipeFormPage from './pages/UserRecipeForm'
 import { runAutoPriorityUpgrade, runIngredientIdBackfill } from './hooks/useStockLots'
 import styles from './App.module.css'
@@ -97,7 +99,7 @@ function AppInner() {
 
   /* Check if migration should be offered on first login */
   useEffect(() => {
-    if (!user || migrationChecked) return
+    if (!user || user.is_anonymous || migrationChecked) return
     setMigrationChecked(true)
     ;(async () => {
       const { count: cloudCount } = await supabase
@@ -118,6 +120,7 @@ function AppInner() {
       <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100dvh' }}>
         <Routes>
           <Route path="/login" element={user ? <Navigate to="/" replace /> : <LoginPage />} />
+          <Route path="/demo" element={<DemoPage />} />
           <Route path="/" element={<HomePage />} />
           <Route path="/basket" element={<BasketPage />} />
           <Route path="/recipe" element={<RecipePage />} />
@@ -133,7 +136,8 @@ function AppInner() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
         <TabBar />
-        {showMigration && user && (
+        {user?.is_anonymous && <DemoBanner />}
+        {showMigration && user && !user.is_anonymous && (
           <MigrationModal userId={user.id} onDone={() => setShowMigration(false)} />
         )}
       </div>
