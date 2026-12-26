@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useNavigate, useLocation } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { db } from '../db'
 import { useStockLots, consumeStockLot, updateStockLot } from '../hooks/useStockLots'
 import { useBasketLotIds, addToBasket } from '../hooks/useBasket'
@@ -25,14 +25,18 @@ const TYPE_LABELS: Record<AllType, string> = {
 
 export default function RecipePage() {
   const navigate = useNavigate()
-  const location = useLocation()
   const [recipes, setRecipes] = useState<Recipe[] | null>(null)
   const [ingredientMap, setIngredientMap] = useState<Map<string, IngredientDef>>(new Map())
   const [loading, setLoading] = useState(true)
   // 냉털 탭 '요리 추천' CTA로 진입 시 해당 추천 유형으로 시작
-  const [activeType, setActiveType] = useState<AllType>(
-    () => ((location.state as { recommendType?: AllType } | null)?.recommendType) ?? 'basket',
-  )
+  // (HashRouter는 navigate state가 유실될 수 있어 sessionStorage 사용)
+  const [activeType, setActiveType] = useState<AllType>(() => {
+    try {
+      const rec = sessionStorage.getItem('fridge:recipeRec')
+      if (rec) { sessionStorage.removeItem('fridge:recipeRec'); return rec as AllType }
+    } catch { /* ignore */ }
+    return 'basket'
+  })
   const [selected, setSelected] = useState<RecipeMatch | null>(null)
   const [visibleCount, setVisibleCount] = useState(30)
   const [favoritesOnly, setFavoritesOnly] = useState(false)
@@ -67,12 +71,6 @@ export default function RecipePage() {
   const lots = useStockLots()
   const basketIds = useBasketLotIds()
   const basketLots = useMemo(() => lots.filter(l => basketIds.has(l.id)), [lots, basketIds])
-  // state 소비 후 뒤로가기 재적용 방지
-  useEffect(() => {
-    if ((location.state as { recommendType?: AllType } | null)?.recommendType) {
-      window.history.replaceState({}, '')
-    }
-  }, [location.state])
   const settings = useLiveQuery(() => db.settings.get(1))
   const userRecipes = useUserRecipes()
   const { favoriteIds, toggle: toggleFavorite } = useFavorites()

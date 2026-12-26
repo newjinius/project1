@@ -79,7 +79,9 @@ export default function BasketPage() {
   const handleDiscard = (lot: StockLot) => stockChange(lot, 'discard')
 
   function handleCookRecommend() {
-    navigate('/recipe', { state: { recommendType: 'basket' } })
+    // HashRouter는 navigate state가 유실될 수 있어 sessionStorage로 전달
+    try { sessionStorage.setItem('fridge:recipeRec', 'basket') } catch { /* ignore */ }
+    navigate('/recipe')
   }
 
   async function handleDragEnd(event: DragEndEvent) {
