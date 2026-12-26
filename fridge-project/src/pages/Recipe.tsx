@@ -92,11 +92,8 @@ export default function RecipePage() {
     })
   }, [])
 
-  // Auto-select type based on basket state
-  useEffect(() => {
-    if (basketIds.size > 0 && activeType === 'basket') return
-    if (basketIds.size === 0 && activeType === 'basket') setActiveType('priority')
-  }, [basketIds.size])
+  // (바구니 비었을 때 basket→priority 자동 전환 제거:
+  //  cloud 바구니 지연 로드 시 priority로 고착되고, 빈 상태는 basket 탭 안내가 담당)
 
   const defaultSettings: AppSettings = useMemo(() => ({
     id: 1,
