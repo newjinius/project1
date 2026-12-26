@@ -1,15 +1,27 @@
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db'
+import type { AppSettings } from '../db/types'
 import { exportData, downloadJSON, parseImportFile, applyImport, type ImportPreview } from '../utils/exportImport'
 import { useAuth } from '../contexts/AuthContext'
+import { cloudGetAutoPriority, cloudSetAutoPriority } from '../lib/cloudDb'
 import styles from './Settings.module.css'
 
 export default function SettingsPage() {
   const navigate = useNavigate()
   const { user, signOut } = useAuth()
-  const settings = useLiveQuery(() => db.settings.get(1))
+  const localSettings = useLiveQuery(
+    () => (user ? Promise.resolve<AppSettings | undefined>(undefined) : db.settings.get(1)),
+    [user],
+  )
+  // 로그인/데모(cloud) 시 cloud, 아니면 로컬 Dexie
+  const [cloudAutoPriority, setCloudAutoPriority] = useState<boolean | null>(null)
+  useEffect(() => {
+    if (!user) { setCloudAutoPriority(null); return }
+    cloudGetAutoPriority().then(setCloudAutoPriority).catch(() => setCloudAutoPriority(false))
+  }, [user?.id])
+  const autoPriorityEnabled = user ? (cloudAutoPriority ?? false) : (localSettings?.autoPriorityEnabled ?? false)
 
   const [preview, setPreview] = useState<ImportPreview | null>(null)
   const [applying, setApplying] = useState(false)
@@ -56,8 +68,13 @@ export default function SettingsPage() {
   }
 
   async function toggleAutoPriority() {
-    if (!settings) return
-    await db.settings.update(1, { autoPriorityEnabled: !settings.autoPriorityEnabled })
+    const next = !autoPriorityEnabled
+    if (user) {
+      setCloudAutoPriority(next) // 낙관적
+      await cloudSetAutoPriority(next)
+    } else {
+      await db.settings.update(1, { autoPriorityEnabled: next })
+    }
   }
 
   return (
@@ -78,9 +95,9 @@ export default function SettingsPage() {
               <div className={styles.rowDesc}>소비기한에 따라 소비우선등급 자동 올림 (수동 지정 우선)</div>
             </div>
             <div
-              className={`${styles.toggle} ${settings?.autoPriorityEnabled ? styles.toggleOn : ''}`}
+              className={`${styles.toggle} ${autoPriorityEnabled ? styles.toggleOn : ''}`}
               role="switch"
-              aria-checked={settings?.autoPriorityEnabled ?? false}
+              aria-checked={autoPriorityEnabled}
               tabIndex={0}
               onClick={toggleAutoPriority}
               onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleAutoPriority() } }}

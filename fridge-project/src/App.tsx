@@ -97,6 +97,12 @@ function AppInner() {
     runIngredientIdBackfill()
   }, [])
 
+  // 데모(익명) 모드: 하단 배너가 콘텐츠를 가리지 않도록 전역 여백 플래그
+  useEffect(() => {
+    document.body.classList.toggle('demo-mode', Boolean(user?.is_anonymous))
+    return () => document.body.classList.remove('demo-mode')
+  }, [user?.is_anonymous])
+
   /* Check if migration should be offered on first login */
   useEffect(() => {
     if (!user || user.is_anonymous || migrationChecked) return

@@ -284,7 +284,7 @@ export async function cloudGetStockLots(compartmentId?: string): Promise<StockLo
 }
 
 export async function cloudGetStockLot(id: string): Promise<StockLot | undefined> {
-  const { data } = await supabase.from('fridge_stock_lots').select('*').eq('id', id).single()
+  const { data } = await supabase.from('fridge_stock_lots').select('*').eq('id', id).maybeSingle()
   return data ? mapLot(data as Record<string, unknown>) : undefined
 }
 
@@ -419,7 +419,7 @@ export async function cloudChangePriority(id: string, level: PriorityLevel) {
 export async function cloudRunAutoPriorityUpgrade() {
   const user = await getUser()
   const { data: settings } = await supabase
-    .from('fridge_settings').select('auto_priority_enabled').eq('user_id', user.id).single()
+    .from('fridge_settings').select('auto_priority_enabled').eq('user_id', user.id).maybeSingle()
   if (!settings?.auto_priority_enabled) return
 
   const today = getToday()
@@ -500,6 +500,21 @@ export async function cloudSetFavorites(ids: string[]): Promise<void> {
   const user = await getUser()
   await supabase.from('fridge_settings')
     .upsert({ user_id: user.id, favorite_recipe_ids: ids }, { onConflict: 'user_id' })
+}
+
+// ── 자동 승급 설정 (fridge_settings.auto_priority_enabled) ───────────────────
+
+export async function cloudGetAutoPriority(): Promise<boolean> {
+  const user = await getUser()
+  const { data } = await supabase
+    .from('fridge_settings').select('auto_priority_enabled').eq('user_id', user.id).maybeSingle()
+  return Boolean(data?.auto_priority_enabled) // 신규(행 없음)=false
+}
+
+export async function cloudSetAutoPriority(enabled: boolean): Promise<void> {
+  const user = await getUser()
+  await supabase.from('fridge_settings')
+    .upsert({ user_id: user.id, auto_priority_enabled: enabled }, { onConflict: 'user_id' })
 }
 
 // ── User recipes (fridge_user_recipes) ──────────────────────────────────────

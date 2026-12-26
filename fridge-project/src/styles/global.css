@@ -104,6 +104,9 @@ button, [role="button"], input[type="checkbox"], input[type="radio"] {
   padding: var(--space-4);
 }
 
+/* 데모 모드: 하단 둘러보기 배너가 마지막 콘텐츠를 가리지 않도록 여백 */
+body.demo-mode .page-content { padding-bottom: calc(var(--space-4) + 44px); }
+
 /* Card */
 .card {
   background: var(--color-surface);

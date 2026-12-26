@@ -29,7 +29,10 @@ export default function RecipePage() {
   const [recipes, setRecipes] = useState<Recipe[] | null>(null)
   const [ingredientMap, setIngredientMap] = useState<Map<string, IngredientDef>>(new Map())
   const [loading, setLoading] = useState(true)
-  const [activeType, setActiveType] = useState<AllType>('basket')
+  // 냉털 탭 '요리 추천' CTA로 진입 시 해당 추천 유형으로 시작
+  const [activeType, setActiveType] = useState<AllType>(
+    () => ((location.state as { recommendType?: AllType } | null)?.recommendType) ?? 'basket',
+  )
   const [selected, setSelected] = useState<RecipeMatch | null>(null)
   const [visibleCount, setVisibleCount] = useState(30)
   const [favoritesOnly, setFavoritesOnly] = useState(false)
@@ -64,10 +67,11 @@ export default function RecipePage() {
   const lots = useStockLots()
   const basketIds = useBasketLotIds()
   const basketLots = useMemo(() => lots.filter(l => basketIds.has(l.id)), [lots, basketIds])
-  // 냉털 탭 '요리 추천' CTA로 진입 시 바구니 중심 추천으로
+  // state 소비 후 뒤로가기 재적용 방지
   useEffect(() => {
-    const rt = (location.state as { recommendType?: AllType } | null)?.recommendType
-    if (rt) { setActiveType(rt); window.history.replaceState({}, '') }
+    if ((location.state as { recommendType?: AllType } | null)?.recommendType) {
+      window.history.replaceState({}, '')
+    }
   }, [location.state])
   const settings = useLiveQuery(() => db.settings.get(1))
   const userRecipes = useUserRecipes()
