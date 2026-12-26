@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { addStockLot } from '../hooks/useStockLots'
-import { useStorages, useCompartments, useCategories } from '../hooks/useStorages'
+import { useStorages, useCompartments, useCategories, useHydrated } from '../hooks/useStorages'
 import IngredientAutocomplete from '../components/IngredientAutocomplete'
 import { findIngredientByName } from '../hooks/useIngredients'
 import type { IngredientDef } from '../db/types'
@@ -42,6 +42,9 @@ export default function AddStockPage() {
   const storages = useStorages()
   const compartments = useCompartments()
   const categories = useCategories()
+  const hydrated = useHydrated()
+  // 필수 데이터(저장고/칸) 로딩 완료 전엔 제출 비활성
+  const dataReady = hydrated && compartments.length > 0
 
   /* 보관 위치/카테고리 기본값 보정: 데이터 로드 후 URL 기본값이 유효하지 않으면 보완 */
   useEffect(() => {
@@ -317,8 +320,8 @@ export default function AddStockPage() {
 
         {error && <p className={styles.error}>{error}</p>}
 
-        <button className={styles.saveBtn} onClick={handleSave} disabled={saving}>
-          {saving ? '저장 중…' : '추가'}
+        <button className={styles.saveBtn} onClick={handleSave} disabled={saving || !dataReady}>
+          {saving ? '저장 중…' : !dataReady ? '불러오는 중…' : '추가'}
         </button>
       </div>
     </div>

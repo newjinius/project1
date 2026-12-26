@@ -31,6 +31,10 @@
   overflow-x: auto;
   padding: 0 16px 12px;
   scrollbar-width: none;
+  /* 우측 페이드로 가로 스크롤 가능함을 암시 */
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+  scroll-padding-right: 28px;
 }
 .chips::-webkit-scrollbar { display: none; }
 

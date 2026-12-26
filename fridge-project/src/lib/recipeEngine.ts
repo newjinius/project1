@@ -230,10 +230,13 @@ export function recommendRecipes(
   let candidates = scored
   switch (type) {
     case 'basket':
-      candidates = scored.filter(m => m.basketUsed > 0)
+      // 냉털 목적: 바구니 재료를 쓰고 + 보유율 0% 아닌 레시피만
+      candidates = scored.filter(m => m.basketUsed > 0 && m.matchRate > 0)
       break
     case 'priority': {
+      // 냉털 목적: 보유율 0% 제외 + 급한 재료(등급 3~4) 포함
       candidates = scored.filter(m => {
+        if (m.matchRate <= 0) return false
         return m.matches.some(match => {
           if (match.status !== 'have' || !match.lotId) return false
           const lot = lots.find(l => l.id === match.lotId)
@@ -274,7 +277,15 @@ export function recommendRecipes(
   }
 
   // Sort
-  if (type === 'fewMore') {
+  if (type === 'basket') {
+    // 바구니 활용수 → 보유율 → 부족 재료 적은 순 → 종합점수
+    candidates.sort((a, b) =>
+      b.basketUsed - a.basketUsed ||
+      b.matchRate - a.matchRate ||
+      a.missingCount - b.missingCount ||
+      b.score - a.score
+    )
+  } else if (type === 'fewMore') {
     candidates.sort((a, b) => a.missingCount - b.missingCount || b.score - a.score)
   } else if (type === 'priority') {
     candidates.sort((a, b) => {
