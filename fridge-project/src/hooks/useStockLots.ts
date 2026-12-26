@@ -10,7 +10,7 @@ import {
 import { useAuth } from '../contexts/AuthContext'
 import type { StockLot, PriorityLevel, StockStatus } from '../db/types'
 import { nanoid } from '../utils/nanoid'
-import { getToday } from '../utils/date'
+import { getDaysRemaining } from '../utils/date'
 import { findIngredientByName } from './useIngredients'
 
 export function useStockLots(compartmentId?: string): StockLot[] {
@@ -194,7 +194,6 @@ export async function runAutoPriorityUpgrade() {
 
   const settings = await db.settings.get(1)
   if (!settings?.autoPriorityEnabled) return
-  const today = getToday()
   const lots = await db.stockLots
     .where('status').equals('active')
     .and(l => l.dateValue !== null && l.prioritySource !== 'manual')
@@ -202,7 +201,7 @@ export async function runAutoPriorityUpgrade() {
   const updates: Array<{ id: string; priorityLevel: PriorityLevel }> = []
   for (const lot of lots) {
     if (!lot.dateValue || !lot.priorityLevel) continue
-    const r = Math.floor((new Date(lot.dateValue).getTime() - today.getTime()) / 86400000)
+    const r = getDaysRemaining(lot.dateValue)
     let rulePriority: PriorityLevel | null = null
     if (r >= 0 && r <= 2) rulePriority = 4
     else if (r >= 3 && r <= 7) rulePriority = 3
@@ -248,7 +247,7 @@ export async function runIngredientIdBackfill() {
 
 function deriveDefaultPriority(params: AddLotParams): PriorityLevel | null {
   if (params.dateValue) {
-    const r = Math.floor((new Date(params.dateValue).getTime() - Date.now()) / 86400000)
+    const r = getDaysRemaining(params.dateValue)
     if (r >= 0 && r <= 2) return 4
     if (r >= 3 && r <= 7) return 3
     if (r >= 8 && r <= 14) return 2

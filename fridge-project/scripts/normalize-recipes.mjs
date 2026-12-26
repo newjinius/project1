@@ -87,6 +87,34 @@ function splitTopComma(s) {
   return out.map(x => x.trim()).filter(Boolean)
 }
 
+// 괄호 균형 판정: 여는/닫는 괄호 수 일치 여부
+function parensBalanced(s) {
+  let depth = 0
+  for (const ch of s) {
+    if (ch === '(') depth++
+    else if (ch === ')') { depth--; if (depth < 0) return false }
+  }
+  return depth === 0
+}
+
+// 재료 줄 분리: 괄호 균형이면 괄호 인식 분리, 불균형(원본 오타)이면 단순 콤마 분리 fallback.
+// 예: "바지락(모시조개( 200g(30개), 양파 15g(2*4cm), ..." — 두번째 '('가 ')' 오타라
+// 괄호 depth가 0으로 안 떨어져 전체가 1덩어리로 먹히는 문제 방어.
+function splitIngredientLine(line) {
+  if (parensBalanced(line)) return splitTopComma(line)
+  return line.split(/[,、]\s*/).map(x => x.trim()).filter(Boolean)
+}
+
+// 재료명 정리: 불균형/트레일링 괄호 제거 후 베이스 이름. "바지락(모시조개(" → "바지락"
+function cleanName(name) {
+  let n = name.trim()
+  // 트레일링 여는 괄호 제거: "바지락(모시조개(" → "바지락(모시조개"
+  n = n.replace(/\(+\s*$/, '').trim()
+  // 괄호 불균형이면 첫 '(' 이후 통째로 제거(동의어/설명 표기로 간주) → 베이스 이름
+  if (!parensBalanced(n)) n = n.replace(/\(.*$/, '').trim()
+  return n
+}
+
 function groupNameOrUndef(g, title) {
   const t = (g ?? '').trim()
   return (t && norm(t) !== norm(title)) ? t : undefined
@@ -134,10 +162,17 @@ function pushItem(ingredients, rawItem, currentGroup, recipeTitle) {
   if (!item) return
   const parsed = splitAmountFromName(item)
   if (!parsed || !parsed.name) return
-  const name = parsed.name.trim()
+  const name = cleanName(parsed.name)
   if (!name || name.length > 20) return
   if (isMetaName(name)) return
-  const ingredientId = matchIngredient(name)
+  // 순수 수량/단위만 남은 토큰 제외 ("12g", "1/2개", "200ml" 등 — 재료명 아님)
+  if (/^[\d./]+\s*(g|kg|ml|l|개|쪽|컵|큰술|작은술|스푼|줌|장|봉|포기|모|마리|cc|t|ts|T)?$/i.test(name)) return
+  // 매칭: 베이스 이름 우선, 실패 시 원본 괄호 안 동의어로도 시도 ("바지락(모시조개)")
+  let ingredientId = matchIngredient(name)
+  if (!ingredientId) {
+    const paren = parsed.name.match(/\(([^()]+)\)/)
+    if (paren) ingredientId = matchIngredient(paren[1].trim())
+  }
   const group = groupNameOrUndef(currentGroup, recipeTitle)
   ingredients.push({
     raw: item,
@@ -173,7 +208,7 @@ function parseMfdsIngredients(partsText, recipeTitle) {
       currentGroup = groupNameOrUndef(bracket[1], recipeTitle)
       const rest = bracket[2].trim()
       if (!rest) continue // 브래킷만 있는 헤더
-      for (const it of splitTopComma(rest)) pushItem(ingredients, it, currentGroup, recipeTitle)
+      for (const it of splitIngredientLine(rest)) pushItem(ingredients, it, currentGroup, recipeTitle)
       continue
     }
 
@@ -183,7 +218,7 @@ function parseMfdsIngredients(partsText, recipeTitle) {
       currentGroup = groupNameOrUndef(colon[1].trim(), recipeTitle)
       const rest = colon[2].trim()
       if (!rest) continue
-      for (const it of splitTopComma(rest)) pushItem(ingredients, it, currentGroup, recipeTitle)
+      for (const it of splitIngredientLine(rest)) pushItem(ingredients, it, currentGroup, recipeTitle)
       continue
     }
 
@@ -194,7 +229,7 @@ function parseMfdsIngredients(partsText, recipeTitle) {
     }
 
     // 일반 재료 줄 (괄호 인식 콤마 분리)
-    for (const it of splitTopComma(line)) pushItem(ingredients, it, currentGroup, recipeTitle)
+    for (const it of splitIngredientLine(line)) pushItem(ingredients, it, currentGroup, recipeTitle)
   }
 
   return ingredients

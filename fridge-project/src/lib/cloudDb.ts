@@ -5,7 +5,7 @@
  */
 import { supabase } from './supabase'
 import { nanoid } from '../utils/nanoid'
-import { getToday } from '../utils/date'
+import { getDaysRemaining } from '../utils/date'
 import type {
   Storage, Compartment, Category, StockLot, BasketEntry, StockEvent, EventType, UserRecipe,
   StorageType, CompartmentMode, PriorityLevel, StockStatus,
@@ -327,7 +327,7 @@ type AddLotParams = Pick<StockLot,
 
 function deriveDefaultPriority(params: AddLotParams): PriorityLevel | null {
   if (params.dateValue) {
-    const r = Math.floor((new Date(params.dateValue).getTime() - Date.now()) / 86400000)
+    const r = getDaysRemaining(params.dateValue)
     if (r >= 0 && r <= 2) return 4
     if (r >= 3 && r <= 7) return 3
     if (r >= 8 && r <= 14) return 2
@@ -422,7 +422,6 @@ export async function cloudRunAutoPriorityUpgrade() {
     .from('fridge_settings').select('auto_priority_enabled').eq('user_id', user.id).maybeSingle()
   if (!settings?.auto_priority_enabled) return
 
-  const today = getToday()
   const { data: lots } = await supabase
     .from('fridge_stock_lots').select('*')
     .eq('user_id', user.id).eq('status', 'active').not('date_value', 'is', null).neq('priority_source', 'manual')
@@ -431,7 +430,7 @@ export async function cloudRunAutoPriorityUpgrade() {
   for (const row of lots) {
     const lot = mapLot(row as Record<string, unknown>)
     if (!lot.dateValue) continue
-    const r = Math.floor((new Date(lot.dateValue).getTime() - today.getTime()) / 86400000)
+    const r = getDaysRemaining(lot.dateValue)
     let rulePriority: PriorityLevel | null = null
     if (r >= 0 && r <= 2) rulePriority = 4
     else if (r >= 3 && r <= 7) rulePriority = 3

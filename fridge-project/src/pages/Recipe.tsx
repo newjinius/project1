@@ -638,9 +638,9 @@ function RecipeDetail({ match, lots, isFavorite, onToggleFavorite, onClose, onCo
   const imgUrl = recipe.imageUrl?.replace('http://', 'https://')
   const { panelRef, handleRef, handleClick } = useDragToClose(onClose)
   const [cookOpen, setCookOpen] = useState(false)
-  const actionableCount = matches.filter(m =>
-    (m.status === 'have' || m.status === 'substitute') && !!m.lotId
-  ).length
+  const actionableCount = new Set(
+    matches.filter(m => (m.status === 'have' || m.status === 'substitute') && !!m.lotId).map(m => m.lotId)
+  ).size
 
   return (
     <div className={styles.overlay} onClick={onClose}>
@@ -731,13 +731,24 @@ function IngredientGroupList({ matches, lots }: {
   const sections: Array<{ group: string | undefined; items: RecipeMatch['matches'] }> = []
   const seen = new Map<string, RecipeMatch['matches']>()
 
+  // 섹션(그룹)별로 모으되, 같은 종류(ingredientId/이름) 중복은 1줄로 병합 — 수량은 나열(별도 표시)
   for (const m of matches) {
     const key = m.ingredient.group ?? ''
     if (!seen.has(key)) {
       seen.set(key, [])
       sections.push({ group: m.ingredient.group, items: seen.get(key)! })
     }
-    seen.get(key)!.push(m)
+    const list = seen.get(key)!
+    const ingKey = m.ingredient.ingredientId ?? `n:${m.ingredient.name.replace(/\s+/g, '').toLowerCase()}`
+    const dup = list.find(x => (x.ingredient.ingredientId ?? `n:${x.ingredient.name.replace(/\s+/g, '').toLowerCase()}`) === ingKey)
+    if (dup) {
+      // 수량 병합: 둘 다 있으면 " + "로 나열
+      const a = dup.ingredient.amountText, b = m.ingredient.amountText
+      if (b && a && !a.includes(b)) dup.ingredient = { ...dup.ingredient, amountText: `${a} + ${b}` }
+      else if (b && !a) dup.ingredient = { ...dup.ingredient, amountText: b }
+    } else {
+      list.push({ ...m, ingredient: { ...m.ingredient } })
+    }
   }
 
   if (sections.length <= 1) {
@@ -822,9 +833,14 @@ function CookCompleteModal({ match, lots, onClose, onDone }: {
 }) {
   const { panelRef, handleRef, handleClick } = useDragToClose(onClose)
 
-  const actionable = match.matches.filter(m =>
-    (m.status === 'have' || m.status === 'substitute') && !!m.lotId
-  )
+  // 같은 재고(lotId)가 레시피에 2번 등장해도 1번만 차감 — lotId 기준 유니크
+  const seenLotIds = new Set<string>()
+  const actionable = match.matches.filter(m => {
+    if ((m.status !== 'have' && m.status !== 'substitute') || !m.lotId) return false
+    if (seenLotIds.has(m.lotId)) return false
+    seenLotIds.add(m.lotId)
+    return true
+  })
 
   const [items, setItems] = useState<CookItem[]>(() =>
     actionable.map(m => {

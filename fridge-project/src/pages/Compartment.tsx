@@ -18,7 +18,7 @@ import {
 import { addToBasket, removeFromBasket, reorderBasket, clearAllBasket, useBasketLotIds, useBasketEntries, useBasketLots } from '../hooks/useBasket'
 import { useCategories, useStorages, useCompartments } from '../hooks/useStorages'
 import type { StockLot, PriorityLevel } from '../db/types'
-import { formatDate, formatDaysRemaining, formatRegisteredAt } from '../utils/date'
+import { formatDate, formatDaysRemaining, formatRegisteredAt, getDaysRemaining, formatDday } from '../utils/date'
 import { BasketIllustration, type BasketItem } from '../components/basket/BasketIllustration'
 import { useDragToClose } from '../hooks/useDragToClose'
 import styles from './Compartment.module.css'
@@ -713,11 +713,9 @@ function SortableLotChip({ lot, inBasket, onAction }: {
   }
 
   // 기한이 실제 입력되어 있고 임박(≤3일)·경과한 경우에만 작은 D-day 표시
-  const dday = lot.dateValue
-    ? Math.floor((new Date(lot.dateValue).getTime() - Date.now()) / 86400000)
-    : null
+  const dday = lot.dateValue ? getDaysRemaining(lot.dateValue) : null
   const showDday = dday !== null && dday <= 3
-  const ddayLabel = dday === null ? '' : dday < 0 ? `D+${-dday}` : dday === 0 ? 'D-day' : `D-${dday}`
+  const ddayLabel = lot.dateValue ? formatDday(lot.dateValue) : ''
 
   return (
     <div
@@ -959,7 +957,7 @@ function DeadlineView({ lots, basketIds, onAction }: {
 }) {
   const withDate = lots
     .filter(l => l.dateKind && l.dateValue)
-    .map(l => ({ lot: l, daysLeft: Math.floor((new Date(l.dateValue!).getTime() - Date.now()) / 86400000) }))
+    .map(l => ({ lot: l, daysLeft: getDaysRemaining(l.dateValue!) }))
     .sort((a, b) => a.daysLeft - b.daysLeft)
 
   if (withDate.length === 0) {
@@ -1003,9 +1001,7 @@ function LotRow({ lot, inBasket, onAction, isInventoryOnly = false }: {
   const dateLabel = hasDate && lot.dateValue
     ? `${lot.dateKind === 'useBy' ? '소비' : '유통'} ${formatDate(lot.dateValue)} (${formatDaysRemaining(lot.dateValue)})`
     : ''
-  const daysLeft = lot.dateValue
-    ? Math.floor((new Date(lot.dateValue).getTime() - Date.now()) / 86400000)
-    : null
+  const daysLeft = lot.dateValue ? getDaysRemaining(lot.dateValue) : null
 
   const isSafetyNeeded = lot.safetyCheck === 'needed'
   const isExpiredBest = hasDate && lot.dateKind === 'bestBefore' && daysLeft !== null && daysLeft < 0

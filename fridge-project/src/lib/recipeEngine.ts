@@ -49,11 +49,6 @@ export function scoreRecipe(
 
   const matches: IngredientMatch[] = []
 
-  // Filter out garnish/seasoning for scoring (but still match them)
-  const scoringIngredients = recipe.ingredients.filter(
-    ing => ing.role !== 'garnish'
-  )
-
   let haveCount = 0
   let substituteSemiCount = 0
   let missingCount = 0
@@ -61,11 +56,25 @@ export function scoreRecipe(
   let prioritySum = 0
   let priorityCount = 0
 
+  // 정규화 종류 기준 집계: 동일 재료가 레시피에 2번 등장해도 1종으로 집계(중복 방지)
+  const ingKey = (ing: RecipeIngredient) =>
+    ing.ingredientId ?? `n:${ing.name.replace(/\s+/g, '').toLowerCase()}`
+  const countedKeys = new Set<string>()   // 보유율/부족/보유수 집계용
+  const countedBasketLots = new Set<string>() // 바구니 lot 중복 집계 방지
+  const scoringKeys = new Set<string>()   // 분모(종류 수) — garnish 제외
+
   for (const ing of recipe.ingredients) {
+    const key = ingKey(ing)
+    const isScoring = ing.role !== 'garnish'
+    if (isScoring) scoringKeys.add(key)
+    // 이 종류를 집계 카운트에 반영할지(첫 등장 + scoring 대상)
+    const firstCount = isScoring && !countedKeys.has(key)
+
     // Check allergens/excluded
     if (ing.ingredientId) {
       if (allergenSet.has(ing.ingredientId) || excludedSet.has(ing.ingredientId)) {
         matches.push({ ingredient: ing, status: 'missing' })
+        if (firstCount && !ing.optional) { missingCount++; countedKeys.add(key) }
         continue
       }
     }
@@ -74,17 +83,15 @@ export function scoreRecipe(
     const def = ing.ingredientId ? ingredientMap.get(ing.ingredientId) : undefined
     if (def?.alwaysAvailable) {
       matches.push({ ingredient: ing, status: 'always' })
-      if (ing.role !== 'garnish') haveCount++
+      if (firstCount) { haveCount++; countedKeys.add(key) }
       continue
     }
 
     // Check staple ingredients
-    if (ing.ingredientId && (stapleSet.has(ing.ingredientId) || def?.stapleCandidate)) {
-      if (stapleSet.has(ing.ingredientId)) {
-        matches.push({ ingredient: ing, status: 'staple' })
-        if (ing.role !== 'garnish') haveCount++
-        continue
-      }
+    if (ing.ingredientId && stapleSet.has(ing.ingredientId)) {
+      matches.push({ ingredient: ing, status: 'staple' })
+      if (firstCount) { haveCount++; countedKeys.add(key) }
+      continue
     }
 
     // Check direct stock match
@@ -97,11 +104,15 @@ export function scoreRecipe(
     if (usableLots.length > 0) {
       const bestLot = usableLots.sort((a, b) => (b.priorityLevel ?? 0) - (a.priorityLevel ?? 0))[0]
       matches.push({ ingredient: ing, status: 'have', lotId: bestLot.id })
-      if (ing.role !== 'garnish') {
+      if (firstCount) {
         haveCount++
+        countedKeys.add(key)
         if (!seasoningLike) {
-          // Check if in basket
-          if (basketLotIds.has(bestLot.id)) basketUsed++
+          // Check if in basket (같은 lot 중복 집계 방지)
+          if (basketLotIds.has(bestLot.id) && !countedBasketLots.has(bestLot.id)) {
+            basketUsed++
+            countedBasketLots.add(bestLot.id)
+          }
           // Priority score
           if (bestLot.priorityLevel) {
             prioritySum += (bestLot.priorityLevel - 1) / 3
@@ -121,7 +132,7 @@ export function scoreRecipe(
         if (subLots.length > 0) {
           const bestLot = subLots[0]
           matches.push({ ingredient: ing, status: 'substitute', lotId: bestLot.id, substituteFor: subId })
-          if (ing.role !== 'garnish') substituteSemiCount += 0.5
+          if (firstCount) { substituteSemiCount += 0.5; countedKeys.add(key) }
           foundSubstitute = true
           break
         }
@@ -130,11 +141,11 @@ export function scoreRecipe(
 
     if (!foundSubstitute) {
       matches.push({ ingredient: ing, status: 'missing' })
-      if (ing.role !== 'garnish' && !ing.optional) missingCount++
+      if (firstCount && !ing.optional) { missingCount++; countedKeys.add(key) }
     }
   }
 
-  const total = scoringIngredients.length
+  const total = scoringKeys.size
   const matchRate = total > 0 ? (haveCount + substituteSemiCount) / total : 0
 
   // Basket score: 내 바구니에서 얼마나 소진하는가 (절대량 기준)
