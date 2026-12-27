@@ -4,6 +4,7 @@ import { getUserRecipe, saveUserRecipe, deleteUserRecipe } from '../hooks/useUse
 import { nanoid } from '../utils/nanoid'
 import { findIngredientByName } from '../hooks/useIngredients'
 import type { UserRecipe, RecipeIngredient, RecipeStep } from '../db/types'
+import UiIcon from '../components/UiIcon'
 import styles from './UserRecipeForm.module.css'
 
 interface IngRow { name: string; amount: string }
@@ -170,7 +171,7 @@ export default function UserRecipeFormPage() {
   return (
     <div className="page">
       <header className="page-header">
-        <button className={styles.backBtn} onClick={() => navigate('/recipe')} aria-label="뒤로">←</button>
+        <button className={styles.backBtn} onClick={() => navigate('/recipe')} aria-label="뒤로"><UiIcon name="back" size={20} /></button>
         <h1 className={styles.pageTitle}>{isEdit ? '레시피 수정' : '레시피 등록'}</h1>
         {isEdit && (
           <button className={styles.deleteBtn} onClick={handleDelete}>삭제</button>

@@ -6,6 +6,7 @@ import type { AppSettings } from '../db/types'
 import { exportData, downloadJSON, parseImportFile, applyImport, type ImportPreview } from '../utils/exportImport'
 import { useAuth } from '../contexts/AuthContext'
 import { cloudGetAutoPriority, cloudSetAutoPriority } from '../lib/cloudDb'
+import UiIcon from '../components/UiIcon'
 import styles from './Settings.module.css'
 
 export default function SettingsPage() {
@@ -80,7 +81,7 @@ export default function SettingsPage() {
   return (
     <div className={`page ${styles.page}`}>
       <header className="page-header">
-        <button onClick={() => navigate(-1)} className={styles.backBtn} aria-label="뒤로">←</button>
+        <button onClick={() => navigate(-1)} className={styles.backBtn} aria-label="뒤로"><UiIcon name="back" size={20} /></button>
         <h1 className={styles.pageTitle}>설정</h1>
       </header>
 

@@ -8,6 +8,7 @@ import {
 } from '../hooks/useStorages'
 import type { StorageType, CompartmentMode } from '../db/types'
 import StorageIllustration from '../components/storage/StorageIllustration'
+import UiIcon from '../components/UiIcon'
 import styles from './StorageSettings.module.css'
 
 interface LayoutPreset {
@@ -186,7 +187,7 @@ export default function StorageSettingsPage() {
   return (
     <div className={`page ${styles.page}`}>
       <header className="page-header">
-        <button onClick={() => navigate(-1)} className={styles.backBtn} aria-label="뒤로">←</button>
+        <button onClick={() => navigate(-1)} className={styles.backBtn} aria-label="뒤로"><UiIcon name="back" size={20} /></button>
         <h1 className={styles.pageTitle}>{isEdit ? '저장고 편집' : '저장고 추가'}</h1>
       </header>
 
@@ -305,7 +306,7 @@ export default function StorageSettingsPage() {
                   onClick={() => removeCompartment(i)}
                   aria-label="칸 제거"
                   disabled={compartments.length === 1}
-                >✕</button>
+                ><UiIcon name="close" size={16} /></button>
               </div>
             ))}
           </div>

@@ -10,6 +10,7 @@ import { findIngredientByName } from '../hooks/useIngredients'
 import { useDragToClose } from '../hooks/useDragToClose'
 import type { Recipe, IngredientDef, AppSettings, StockLot } from '../db/types'
 import IngredientIcon from '../components/IngredientIcon'
+import UiIcon from '../components/UiIcon'
 import styles from './Recipe.module.css'
 
 type AllType = RecommendType | 'mine'
@@ -248,7 +249,7 @@ export default function RecipePage() {
             onClick={() => setFilterOpen(true)}
             title="필터"
           >
-            ⚙ 필터{activeFilterCount > 0 && <span className={styles.filterBadge}>{activeFilterCount}</span>}
+            <UiIcon name="filter" size={15} /> 필터{activeFilterCount > 0 && <span className={styles.filterBadge}>{activeFilterCount}</span>}
           </button>
           <button className={styles.aiBtn} onClick={() => setAiPromptOpen(true)} title="AI 프롬프트 생성">
             AI
@@ -587,7 +588,7 @@ function RecipeCard({ match, isFavorite, onToggleFavorite, onClick, onEdit }: {
           onClick={e => { e.stopPropagation(); onEdit() }}
           aria-label="레시피 편집"
         >
-          ✏️
+          <UiIcon name="edit" size={16} />
         </button>
       )}
       {onToggleFavorite && (

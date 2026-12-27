@@ -13,6 +13,7 @@ import { useBasketEntries, useBasketLots, removeFromBasket, reorderBasket } from
 import { consumeStockLot, discardStockLot } from '../hooks/useStockLots'
 import { useCompartments, useHydrated } from '../hooks/useStorages'
 import { BasketIllustration, type BasketItem } from '../components/basket/BasketIllustration'
+import UiIcon from '../components/UiIcon'
 import type { StockLot, Compartment, PriorityLevel } from '../db/types'
 import styles from './Basket.module.css'
 
@@ -210,21 +211,21 @@ function SortableBasketItem({ lot, compartment, onRemove, onConsume, onDiscard }
 
       {/* 주요 액션: 소비 완료(세이지 라인 버튼) */}
       <button className={styles.consumeLine} onClick={onConsume} aria-label={`${lot.displayName} 소비 완료`}>
-        소비 완료
+        <UiIcon name="consume" size={15} /> 소비 완료
       </button>
 
       {/* 더보기: 빼기 / 폐기 */}
       <div className={styles.moreWrap}>
-        <button className={styles.moreBtn} onClick={() => setMenuOpen(v => !v)} aria-label="더보기" aria-expanded={menuOpen}>⋯</button>
+        <button className={styles.moreBtn} onClick={() => setMenuOpen(v => !v)} aria-label="더보기" aria-expanded={menuOpen}><UiIcon name="more-vertical" size={18} /></button>
         {menuOpen && (
           <>
             <div className={styles.menuBackdrop} onClick={() => setMenuOpen(false)} />
             <div className={styles.menu} role="menu">
               <button className={styles.menuItem} role="menuitem" onClick={() => { setMenuOpen(false); onRemove() }}>
-                🧺 바구니에서 빼기
+                <UiIcon name="remove" size={16} /> 바구니에서 빼기
               </button>
               <button className={`${styles.menuItem} ${styles.menuDanger}`} role="menuitem" onClick={() => { setMenuOpen(false); onDiscard() }}>
-                🗑️ 폐기
+                <UiIcon name="discard" size={16} /> 폐기
               </button>
             </div>
           </>

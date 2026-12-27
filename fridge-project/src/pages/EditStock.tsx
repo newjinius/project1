@@ -6,6 +6,7 @@ import { useStorages, useCompartments, useCategories } from '../hooks/useStorage
 import IngredientAutocomplete from '../components/IngredientAutocomplete'
 import IconPicker from '../components/IconPicker'
 import IngredientIcon from '../components/IngredientIcon'
+import UiIcon from '../components/UiIcon'
 import { findIngredientByName } from '../hooks/useIngredients'
 import type { IngredientDef, DateKind, StockState, QuantityMode, CompartmentMode } from '../db/types'
 import styles from './AddStock.module.css'
@@ -109,7 +110,7 @@ export default function EditStockPage() {
     return (
       <div className="page">
         <header className="page-header">
-          <button onClick={() => navigate(-1)} className={styles.backBtn} aria-label="뒤로">←</button>
+          <button onClick={() => navigate(-1)} className={styles.backBtn} aria-label="뒤로"><UiIcon name="back" size={20} /></button>
           <h1 className={styles.pageTitle}>재료 편집</h1>
         </header>
         <p style={{ padding: 16, color: 'var(--color-text-secondary)' }}>재료를 찾을 수 없습니다.</p>
@@ -120,7 +121,7 @@ export default function EditStockPage() {
   return (
     <div className={`page ${styles.page}`}>
       <header className="page-header">
-        <button onClick={() => navigate(-1)} className={styles.backBtn} aria-label="뒤로">←</button>
+        <button onClick={() => navigate(-1)} className={styles.backBtn} aria-label="뒤로"><UiIcon name="back" size={20} /></button>
         <h1 className={styles.pageTitle}>재료 편집</h1>
       </header>
 

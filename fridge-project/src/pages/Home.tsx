@@ -1,6 +1,5 @@
 import { useRef, useState, useEffect, useLayoutEffect } from 'react'
 import { FELT_BASE } from '../lib/feltAssets'
-import icSetting from '../assets/ic-setting2.png'
 
 const windowImg = `${FELT_BASE}/backgrounds/window.png`
 import { Link, useNavigate, useLocation } from 'react-router-dom'
@@ -10,6 +9,7 @@ import { useStorages, useCompartments, useHydrated } from '../hooks/useStorages'
 import { useStockLots } from '../hooks/useStockLots'
 import StorageIllustration, { type CompartmentInfo } from '../components/storage/StorageIllustration'
 import { BasketIllustration, type BasketItem } from '../components/basket/BasketIllustration'
+import UiIcon from '../components/UiIcon'
 import { useBasketEntries, useBasketLots } from '../hooks/useBasket'
 import type { Storage, Compartment, StockLot } from '../db/types'
 import styles from './Home.module.css'
@@ -145,9 +145,9 @@ export default function HomePage() {
           </p>
         </div>
         <div className={styles.headerActions}>
-          <button className={styles.paletteBtn} onClick={() => setThemeOpen(v => !v)} aria-label="테마 색상 변경">🎨</button>
+          <button className={styles.paletteBtn} onClick={() => setThemeOpen(v => !v)} aria-label="테마 색상 변경"><UiIcon name="palette" size={22} /></button>
           <div className={styles.menuWrap}>
-            <button className={styles.moreBtn} onClick={() => setMenuOpen(v => !v)} aria-label="저장고 메뉴" aria-expanded={menuOpen}>⋯</button>
+            <button className={styles.moreBtn} onClick={() => setMenuOpen(v => !v)} aria-label="저장고 메뉴" aria-expanded={menuOpen}><UiIcon name="more-horizontal" size={22} /></button>
             {menuOpen && (
               <>
                 <div className={styles.menuBackdrop} onClick={() => setMenuOpen(false)} />
@@ -163,7 +163,7 @@ export default function HomePage() {
             )}
           </div>
           <Link to="/settings" className={styles.settingsBtn} aria-label="설정">
-            <img src={icSetting} alt="" aria-hidden="true" className={styles.settingsIcon} />
+            <UiIcon name="settings" size={22} />
           </Link>
         </div>
       </header>

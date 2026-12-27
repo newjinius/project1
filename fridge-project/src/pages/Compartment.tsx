@@ -21,6 +21,7 @@ import type { StockLot, PriorityLevel } from '../db/types'
 import { formatDate, formatDaysRemaining, formatRegisteredAt, getDaysRemaining, formatDday } from '../utils/date'
 import { BasketIllustration, type BasketItem } from '../components/basket/BasketIllustration'
 import IngredientIcon from '../components/IngredientIcon'
+import UiIcon from '../components/UiIcon'
 import { useDragToClose } from '../hooks/useDragToClose'
 import styles from './Compartment.module.css'
 
@@ -264,7 +265,7 @@ export default function CompartmentPage() {
   return (
     <div className={`page ${styles.page}`}>
       <header className="page-header">
-        <button onClick={() => navigate('/')} className={styles.backBtn} aria-label="홈으로">←</button>
+        <button onClick={() => navigate('/')} className={styles.backBtn} aria-label="홈으로"><UiIcon name="back" size={20} /></button>
         <div>
           <div className={styles.storageName}>{storage?.name}</div>
           <h1 className={styles.compName}>
@@ -429,7 +430,7 @@ export default function CompartmentPage() {
                 className={styles.sheetEditBtn}
                 onClick={() => setActionLot(null)}
                 aria-label="편집"
-              >✏️ 수정</Link>
+              ><UiIcon name="edit" size={15} /> 수정</Link>
             </div>
 
             {inventoryOnlyCatIds.has(actionLot.categoryId) ? (
@@ -468,10 +469,10 @@ export default function CompartmentPage() {
             {/* Consume / discard row */}
             <div className={styles.sheetActionRow}>
               <button className={`${styles.sheetActionBtn} ${styles.sheetActionConsume}`} onClick={() => handleConsume(actionLot)}>
-                소비
+                <UiIcon name="consume" size={16} /> 소비
               </button>
               <button className={`${styles.sheetActionBtn} ${styles.sheetActionDiscard}`} onClick={() => handleDiscard(actionLot)}>
-                폐기
+                <UiIcon name="discard" size={16} /> 폐기
               </button>
             </div>
 
@@ -1101,7 +1102,7 @@ function LotRow({ lot, inBasket, onAction, isInventoryOnly = false }: {
       onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') onAction() }}
     >
       {isSafetyNeeded && (
-        <div className={styles.safetyBanner}>⚠️ 소비기한 경과 — 상태 확인 필요</div>
+        <div className={styles.safetyBanner}><UiIcon name="warning" size={14} /> 소비기한 경과 — 상태 확인 필요</div>
       )}
       {isExpiredBest && !isSafetyNeeded && (
         <div className={styles.bestBeforeBadge}>유통기한 지남</div>

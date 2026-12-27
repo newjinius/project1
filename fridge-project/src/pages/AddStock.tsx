@@ -8,6 +8,7 @@ import IngredientIcon from '../components/IngredientIcon'
 import { findIngredientByName } from '../hooks/useIngredients'
 import type { IngredientDef } from '../db/types'
 import type { DateKind, StockState, QuantityMode, CompartmentMode } from '../db/types'
+import UiIcon from '../components/UiIcon'
 import styles from './AddStock.module.css'
 
 const MODE_ICON: Record<CompartmentMode, string> = {
@@ -135,7 +136,7 @@ export default function AddStockPage() {
   return (
     <div className={`page ${styles.page}`}>
       <header className="page-header">
-        <button onClick={() => navigate(-1)} className={styles.backBtn} aria-label="뒤로">←</button>
+        <button onClick={() => navigate(-1)} className={styles.backBtn} aria-label="뒤로"><UiIcon name="back" size={20} /></button>
         <h1 className={styles.pageTitle}>재료 추가</h1>
       </header>
 

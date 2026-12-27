@@ -8,6 +8,7 @@ import { SortableContext, useSortable, arrayMove, verticalListSortingStrategy } 
 import { CSS } from '@dnd-kit/utilities'
 import { useStorages, reorderStorages } from '../hooks/useStorages'
 import type { Storage } from '../db/types'
+import UiIcon from '../components/UiIcon'
 import styles from './StorageManage.module.css'
 
 /** 저장고 관리 — 순서 변경(DnD) + 편집 진입 + 추가. 순서만 바꾸고 재료/ID/칸/바구니 불변. */
@@ -53,7 +54,7 @@ export default function StorageManagePage() {
   return (
     <div className={`page ${styles.page}`}>
       <header className="page-header">
-        <button onClick={() => navigate('/')} className={styles.backBtn} aria-label="취소">←</button>
+        <button onClick={() => navigate('/')} className={styles.backBtn} aria-label="취소"><UiIcon name="back" size={20} /></button>
         <h1 className={styles.title}>저장고 관리</h1>
         <button className={styles.doneBtn} onClick={handleDone} disabled={saving}>
           {saving ? '저장 중…' : '완료'}
@@ -98,7 +99,7 @@ function ManageRow({ storage }: { storage: Storage }) {
         <span className={styles.swatch} style={{ background: storage.color }} aria-hidden="true" />
         <span className={styles.rowName}>{storage.name}</span>
         <span className={styles.rowType}>{TYPE_LABEL[storage.type] ?? storage.type}</span>
-        <span className={styles.rowEdit}>✏️</span>
+        <span className={styles.rowEdit}><UiIcon name="edit" size={15} /></span>
       </button>
     </div>
   )
