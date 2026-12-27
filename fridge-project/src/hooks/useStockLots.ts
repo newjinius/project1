@@ -13,25 +13,44 @@ import { nanoid } from '../utils/nanoid'
 import { getDaysRemaining } from '../utils/date'
 import { findIngredientByName } from './useIngredients'
 
+// cloud 재고 목록 캐시(compartmentId별) + 변경 구독자.
+// 재마운트 시 이전 데이터 즉시 표시(빈 화면 깜빡임 방지) + mutation 후 전 구독자 즉시 갱신.
+const lotsListCache = new Map<string, StockLot[]>()
+const lotsListeners = new Set<() => void>()
+function notifyLotsChanged() { for (const fn of lotsListeners) fn() }
+// addStockLot 등에서 낙관적 반영에 사용
+function cacheUpsertLot(lot: StockLot) {
+  for (const key of [lot.compartmentId, 'all']) {
+    const cur = lotsListCache.get(key)
+    if (cur && !cur.some(l => l.id === lot.id)) lotsListCache.set(key, [...cur, lot])
+  }
+}
+
 export function useStockLots(compartmentId?: string): StockLot[] {
   const { user } = useAuth()
+  const key = compartmentId ?? 'all'
   const local = useLiveQuery(
     () => compartmentId
       ? db.stockLots.where('compartmentId').equals(compartmentId).and(l => l.status === 'active').sortBy('sortOrder')
       : db.stockLots.where('status').equals('active').sortBy('sortOrder'),
     [compartmentId], []
   )
-  const [cloud, setCloud] = useState<StockLot[]>([])
+  const [cloud, setCloud] = useState<StockLot[]>(() => lotsListCache.get(key) ?? [])
 
   useEffect(() => {
     if (!user) return
-    const fetch = () => cloudGetStockLots(compartmentId).then(setCloud).catch(() => setTimeout(fetch, 1000))
-    fetch()
-    const ch = supabase.channel(`stocklots:${user.id}:${compartmentId ?? 'all'}:${Date.now()}`)
+    // 재마운트 즉시 캐시값으로(깜빡임 방지) 교체 후 최신 조회
+    setCloud(lotsListCache.get(key) ?? [])
+    const refetch = () => cloudGetStockLots(compartmentId)
+      .then(d => { lotsListCache.set(key, d); setCloud(d) })
+      .catch(() => setTimeout(refetch, 1000))
+    refetch()
+    lotsListeners.add(refetch)
+    const ch = supabase.channel(`stocklots:${user.id}:${key}:${Date.now()}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'fridge_stock_lots', filter: `user_id=eq.${user.id}` },
-        () => cloudGetStockLots(compartmentId).then(setCloud).catch(() => {}))
+        refetch)
       .subscribe()
-    return () => { supabase.removeChannel(ch) }
+    return () => { lotsListeners.delete(refetch); supabase.removeChannel(ch) }
   }, [user?.id, compartmentId])
 
   return user ? cloud : (local ?? [])
@@ -78,7 +97,12 @@ type AddLotParams = Pick<StockLot,
 
 export async function addStockLot(params: AddLotParams): Promise<StockLot> {
   const { data: { user } } = await supabase.auth.getUser()
-  if (user) return cloudAddStockLot(params)
+  if (user) {
+    const lot = await cloudAddStockLot(params)
+    cacheUpsertLot(lot)      // 낙관적: 복귀 즉시 보이게
+    notifyLotsChanged()      // 열려있는 목록도 갱신
+    return lot
+  }
 
   const existing = await db.stockLots.where('status').equals('active').count()
   const priorityLevel = params.priorityLevel ?? deriveDefaultPriority(params)
@@ -102,13 +126,13 @@ export async function addStockLot(params: AddLotParams): Promise<StockLot> {
 
 export async function updateStockLot(id: string, changes: Partial<Omit<StockLot, 'id' | 'createdAt'>>) {
   const { data: { user } } = await supabase.auth.getUser()
-  if (user) return cloudUpdateStockLot(id, changes)
+  if (user) { await cloudUpdateStockLot(id, changes); notifyLotsChanged(); return }
   await db.stockLots.update(id, changes)
 }
 
 export async function consumeStockLot(id: string, partial?: { amount: number | null; unit: string | null }) {
   const { data: { user } } = await supabase.auth.getUser()
-  if (user) return cloudConsumeStockLot(id, partial)
+  if (user) { await cloudConsumeStockLot(id, partial); notifyLotsChanged(); return }
 
   const lot = await db.stockLots.get(id)
   if (!lot) return
@@ -131,7 +155,7 @@ export async function consumeStockLot(id: string, partial?: { amount: number | n
 
 export async function discardStockLot(id: string) {
   const { data: { user } } = await supabase.auth.getUser()
-  if (user) return cloudDiscardStockLot(id)
+  if (user) { await cloudDiscardStockLot(id); notifyLotsChanged(); return }
 
   const lot = await db.stockLots.get(id)
   if (!lot) return
@@ -165,7 +189,7 @@ export async function restoreDeletedLot(lot: StockLot, hadBasket: boolean) {
 
 export async function reorderLots(orderedIds: string[]) {
   const { data: { user } } = await supabase.auth.getUser()
-  if (user) return cloudReorderLots(orderedIds)
+  if (user) { await cloudReorderLots(orderedIds); notifyLotsChanged(); return }
   await db.transaction('rw', db.stockLots, async () => {
     for (let i = 0; i < orderedIds.length; i++) {
       await db.stockLots.update(orderedIds[i], { sortOrder: i * 10 })
@@ -175,7 +199,7 @@ export async function reorderLots(orderedIds: string[]) {
 
 export async function changePriority(id: string, level: PriorityLevel) {
   const { data: { user } } = await supabase.auth.getUser()
-  if (user) return cloudChangePriority(id, level)
+  if (user) { await cloudChangePriority(id, level); notifyLotsChanged(); return }
 
   const lot = await db.stockLots.get(id)
   if (!lot) return
