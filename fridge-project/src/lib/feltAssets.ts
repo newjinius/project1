@@ -13,6 +13,13 @@ const fallbackIconId = assetMap.fallbackIconId as string
 
 export interface IconOption { id: string; src: string; label: string }
 
+/** 수동 선택 펠트 아이콘 저장 형식 (icon 필드에 "felt:{iconId}"로 저장 — 스키마 변경 없이 iconId 분리) */
+export const FELT_PREFIX = 'felt:'
+export function toFeltValue(iconId: string): string { return FELT_PREFIX + iconId }
+export function parseFeltValue(value?: string | null): string | undefined {
+  return value && value.startsWith(FELT_PREFIX) ? value.slice(FELT_PREFIX.length) : undefined
+}
+
 /** iconId → public URL */
 export function iconSrc(iconId: string): string | undefined {
   const e = icons[iconId]

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ingredientImage } from '../lib/feltAssets'
+import { ingredientImage, iconSrc, parseFeltValue } from '../lib/feltAssets'
 
 /**
  * 재료 아이콘. 펠트 WebP(대표 아이콘) 우선, 없거나 로딩 실패 시 이모지(사용자 지정 포함) 폴백.
@@ -15,12 +15,16 @@ export default function IngredientIcon({
   className?: string
 }) {
   const [failed, setFailed] = useState(false)
-  const src = ingredientImage(ingredientId, categoryId)
+  // 우선순위: 수동 펠트(felt:iconId) > 재료/카테고리 자동 매핑 > 이모지 폴백
+  const manualId = parseFeltValue(emoji)
+  const src = manualId ? iconSrc(manualId) : ingredientImage(ingredientId, categoryId)
+  // 순수 이모지 폴백 표시용(felt: 값이면 이모지 안 보여줌)
+  const emojiFallback = manualId ? '📦' : emoji
 
   if (!src || failed) {
     return (
       <span className={className} style={{ fontSize: Math.round(size * 0.9), lineHeight: 1 }} aria-hidden="true">
-        {emoji}
+        {emojiFallback}
       </span>
     )
   }

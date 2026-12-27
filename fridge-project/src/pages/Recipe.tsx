@@ -9,6 +9,7 @@ import { recommendRecipes, type RecommendType, type RecipeMatch } from '../lib/r
 import { findIngredientByName } from '../hooks/useIngredients'
 import { useDragToClose } from '../hooks/useDragToClose'
 import type { Recipe, IngredientDef, AppSettings, StockLot } from '../db/types'
+import IngredientIcon from '../components/IngredientIcon'
 import styles from './Recipe.module.css'
 
 type AllType = RecommendType | 'mine'
@@ -816,7 +817,7 @@ function IngredientLine({ match, lots }: {
         )}
         {lot && (
           <span className={styles.ingLot}>
-            {lot.icon} {lot.displayName}
+            <IngredientIcon ingredientId={lot.ingredientId} categoryId={lot.categoryId} emoji={lot.icon} size={16} /> {lot.displayName}
             {lot.priorityLevel && lot.priorityLevel >= 3 && <span className={styles.ingUrgent}> 🔥</span>}
           </span>
         )}
@@ -956,7 +957,7 @@ function CookCompleteModal({ match, lots, ingredientMap, onClose, onDone }: {
           {items.map((item, i) => (
             <div key={item.lotId} className={styles.cookItem}>
               <div className={styles.cookItemTop}>
-                <span className={styles.cookItemIcon}>{item.lot.icon}</span>
+                <IngredientIcon ingredientId={item.lot.ingredientId} categoryId={item.lot.categoryId} emoji={item.lot.icon} size={22} className={styles.cookItemIcon} />
                 <span className={styles.cookItemName}>{item.lot.displayName}</span>
                 {item.ingAmountText && <span className={styles.cookItemAmt}>{item.ingAmountText}</span>}
               </div>

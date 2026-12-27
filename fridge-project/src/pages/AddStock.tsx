@@ -4,6 +4,7 @@ import { addStockLot } from '../hooks/useStockLots'
 import { useStorages, useCompartments, useCategories, useHydrated } from '../hooks/useStorages'
 import IngredientAutocomplete from '../components/IngredientAutocomplete'
 import IconPicker from '../components/IconPicker'
+import IngredientIcon from '../components/IngredientIcon'
 import { findIngredientByName } from '../hooks/useIngredients'
 import type { IngredientDef } from '../db/types'
 import type { DateKind, StockState, QuantityMode, CompartmentMode } from '../db/types'
@@ -150,7 +151,9 @@ export default function AddStockPage() {
                 onClick={() => setIconPickerOpen(true)}
                 title="아이콘 선택"
                 aria-label="아이콘 선택"
-              >{icon}</button>
+              >
+                <IngredientIcon ingredientId={selectedIng?.id} categoryId={categoryId} emoji={icon} size={28} />
+              </button>
             </div>
             <IngredientAutocomplete
               value={name}

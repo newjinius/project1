@@ -1,20 +1,26 @@
 import { useState } from 'react'
-import { ICON_GROUPS, ALL_ICONS } from '../lib/iconCatalog'
+import { ICON_OPTIONS, toFeltValue, parseFeltValue } from '../lib/feltAssets'
 import styles from './IconPicker.module.css'
 
-/** 재료 아이콘 선택 바텀시트. 현재 선택 아이콘 하이라이트 + 카테고리 탭 + 이모지 직접입력(보조). */
+/**
+ * 펠트 재료 아이콘 선택 바텀시트.
+ * - 48 대표 펠트 아이콘(webp) 그리드 + 한국어 라벨 검색.
+ * - 선택 시 "felt:{iconId}"로 저장(스키마 변경 없이 iconId 분리). 즉시 반영.
+ * - 직접 이모지 입력은 보조 고급 옵션(레거시/사용자 지정 이모지 대응).
+ * - 추천(자동 매핑) 아이콘 되돌리기 제공.
+ */
 export default function IconPicker({ current, suggested, onSelect, onClose }: {
   current: string
-  suggested?: string           // 자동 추천(재료/카테고리 기반) 아이콘 — 되돌리기용
+  suggested?: string           // 자동 추천(재료/카테고리) — 되돌리기용(이모지 또는 felt:)
   onSelect: (icon: string) => void
   onClose: () => void
 }) {
-  const [tab, setTab] = useState<string>('all')
+  const [query, setQuery] = useState('')
   const [customOpen, setCustomOpen] = useState(false)
 
-  const icons = tab === 'all'
-    ? ALL_ICONS
-    : (ICON_GROUPS.find(g => g.category === tab)?.icons ?? [])
+  const currentIconId = parseFeltValue(current)
+  const q = query.trim()
+  const list = q ? ICON_OPTIONS.filter(o => o.label.includes(q) || o.id.includes(q.toLowerCase())) : ICON_OPTIONS
 
   return (
     <div className={styles.overlay} onClick={onClose}>
@@ -29,32 +35,31 @@ export default function IconPicker({ current, suggested, onSelect, onClose }: {
           )}
         </div>
 
-        {/* 카테고리 탭 */}
-        <div className={styles.tabs}>
-          <button className={`${styles.tab} ${tab === 'all' ? styles.tabActive : ''}`} onClick={() => setTab('all')}>전체</button>
-          {ICON_GROUPS.map(g => (
-            <button key={g.category} className={`${styles.tab} ${tab === g.category ? styles.tabActive : ''}`} onClick={() => setTab(g.category)}>
-              {g.label}
-            </button>
-          ))}
-        </div>
+        <input
+          className={styles.search}
+          placeholder="🔍 이름으로 검색 (예: 양파)"
+          value={query}
+          onChange={e => setQuery(e.target.value)}
+          aria-label="아이콘 검색"
+        />
 
-        {/* 아이콘 그리드 */}
         <div className={styles.grid}>
-          {icons.map((ic, i) => (
+          {list.map(opt => (
             <button
-              key={`${ic}-${i}`}
-              className={`${styles.iconBtn} ${ic === current ? styles.iconBtnActive : ''}`}
-              onClick={() => { onSelect(ic); onClose() }}
-              aria-label={`아이콘 ${ic}`}
-              aria-pressed={ic === current}
+              key={opt.id}
+              className={`${styles.iconBtn} ${opt.id === currentIconId ? styles.iconBtnActive : ''}`}
+              onClick={() => { onSelect(toFeltValue(opt.id)); onClose() }}
+              aria-label={opt.label}
+              aria-pressed={opt.id === currentIconId}
+              title={opt.label}
             >
-              {ic}
+              <img src={opt.src} alt="" width={40} height={40} loading="lazy" />
             </button>
           ))}
+          {list.length === 0 && <p className={styles.empty}>검색 결과가 없어요</p>}
         </div>
 
-        {/* 보조: 이모지 직접 입력 */}
+        {/* 보조: 이모지 직접 입력(고급) */}
         {customOpen ? (
           <div className={styles.customRow}>
             <input
@@ -69,7 +74,7 @@ export default function IconPicker({ current, suggested, onSelect, onClose }: {
           </div>
         ) : (
           <button className={styles.customToggle} onClick={() => setCustomOpen(true)}>
-            직접 이모지 입력
+            직접 이모지 입력 (고급)
           </button>
         )}
       </div>
