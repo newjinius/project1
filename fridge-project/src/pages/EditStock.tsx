@@ -4,6 +4,7 @@ import { useStockLot, updateStockLot } from '../hooks/useStockLots'
 import type { StockLot } from '../db/types'
 import { useStorages, useCompartments, useCategories } from '../hooks/useStorages'
 import IngredientAutocomplete from '../components/IngredientAutocomplete'
+import IconPicker from '../components/IconPicker'
 import { findIngredientByName } from '../hooks/useIngredients'
 import type { IngredientDef, DateKind, StockState, QuantityMode, CompartmentMode } from '../db/types'
 import styles from './AddStock.module.css'
@@ -41,7 +42,7 @@ export default function EditStockPage() {
   const [dateValue, setDateValue] = useState('')
   const [state, setState] = useState<StockState>('unopened')
   const [note, setNote] = useState('')
-  const [iconEditing, setIconEditing] = useState(false)
+  const [iconPickerOpen, setIconPickerOpen] = useState(false)
   const [_iconManuallySet, setIconManuallySet] = useState(false)
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
@@ -130,23 +131,10 @@ export default function EditStockPage() {
               <button
                 type="button"
                 className={styles.iconPickerBtn}
-                onClick={() => setIconEditing(v => !v)}
-                title="아이콘 변경"
-                aria-label="아이콘 변경"
+                onClick={() => setIconPickerOpen(true)}
+                title="아이콘 선택"
+                aria-label="아이콘 선택"
               >{icon}</button>
-              {iconEditing && (
-                <input
-                  className={styles.iconInput}
-                  placeholder="이모지"
-                  autoFocus
-                  onKeyDown={e => { if (e.key === 'Enter' || e.key === 'Escape') setIconEditing(false) }}
-                  onBlur={() => setIconEditing(false)}
-                  onChange={e => {
-                    const chars = [...e.target.value]
-                    if (chars.length > 0) { setIcon(chars[chars.length - 1]); setIconManuallySet(true) }
-                  }}
-                />
-              )}
             </div>
             <IngredientAutocomplete
               value={name}
@@ -251,6 +239,15 @@ export default function EditStockPage() {
           {saving ? '저장 중…' : '저장'}
         </button>
       </div>
+
+      {iconPickerOpen && (
+        <IconPicker
+          current={icon}
+          suggested={categories.find(c => c.id === categoryId)?.icon}
+          onSelect={ic => { setIcon(ic); setIconManuallySet(true) }}
+          onClose={() => setIconPickerOpen(false)}
+        />
+      )}
     </div>
   )
 }
