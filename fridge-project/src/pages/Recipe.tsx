@@ -427,6 +427,7 @@ export default function RecipePage() {
         <RecipeDetail
           match={selected}
           lots={lots}
+          ingredientMap={ingredientMap}
           isFavorite={favoriteIds.has(selected.recipe.id)}
           onToggleFavorite={() => toggleFavorite(selected.recipe.id)}
           onClose={() => { window.history.back() }}
@@ -626,9 +627,10 @@ function RecipeCard({ match, isFavorite, onToggleFavorite, onClick, onEdit }: {
   )
 }
 
-function RecipeDetail({ match, lots, isFavorite, onToggleFavorite, onClose, onCookDone }: {
+function RecipeDetail({ match, lots, ingredientMap, isFavorite, onToggleFavorite, onClose, onCookDone }: {
   match: RecipeMatch
   lots: ReturnType<typeof useStockLots>
+  ingredientMap: Map<string, IngredientDef>
   isFavorite?: boolean
   onToggleFavorite?: () => void
   onClose: () => void
@@ -713,7 +715,7 @@ function RecipeDetail({ match, lots, isFavorite, onToggleFavorite, onClose, onCo
 
         {actionableCount > 0 && onCookDone && (
           <button className={styles.cookDoneBtn} onClick={() => setCookOpen(true)}>
-            🍳 요리 완료 처리 ({actionableCount}개 재료)
+            🍳 요리했어요!
           </button>
         )}
         <button className={styles.detailClose} onClick={onClose}>닫기</button>
@@ -723,6 +725,7 @@ function RecipeDetail({ match, lots, isFavorite, onToggleFavorite, onClose, onCo
         <CookCompleteModal
           match={match}
           lots={lots}
+          ingredientMap={ingredientMap}
           onClose={() => setCookOpen(false)}
           onDone={(msg, onUndo) => { setCookOpen(false); onCookDone!(msg, onUndo) }}
         />
@@ -833,18 +836,22 @@ interface CookItem {
   remainAmount: string
 }
 
-function CookCompleteModal({ match, lots, onClose, onDone }: {
+function CookCompleteModal({ match, lots, ingredientMap, onClose, onDone }: {
   match: RecipeMatch
   lots: StockLot[]
+  ingredientMap: Map<string, IngredientDef>
   onClose: () => void
   onDone: (msg: string, onUndo?: () => void) => void
 }) {
   const { panelRef, handleRef, handleClick } = useDragToClose(onClose)
 
-  // 같은 재고(lotId)가 레시피에 2번 등장해도 1번만 차감 — lotId 기준 유니크
+  // 대상: 현재 보유 재료만(have/substitute). 소스·조미료(inventoryOnly)는 기본 처리 대상에서 제외.
+  // 같은 재고(lotId)가 레시피에 2번 등장해도 1번만 차감 — lotId 기준 유니크.
   const seenLotIds = new Set<string>()
   const actionable = match.matches.filter(m => {
     if ((m.status !== 'have' && m.status !== 'substitute') || !m.lotId) return false
+    const def = m.ingredient.ingredientId ? ingredientMap.get(m.ingredient.ingredientId) : undefined
+    if (def?.inventoryOnly) return false
     if (seenLotIds.has(m.lotId)) return false
     seenLotIds.add(m.lotId)
     return true
@@ -858,7 +865,7 @@ function CookCompleteModal({ match, lots, onClose, onDone }: {
         lot,
         ingName: m.ingredient.name,
         ingAmountText: m.ingredient.amountText,
-        action: 'all',
+        action: 'none', // 기본은 유지 — 사용자가 실제 사용한 재료만 선택
         remainRough: null,
         remainAmount: '',
       }
@@ -941,8 +948,8 @@ function CookCompleteModal({ match, lots, onClose, onDone }: {
       <div className={styles.cookModal} ref={panelRef} onClick={e => e.stopPropagation()}>
         <div className={styles.detailHandle} ref={handleRef} onClick={handleClick} />
         <div className={styles.cookModalHeader}>
-          <h3 className={styles.cookModalTitle}>🍳 요리 완료</h3>
-          <span className={styles.cookModalSub}>{match.recipe.title}</span>
+          <h3 className={styles.cookModalTitle}>🍳 요리했어요!</h3>
+          <span className={styles.cookModalSub}>{match.recipe.title} · 실제 사용한 재료만 정리해요</span>
         </div>
 
         <div className={styles.cookItems}>
@@ -954,13 +961,13 @@ function CookCompleteModal({ match, lots, onClose, onDone }: {
                 {item.ingAmountText && <span className={styles.cookItemAmt}>{item.ingAmountText}</span>}
               </div>
               <div className={styles.cookItemActions}>
-                {(['all', 'partial', 'none'] as CookAction[]).map(act => (
+                {(['none', 'partial', 'all'] as CookAction[]).map(act => (
                   <button
                     key={act}
                     className={`${styles.cookActionBtn} ${item.action === act ? styles.cookActionBtnActive : ''}`}
                     onClick={() => setAction(i, act)}
                   >
-                    {act === 'all' ? '다 씀' : act === 'partial' ? '일부' : '안씀'}
+                    {act === 'all' ? '다 먹었어요' : act === 'partial' ? '일부 사용' : '유지'}
                   </button>
                 ))}
               </div>
