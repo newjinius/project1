@@ -108,6 +108,18 @@ export async function addStorage(params: {
   return storage
 }
 
+// 저장고 순서 변경 — 내부 재료/ID/칸/바구니는 불변, order(cloud=position)만 갱신
+export async function reorderStorages(orderedIds: string[]) {
+  const { data: { user } } = await supabase.auth.getUser()
+  if (user) {
+    await Promise.all(orderedIds.map((id, i) => cloudUpdateStorage(id, { order: i })))
+    return
+  }
+  await db.transaction('rw', db.storages, async () => {
+    for (let i = 0; i < orderedIds.length; i++) await db.storages.update(orderedIds[i], { order: i })
+  })
+}
+
 export async function updateStorage(id: string, changes: Partial<Omit<Storage, 'id' | 'createdAt'>>) {
   const { data: { user } } = await supabase.auth.getUser()
   if (user) return cloudUpdateStorage(id, changes)

@@ -21,8 +21,10 @@ const DEFAULTS: Record<ColorKey, string> = { wall: '#F2EEE2', floor: '#E6D1B3', 
 
 export default function HomePage() {
   const location = useLocation()
+  const navigate = useNavigate()
   const homeColors = useLiveQuery(() => db.settings.get(1).then(s => s?.homeColors), [])
   const [themeOpen, setThemeOpen] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
   const storages = useStorages()
   const hydrated = useHydrated()
   const allCompartments = useCompartments()
@@ -34,7 +36,9 @@ export default function HomePage() {
 
   const appRef = useRef<HTMLDivElement>(null)
   const labelsInnerRef = useRef<HTMLDivElement>(null)
-  const drag = useRef({ active: false, startX: 0, scrollLeft: 0, moved: false })
+  const drag = useRef<{ active: boolean; startX: number; startY: number; scrollLeft: number; moved: boolean; axis: 'x' | 'y' | null }>(
+    { active: false, startX: 0, startY: 0, scrollLeft: 0, moved: false, axis: null }
+  )
   const [canScrollLeft, setCanScrollLeft] = useState(false)
   const [canScrollRight, setCanScrollRight] = useState(false)
 
@@ -70,24 +74,41 @@ export default function HomePage() {
     return () => clearTimeout(id)
   }, [storages])
 
-  function onMouseDown(e: React.MouseEvent) {
-    if (!appRef.current) return
-    drag.current = { active: true, startX: e.pageX, scrollLeft: appRef.current.scrollLeft, moved: false }
-    appRef.current.style.cursor = 'grabbing'
-    appRef.current.style.scrollSnapType = 'none'
+  // 주방 전체 영역(헤더/네비 제외)에서 pointer(마우스+터치) 가로 스와이프 → 저장고 이동.
+  // 세로 우위 제스처는 네이티브 스크롤에 양보, 가로 우위만 저장고 가로 이동으로 처리.
+  function onPointerDown(e: React.PointerEvent) {
+    if (!appRef.current || storages.length === 0) return
+    drag.current = {
+      active: true, startX: e.clientX, startY: e.clientY,
+      scrollLeft: appRef.current.scrollLeft, moved: false, axis: null,
+    }
   }
   function stopDrag() {
+    if (!drag.current.active) return
     drag.current.active = false
-    if (!appRef.current) return
-    appRef.current.style.cursor = ''
-    appRef.current.style.scrollSnapType = ''
+    drag.current.axis = null
+    if (appRef.current) {
+      appRef.current.style.cursor = ''
+      appRef.current.style.scrollSnapType = ''
+    }
   }
-  function onMouseMove(e: React.MouseEvent) {
-    if (!drag.current.active || !appRef.current) return
-    e.preventDefault()
-    const delta = e.pageX - drag.current.startX
-    if (Math.abs(delta) > 10) drag.current.moved = true
-    appRef.current.scrollLeft = drag.current.scrollLeft - delta * 0.6
+  function onPointerMove(e: React.PointerEvent) {
+    const d = drag.current
+    if (!d.active || !appRef.current) return
+    const dx = e.clientX - d.startX
+    const dy = e.clientY - d.startY
+    if (d.axis === null && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
+      d.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'
+      if (d.axis === 'x') {
+        appRef.current.style.cursor = 'grabbing'
+        appRef.current.style.scrollSnapType = 'none'
+        try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId) } catch { /* ignore */ }
+      }
+    }
+    if (d.axis === 'x') {
+      if (Math.abs(dx) > 8) d.moved = true
+      appRef.current.scrollLeft = d.scrollLeft - dx
+    }
   }
   function onClickCapture(e: React.MouseEvent) {
     if (drag.current.moved) {
@@ -123,6 +144,22 @@ export default function HomePage() {
         </div>
         <div className={styles.headerActions}>
           <button className={styles.paletteBtn} onClick={() => setThemeOpen(v => !v)} aria-label="테마 색상 변경">🎨</button>
+          <div className={styles.menuWrap}>
+            <button className={styles.moreBtn} onClick={() => setMenuOpen(v => !v)} aria-label="저장고 메뉴" aria-expanded={menuOpen}>⋯</button>
+            {menuOpen && (
+              <>
+                <div className={styles.menuBackdrop} onClick={() => setMenuOpen(false)} />
+                <div className={styles.menu} role="menu">
+                  <button className={styles.menuItem} role="menuitem" onClick={() => { setMenuOpen(false); navigate('/storage/manage') }}>
+                    🗂️ 저장고 관리 · 순서 변경
+                  </button>
+                  <button className={styles.menuItem} role="menuitem" onClick={() => { setMenuOpen(false); navigate('/storage/new') }}>
+                    ＋ 저장고 추가
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
           <Link to="/settings" className={styles.settingsBtn} aria-label="설정">
             <img src={icSetting} alt="" aria-hidden="true" className={styles.settingsIcon} />
           </Link>
@@ -145,7 +182,14 @@ export default function HomePage() {
         />
       )}
 
-      <div className={styles.scene}>
+      <div
+        className={styles.scene}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={stopDrag}
+        onPointerCancel={stopDrag}
+        onClickCapture={onClickCapture}
+      >
         {/* ── Wall: tile background + window + fridges ── */}
         <div className={styles.wallSection}>
           <div className={styles.wall}>
@@ -163,12 +207,7 @@ export default function HomePage() {
                 <div
                   className={styles.appliances}
                   ref={appRef}
-                  onMouseDown={onMouseDown}
-                  onMouseUp={stopDrag}
-                  onMouseLeave={stopDrag}
-                  onMouseMove={onMouseMove}
                   onScroll={updateScrollState}
-                  onClickCapture={onClickCapture}
                 >
                   {storages.map(s => (
                     <ApplianceWrapSlot
@@ -252,14 +291,9 @@ function ApplianceLabelItem({ storage }: { storage: Storage }) {
   const isLandscape = storage.layoutPreset === 'kimchi_lid'
   return (
     <div className={`${styles.labelItem} ${isLandscape ? styles.labelItemLandscape : ''}`}>
+      {/* 펠트 패브릭 명찰. 편집은 우상단 더보기 → 저장고 관리에서 */}
       <span className={styles.nameplate}>
         <span className={styles.applianceName}>{storage.name}</span>
-        <Link
-          to={`/storage/${storage.id}/edit`}
-          className={styles.editBtn}
-          aria-label="편집"
-          onClick={e => e.stopPropagation()}
-        >✏️</Link>
       </span>
     </div>
   )

@@ -60,6 +60,8 @@
   flex-direction: column;
   min-height: 0;
   overflow: hidden;
+  /* 세로 스크롤은 네이티브, 가로 스와이프는 JS가 처리 */
+  touch-action: pan-y;
 }
 
 /* ── Wall section ── */
@@ -362,16 +364,17 @@
 }
 
 /* 이름표 칩 — 내용만큼만 차지, 저장고 아래 중앙 */
+/* 펠트 패브릭 명찰: 아이보리 바탕 + 은은한 점선 스티치 */
 .nameplate {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  justify-content: center;
   max-width: 94%;
-  padding: 3px 8px 3px 11px;
-  background: rgba(252, 249, 242, 0.92);
-  border: 1px solid rgba(120, 100, 70, 0.18);
+  padding: 3px 12px;
+  background: #FBF3E2;
+  border: 1px dashed rgba(150, 120, 80, 0.45);
   border-radius: 999px;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.10);
+  box-shadow: 0 1px 2px rgba(120, 90, 50, 0.12);
   pointer-events: auto;
 }
 
@@ -385,16 +388,50 @@
   white-space: nowrap;
 }
 
-.editBtn {
-  font-size: 11px;
-  opacity: 0.55;
-  padding: 2px 4px;
-  border-radius: 4px;
-  transition: opacity var(--transition-fast);
-  min-height: unset;
-  min-width: unset;
+/* 헤더 더보기(⋯) 메뉴 */
+.menuWrap { position: relative; }
+.moreBtn {
+  font-size: 22px;
+  line-height: 1;
+  color: #7A5B38;
+  opacity: 0.75;
+  padding: 4px 8px;
+  border-radius: var(--radius-md);
+  min-height: 40px; min-width: 40px;
+  transition: opacity var(--transition-fast), background var(--transition-fast);
 }
-.editBtn:hover { opacity: 1; }
+.moreBtn:hover { opacity: 1; background: rgba(0,0,0,0.05); }
+.menuBackdrop {
+  position: fixed; inset: 0; z-index: 90;
+}
+.menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 95;
+  background: var(--color-surface, #fff);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-md);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.16);
+  padding: 4px;
+  min-width: 190px;
+  display: flex;
+  flex-direction: column;
+}
+.menuItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-sm);
+  color: var(--color-text);
+  text-align: left;
+  text-decoration: none;
+  white-space: nowrap;
+  min-height: 44px;
+}
+.menuItem:hover { background: var(--color-border-light); }
 
 /* Add storage slot */
 .addSlot {

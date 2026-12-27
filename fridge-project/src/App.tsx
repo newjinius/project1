@@ -28,6 +28,7 @@ import BasketPage from './pages/Basket'
 import RecipePage from './pages/Recipe'
 import DiaryPage from './pages/Diary'
 import StorageSettingsPage from './pages/StorageSettings'
+import StorageManagePage from './pages/StorageManage'
 import CompartmentPage from './pages/Compartment'
 import AddStockPage from './pages/AddStock'
 import EditStockPage from './pages/EditStock'
@@ -132,6 +133,7 @@ function AppInner() {
           <Route path="/basket" element={<BasketPage />} />
           <Route path="/recipe" element={<RecipePage />} />
           <Route path="/diary" element={<DiaryPage />} />
+          <Route path="/storage/manage" element={<StorageManagePage />} />
           <Route path="/storage/new" element={<StorageSettingsPage />} />
           <Route path="/storage/:storageId/edit" element={<StorageSettingsPage />} />
           <Route path="/storage/:storageId/compartment/:compartmentId" element={<CompartmentPage />} />
