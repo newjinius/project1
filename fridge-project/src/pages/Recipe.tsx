@@ -679,7 +679,7 @@ function RecipeDetail({ match, lots, isFavorite, onToggleFavorite, onClose, onCo
           </section>
 
           {/* Steps */}
-          {recipe.steps.length > 0 && (
+          {recipe.steps.length > 0 ? (
             <section className={styles.detailSection}>
               <h3 className={styles.detailSectionTitle}>만드는 법</h3>
               {recipe.steps.map(step => (
@@ -688,6 +688,14 @@ function RecipeDetail({ match, lots, isFavorite, onToggleFavorite, onClose, onCo
                   <p className={styles.stepText}>{step.text}</p>
                 </div>
               ))}
+            </section>
+          ) : (
+            <section className={styles.detailSection}>
+              <h3 className={styles.detailSectionTitle}>만드는 법</h3>
+              <p className={styles.noStepsNote}>
+                이 레시피는 공공데이터에 조리법 단계가 제공되지 않았어요.
+                재료는 위 목록을 참고하고, 자세한 조리법은 AI(📖 상단 AI 버튼)로 받아보세요.
+              </p>
             </section>
           )}
 
