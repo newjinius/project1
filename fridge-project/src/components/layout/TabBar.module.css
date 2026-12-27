@@ -30,8 +30,9 @@
   align-items: center;
   justify-content: center;
   gap: 3px;
-  color: var(--color-text-muted);
-  transition: color var(--transition-fast);
+  /* 비활성 가독성 개선(너무 연하지 않게) */
+  color: var(--color-text-secondary);
+  transition: color var(--transition-fast), background var(--transition-fast);
   padding: var(--space-2) 0;
   min-height: 44px;
   position: relative;
@@ -42,8 +43,10 @@
   outline-offset: -2px;
 }
 
+/* 활성 탭: 은은한 테마 틴트 배경(과한 강조 지양) */
 .tabActive {
   color: var(--color-text);
+  background: color-mix(in srgb, var(--color-sage, #8CA97E) 14%, transparent);
 }
 
 .tabActive::before {
@@ -61,6 +64,8 @@
 .tabIcon {
   font-size: 20px;
   line-height: 1;
+  display: inline-flex;
+  align-items: center;
 }
 
 .tabLabel {

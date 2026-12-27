@@ -77,13 +77,11 @@
   min-height: 0;
   position: relative;
   background-color: var(--home-wall, #F2EEE2);
-  /* 펠트 중립 타일(약하게 multiply) + 기존 저대비 격자. 색 테마(background-color) 유지 */
-  background-image:
-    url("/assets/felt/backgrounds/felt-neutral-tile.png"),
-    linear-gradient(rgba(170, 158, 130, 0.10) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(170, 158, 130, 0.10) 1px, transparent 1px);
-  background-size: 120px 120px, 40px 40px, 40px 40px;
-  background-blend-mode: multiply, normal, normal;
+  /* 펠트 중립 타일만 약하게 multiply(교체 가능 독립 레이어). 가로 줄무늬처럼 보이던 격자선 제거 */
+  background-image: url("/assets/felt/backgrounds/felt-neutral-tile.png");
+  background-size: 130px 130px;
+  background-repeat: repeat;
+  background-blend-mode: multiply;
   display: flex;
   align-items: flex-end;
   /* overflow: visible so label text at wall-floor boundary isn't clipped */
@@ -379,19 +377,21 @@
 }
 
 /* 이름표 칩 — 내용만큼만 차지, 저장고 아래 중앙 */
-/* 펠트 패브릭 명찰: 아이보리 바탕 + 은은한 점선 스티치 */
+/* 펠트 패브릭 명찰: 크림 바탕 + 살짝 각진 모서리 + 안쪽 박음질 점선(이중 테두리로 표현) */
 .nameplate {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  max-width: 94%;
-  padding: 3px 12px;
-  background: #FBF3E2;
-  border: 1px dashed rgba(150, 120, 80, 0.45);
-  border-radius: 999px;
+  max-width: 96%;
+  padding: 4px 10px;
+  background: #EADDC4;
+  border: 1px dashed #B99F7A;
+  border-radius: 7px;
   box-shadow: 0 1px 2px rgba(120, 90, 50, 0.12);
   pointer-events: auto;
+  color: #62503E;
 }
+.applianceName { color: #62503E; }
 
 .applianceName {
   font-size: var(--font-size-sm);
@@ -465,9 +465,10 @@
   gap: var(--space-2);
   width: 68px;
   height: 100px;
-  border: 2px dashed rgba(165,145,110,0.5);
+  border: 2px dashed rgba(128,98,75,0.6);
   border-radius: var(--radius-lg);
-  color: rgba(165,145,110,0.7);
+  background: rgba(255,253,247,0.6);
+  color: #80624B;
   transition: border-color var(--transition-fast), color var(--transition-fast);
   min-height: unset;
   min-width: unset;

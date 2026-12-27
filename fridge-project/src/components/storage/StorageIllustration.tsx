@@ -40,11 +40,13 @@ type Rect = [number, number, number, number]
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const PRESETS = layouts.presets as any
 
-/** 도어: 이미지(몸통색 무관, mode별) + 투명 클릭 hitbox + 동적 텍스트(개수/이름/임박). 이미지는 pointer-events none. */
-function Section({ x, y, w, h, comp, onClick }: {
+/** 도어: 이미지(몸통색 무관, mode별) + 투명 클릭 hitbox + 동적 텍스트(개수/이름/임박). 이미지는 pointer-events none.
+ *  openMode=true(팬트리): 닫힌 도어 이미지 대신 열린 내부(실온색 얇은 배경)만 — 개방형 수납장. */
+function Section({ x, y, w, h, comp, onClick, openMode }: {
   x: number; y: number; w: number; h: number
   comp: CompartmentInfo | undefined
   onClick?: () => void
+  openMode?: boolean
 }) {
   const [pressed, setPressed] = useState(false)
   const [hovered, setHovered] = useState(false)
@@ -65,12 +67,20 @@ function Section({ x, y, w, h, comp, onClick }: {
       onMouseLeave={onClick ? () => { setHovered(false); setPressed(false) } : undefined}
       style={{ cursor: onClick ? 'pointer' : 'default' }}
     >
-      <image
-        href={doorSrc(mode)}
-        x={x} y={y} width={w} height={h}
-        preserveAspectRatio="none"
-        style={{ pointerEvents: 'none', transition: 'opacity 0.12s', opacity: pressed ? 0.82 : hovered ? 0.94 : 1 }}
-      />
+      {openMode ? (
+        <rect
+          x={x} y={y} width={w} height={h} rx={3}
+          fill="rgba(237,216,168,0.35)"
+          style={{ pointerEvents: 'none', transition: 'opacity 0.12s', opacity: pressed ? 0.6 : hovered ? 0.8 : 1 }}
+        />
+      ) : (
+        <image
+          href={doorSrc(mode)}
+          x={x} y={y} width={w} height={h}
+          preserveAspectRatio="none"
+          style={{ pointerEvents: 'none', transition: 'opacity 0.12s', opacity: pressed ? 0.82 : hovered ? 0.94 : 1 }}
+        />
+      )}
       {/* 클릭 hitbox (투명) */}
       <rect x={x} y={y} width={w} height={h} fill="transparent" />
       {comp && comp.stockCount > 0 && (
@@ -154,16 +164,19 @@ function Pantry({ bodyColor, compartments, onSectionClick }: Omit<Props, 'layout
     <svg viewBox="0 0 110 162" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
       <ellipse cx="55" cy="160" rx="48" ry="4" fill="rgba(0,0,0,0.08)" />
       <image href={bodySrc(bodyColor, 'pantry')} x="0" y="0" width="110" height="162" preserveAspectRatio="none" style={{ pointerEvents: 'none' }} />
+      {/* 개방형: 닫힌 도어 없이 열린 칸(실온색) + 재료수/이름 */}
       {Array.from({ length: count }, (_, i) => {
         const comp = compartments[i]
         const y = p.top + i * (sH + p.shelfThickness)
-        return <Section key={i} x={p.sectionX} y={y} w={p.sectionWidth} h={sH} comp={comp} onClick={comp ? () => onSectionClick?.(comp.id) : undefined} />
+        return <Section key={i} openMode x={p.sectionX} y={y} w={p.sectionWidth} h={sH} comp={comp} onClick={comp ? () => onSectionClick?.(comp.id) : undefined} />
       })}
       {Array.from({ length: count - 1 }, (_, i) => (
         <image key={`s${i}`} href={shelfSrc}
           x={p.shelfX} y={p.top + (i + 1) * sH + i * p.shelfThickness} width={p.shelfWidth} height={p.shelfThickness}
           preserveAspectRatio="none" style={{ pointerEvents: 'none' }} />
       ))}
+      {/* 개방형 프레임 오버레이(선반장 테두리) */}
+      <image href={`${FELT_BASE}/storages/pantry-shell.png`} x="0" y="0" width="110" height="162" preserveAspectRatio="none" style={{ pointerEvents: 'none' }} />
     </svg>
   )
 }

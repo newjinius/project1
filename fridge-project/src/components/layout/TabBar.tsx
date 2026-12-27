@@ -14,7 +14,7 @@ function TabIcon({ navKey, emoji }: { navKey: string; emoji: string }) {
   const [failed, setFailed] = useState(false)
   const src = navImage(navKey)
   if (!src || failed) return <span aria-hidden="true">{emoji}</span>
-  return <img src={src} alt="" aria-hidden="true" width={26} height={26} onError={() => setFailed(true)} style={{ width: 26, height: 26, objectFit: 'contain' }} />
+  return <img src={src} alt="" aria-hidden="true" width={29} height={29} onError={() => setFailed(true)} style={{ width: 29, height: 29, objectFit: 'contain' }} />
 }
 
 export default function TabBar() {

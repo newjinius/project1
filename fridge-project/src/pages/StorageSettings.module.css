@@ -91,9 +91,13 @@
 .presetIllustWrap {
   width: 100%;
   aspect-ratio: 110 / 160;
+  /* 세로 여백 축소 — 한 화면에 여러 유형 비교 */
+  max-height: 84px;
   display: flex;
   align-items: flex-end;
+  justify-content: center;
 }
+.presetIllustWrap :global(svg) { max-height: 84px; width: auto; }
 .presetIllustWrap:has(svg[viewBox="0 0 160 112"]) {
   aspect-ratio: 160 / 112;
 }
