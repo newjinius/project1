@@ -232,7 +232,7 @@ export default function RecipePage() {
     return (
       <div className="page">
         <header className="page-header">
-          <h1 className={styles.pageTitle}>📖 레시피</h1>
+          <h1 className={styles.pageTitle}>레시피</h1>
         </header>
         <div className={styles.loading}>레시피 불러오는 중…</div>
       </div>
