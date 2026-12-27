@@ -65,50 +65,43 @@
 }
 .cookCta:active { transform: translateY(1px); }
 
+/* ── 컴팩트 리스트 행 (카드/배경/그림자 제거, 얇은 구분선) ── */
 .item {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  background: var(--color-surface);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--color-border-light);
-  padding: var(--space-3);
-  margin-bottom: var(--space-2);
-  box-shadow: var(--shadow-sm);
-  touch-action: auto;
-}
-.itemTop {
-  display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-1);
+  border-bottom: 1px solid var(--color-border-light);
+  touch-action: pan-y;
 }
 
 .handle {
-  font-size: 20px;
+  font-size: 16px;
   color: var(--color-text-muted);
   cursor: grab;
-  padding: var(--space-1) var(--space-2);
+  padding: var(--space-2) 2px;
   line-height: 1;
   user-select: none;
   touch-action: none;
-  min-height: 44px;
+  min-height: 40px;
   display: flex;
   align-items: center;
+  flex-shrink: 0;
 }
 .handle:active { cursor: grabbing; }
 
-.icon { font-size: 24px; flex-shrink: 0; }
+.icon { font-size: 20px; flex-shrink: 0; }
 
 .info {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 1px;
 }
 
 .name {
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -119,52 +112,71 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  flex-wrap: wrap;
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
 }
 
-.priority {
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
-  padding: 2px var(--space-2);
-  border-radius: var(--radius-sm);
-  color: var(--color-text);
-}
-
-/* 빼기 = 안전(재고 유지) — 작은 고스트 버튼, 소비/폐기와 구분 */
-.removeBtn {
-  flex-shrink: 0;
-  padding: var(--space-2) var(--space-3);
+/* 등급은 작은 색 점으로만(공간 절약) */
+.priorityDot {
+  width: 8px; height: 8px;
   border-radius: var(--radius-full);
-  color: var(--color-text-secondary);
-  background: var(--color-bg, #f3f0ea);
-  border: 1px solid var(--color-border-light);
-  font-size: var(--font-size-sm);
-  transition: color var(--transition-fast), background var(--transition-fast);
-  min-height: 36px;
+  flex-shrink: 0;
 }
-.removeBtn:hover { color: var(--color-text); background: var(--color-border-light); }
 
-/* 재고 변경 = 소비/폐기 — 큰 터치 영역, 실행취소로 확인 */
-.stockActions {
-  display: flex;
-  gap: var(--space-2);
-}
-.stockBtn {
-  flex: 1;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-md);
-  font-size: var(--font-size-sm);
+/* 소비 완료 — 세이지 그린 라인 버튼(체크된 것처럼 보이지 않게 연한 배경) */
+.consumeLine {
+  flex-shrink: 0;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  background: #fff;
+  border: 1px solid var(--color-sage, #8CA97E);
+  color: #4E7050;
+  font-size: var(--font-size-xs);
   font-weight: var(--font-weight-medium);
-  min-height: 42px;
-  border: 1px solid var(--color-border-light);
+  min-height: 34px;
   transition: background var(--transition-fast);
 }
-.consumeBtn { background: #EAF6EC; color: #2E7D47; border-color: #CDE8D3; }
-.consumeBtn:active { background: #DBEFDF; }
-.discardBtn { background: #FBF0E4; color: #B5701C; border-color: #F0DEC7; }
-.discardBtn:active { background: #F5E6D2; }
+.consumeLine:active { background: #EFF5EE; }
+
+/* 더보기(빼기/폐기) */
+.moreWrap { position: relative; flex-shrink: 0; }
+.moreBtn {
+  font-size: 18px;
+  line-height: 1;
+  color: var(--color-text-muted);
+  padding: 4px 8px;
+  border-radius: var(--radius-md);
+  min-height: 34px; min-width: 34px;
+}
+.menuBackdrop { position: fixed; inset: 0; z-index: 90; }
+.menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 95;
+  background: var(--color-surface, #fff);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-md);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.16);
+  padding: 4px;
+  min-width: 170px;
+  display: flex;
+  flex-direction: column;
+}
+.menuItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-sm);
+  color: var(--color-text);
+  text-align: left;
+  white-space: nowrap;
+  min-height: 44px;
+}
+.menuItem:hover { background: var(--color-border-light); }
+.menuDanger { color: #B5701C; }
 
 .toastUndo {
   margin-left: var(--space-3);

@@ -127,12 +127,11 @@ export default function BasketPage() {
       </header>
 
       <div className="page-content">
-        {/* 상단: 바구니 일러스트 + 담긴 재료 */}
+        {/* 상단: 바구니 일러스트(축소) + 요리 추천 */}
         <section className={styles.hero}>
           <div className={styles.heroBasket}>
-            <BasketIllustration items={basketItems} width={180} maxIcons={5} />
+            <BasketIllustration items={basketItems} width={120} maxIcons={5} />
           </div>
-          <p className={styles.heroText}>먹고 싶은 재료를 담아두는 곳이에요</p>
           <button className={styles.cookCta} onClick={handleCookRecommend}>
             🍳 담은 재료로 요리 추천
           </button>
@@ -189,46 +188,47 @@ function SortableBasketItem({ lot, compartment, onRemove, onConsume, onDiscard }
 
   const priorityLevel = lot.priorityLevel as PriorityLevel | null
 
+  const [menuOpen, setMenuOpen] = useState(false)
+
   return (
     <div ref={setNodeRef} style={style} className={styles.item}>
-      <div className={styles.itemTop}>
-        {/* Drag handle */}
-        <span className={styles.handle} {...attributes} {...listeners} aria-label="순서 변경">
-          ⠿
-        </span>
+      {/* 드래그 핸들 */}
+      <span className={styles.handle} {...attributes} {...listeners} aria-label="순서 변경">⠿</span>
 
-        <span className={styles.icon}>{lot.icon}</span>
+      <span className={styles.icon}>{lot.icon}</span>
 
-        <div className={styles.info}>
-          <span className={styles.name}>{lot.displayName}</span>
-          <div className={styles.meta}>
-            {compartment && <span>{compartment.name}</span>}
-            {qtyLabel && <span>{qtyLabel}</span>}
-            {priorityLevel && (
-              <span
-                className={styles.priority}
-                style={{ background: PRIORITY_COLOR[priorityLevel] }}
-              >
-                {PRIORITY_LABEL[priorityLevel]}
-              </span>
-            )}
-          </div>
+      <div className={styles.info}>
+        <span className={styles.name}>{lot.displayName}</span>
+        <div className={styles.meta}>
+          {compartment && <span>{compartment.name}</span>}
+          {qtyLabel && <span>{qtyLabel}</span>}
+          {priorityLevel && (
+            <span className={styles.priorityDot} style={{ background: PRIORITY_COLOR[priorityLevel] }} aria-label={PRIORITY_LABEL[priorityLevel]} />
+          )}
         </div>
-
-        {/* 빼기 = 재고 유지(안전) → 분리 배치 */}
-        <button className={styles.removeBtn} onClick={onRemove} aria-label={`${lot.displayName} 바구니에서 빼기`}>
-          빼기
-        </button>
       </div>
 
-      {/* 재고 변경 액션 — 큰 터치 영역, 빼기와 구분 */}
-      <div className={styles.stockActions}>
-        <button className={`${styles.stockBtn} ${styles.consumeBtn}`} onClick={onConsume} aria-label={`${lot.displayName} 소비 완료`}>
-          ✅ 소비 완료
-        </button>
-        <button className={`${styles.stockBtn} ${styles.discardBtn}`} onClick={onDiscard} aria-label={`${lot.displayName} 폐기`}>
-          🗑️ 폐기
-        </button>
+      {/* 주요 액션: 소비 완료(세이지 라인 버튼) */}
+      <button className={styles.consumeLine} onClick={onConsume} aria-label={`${lot.displayName} 소비 완료`}>
+        소비 완료
+      </button>
+
+      {/* 더보기: 빼기 / 폐기 */}
+      <div className={styles.moreWrap}>
+        <button className={styles.moreBtn} onClick={() => setMenuOpen(v => !v)} aria-label="더보기" aria-expanded={menuOpen}>⋯</button>
+        {menuOpen && (
+          <>
+            <div className={styles.menuBackdrop} onClick={() => setMenuOpen(false)} />
+            <div className={styles.menu} role="menu">
+              <button className={styles.menuItem} role="menuitem" onClick={() => { setMenuOpen(false); onRemove() }}>
+                🧺 바구니에서 빼기
+              </button>
+              <button className={`${styles.menuItem} ${styles.menuDanger}`} role="menuitem" onClick={() => { setMenuOpen(false); onDiscard() }}>
+                🗑️ 폐기
+              </button>
+            </div>
+          </>
+        )}
       </div>
     </div>
   )
