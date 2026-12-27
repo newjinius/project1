@@ -1,0 +1,424 @@
+{
+  "version": 1,
+  "icons": {
+    "onion": {
+      "src": "ingredients/onion.webp",
+      "label": "양파"
+    },
+    "garlic": {
+      "src": "ingredients/garlic.webp",
+      "label": "마늘"
+    },
+    "scallion": {
+      "src": "ingredients/scallion.webp",
+      "label": "파"
+    },
+    "leafy": {
+      "src": "ingredients/leafy.webp",
+      "label": "잎채소"
+    },
+    "radish": {
+      "src": "ingredients/radish.webp",
+      "label": "뿌리채소"
+    },
+    "potato": {
+      "src": "ingredients/potato.webp",
+      "label": "감자"
+    },
+    "carrot": {
+      "src": "ingredients/carrot.webp",
+      "label": "당근"
+    },
+    "cucumber": {
+      "src": "ingredients/cucumber.webp",
+      "label": "오이"
+    },
+    "mushroom": {
+      "src": "ingredients/mushroom.webp",
+      "label": "버섯"
+    },
+    "tomato": {
+      "src": "ingredients/tomato.webp",
+      "label": "토마토"
+    },
+    "chili": {
+      "src": "ingredients/chili.webp",
+      "label": "고추"
+    },
+    "pumpkin": {
+      "src": "ingredients/pumpkin.webp",
+      "label": "호박"
+    },
+    "apple": {
+      "src": "ingredients/apple.webp",
+      "label": "사과·기타과일"
+    },
+    "banana": {
+      "src": "ingredients/banana.webp",
+      "label": "바나나"
+    },
+    "citrus": {
+      "src": "ingredients/citrus.webp",
+      "label": "감귤류"
+    },
+    "berries": {
+      "src": "ingredients/berries.webp",
+      "label": "베리류"
+    },
+    "beef": {
+      "src": "ingredients/beef.webp",
+      "label": "소고기"
+    },
+    "pork": {
+      "src": "ingredients/pork.webp",
+      "label": "돼지고기"
+    },
+    "chicken": {
+      "src": "ingredients/chicken.webp",
+      "label": "닭고기"
+    },
+    "mince": {
+      "src": "ingredients/mince.webp",
+      "label": "다짐육"
+    },
+    "fish": {
+      "src": "ingredients/fish.webp",
+      "label": "생선"
+    },
+    "shrimp": {
+      "src": "ingredients/shrimp.webp",
+      "label": "갑각류"
+    },
+    "clam": {
+      "src": "ingredients/clam.webp",
+      "label": "조개"
+    },
+    "squid": {
+      "src": "ingredients/squid.webp",
+      "label": "오징어·문어"
+    },
+    "seaweed": {
+      "src": "ingredients/seaweed.webp",
+      "label": "해조류"
+    },
+    "milk": {
+      "src": "ingredients/milk.webp",
+      "label": "우유"
+    },
+    "egg": {
+      "src": "ingredients/egg.webp",
+      "label": "달걀"
+    },
+    "cheese": {
+      "src": "ingredients/cheese.webp",
+      "label": "치즈"
+    },
+    "butter": {
+      "src": "ingredients/butter.webp",
+      "label": "버터"
+    },
+    "yogurt": {
+      "src": "ingredients/yogurt.webp",
+      "label": "요거트"
+    },
+    "sauce_bottle": {
+      "src": "ingredients/sauce_bottle.webp",
+      "label": "소스병"
+    },
+    "oil": {
+      "src": "ingredients/oil.webp",
+      "label": "오일병"
+    },
+    "seasoning_jar": {
+      "src": "ingredients/seasoning_jar.webp",
+      "label": "양념통"
+    },
+    "flour": {
+      "src": "ingredients/flour.webp",
+      "label": "가루"
+    },
+    "jam": {
+      "src": "ingredients/jam.webp",
+      "label": "잼·청"
+    },
+    "tofu": {
+      "src": "ingredients/tofu.webp",
+      "label": "두부"
+    },
+    "dumpling": {
+      "src": "ingredients/dumpling.webp",
+      "label": "만두"
+    },
+    "ham": {
+      "src": "ingredients/ham.webp",
+      "label": "햄·소시지"
+    },
+    "can": {
+      "src": "ingredients/can.webp",
+      "label": "통조림"
+    },
+    "ice": {
+      "src": "ingredients/ice.webp",
+      "label": "냉동식품"
+    },
+    "rice": {
+      "src": "ingredients/rice.webp",
+      "label": "쌀·밥"
+    },
+    "noodle": {
+      "src": "ingredients/noodle.webp",
+      "label": "면"
+    },
+    "bread": {
+      "src": "ingredients/bread.webp",
+      "label": "빵"
+    },
+    "kimchi": {
+      "src": "ingredients/kimchi.webp",
+      "label": "김치"
+    },
+    "banchan": {
+      "src": "ingredients/banchan.webp",
+      "label": "반찬"
+    },
+    "nuts": {
+      "src": "ingredients/nuts.webp",
+      "label": "견과류"
+    },
+    "drink": {
+      "src": "ingredients/drink.webp",
+      "label": "음료"
+    },
+    "container": {
+      "src": "ingredients/container.webp",
+      "label": "보관용기"
+    }
+  },
+  "ingredients": {
+    "onion": "onion",
+    "minced_onion": "onion",
+    "garlic": "garlic",
+    "minced_garlic": "garlic",
+    "green_onion": "scallion",
+    "chive_scallion": "scallion",
+    "buchu": "scallion",
+    "minced_green_onion": "scallion",
+    "minari": "scallion",
+    "celery": "scallion",
+    "napa_cabbage": "leafy",
+    "baby_napa": "leafy",
+    "cabbage": "leafy",
+    "lettuce": "leafy",
+    "perilla_leaf": "leafy",
+    "spinach": "leafy",
+    "bok_choy": "leafy",
+    "basil": "leafy",
+    "parsley": "leafy",
+    "iceberg": "leafy",
+    "crown_daisy": "leafy",
+    "baby_greens": "leafy",
+    "broccoli": "leafy",
+    "chicory": "leafy",
+    "chamnamul": "leafy",
+    "rosemary": "leafy",
+    "radish_sprout": "leafy",
+    "radish": "radish",
+    "lotus_root": "radish",
+    "burdock": "radish",
+    "bellflower_root": "radish",
+    "bamboo_shoot": "radish",
+    "yam": "radish",
+    "ginseng": "radish",
+    "ginger": "radish",
+    "ginger_juice": "radish",
+    "minced_ginger": "radish",
+    "potato": "potato",
+    "sweet_potato": "potato",
+    "carrot": "carrot",
+    "beet": "carrot",
+    "zucchini": "cucumber",
+    "zucchini_green": "cucumber",
+    "cucumber": "cucumber",
+    "eggplant": "cucumber",
+    "asparagus": "cucumber",
+    "shiitake": "mushroom",
+    "king_oyster": "mushroom",
+    "enoki": "mushroom",
+    "oyster_mushroom": "mushroom",
+    "button_mushroom": "mushroom",
+    "tomato": "tomato",
+    "cherry_tomato": "tomato",
+    "paprika": "tomato",
+    "bell_pepper": "tomato",
+    "cheongyang_pepper": "chili",
+    "green_chili": "chili",
+    "red_chili": "chili",
+    "kabocha": "pumpkin",
+    "apple": "apple",
+    "pear": "apple",
+    "banana": "banana",
+    "pineapple": "apple",
+    "lemon": "citrus",
+    "orange": "citrus",
+    "yuja": "citrus",
+    "lemon_juice": "citrus",
+    "blueberry": "berries",
+    "cranberry": "berries",
+    "raisin": "berries",
+    "kiwi": "apple",
+    "avocado": "apple",
+    "beef": "beef",
+    "beef_flat_iron": "beef",
+    "beef_brisket": "beef",
+    "beef_tenderloin": "beef",
+    "beef_bulgogi": "beef",
+    "pork": "pork",
+    "pork_belly": "pork",
+    "pork_neck": "pork",
+    "pork_shoulder": "pork",
+    "bacon": "pork",
+    "chicken": "chicken",
+    "chicken_breast": "chicken",
+    "chicken_thigh": "chicken",
+    "ground_beef": "mince",
+    "ground_pork": "mince",
+    "mackerel": "fish",
+    "salmon": "fish",
+    "dried_pollack": "fish",
+    "anchovy": "fish",
+    "shrimp": "shrimp",
+    "dried_shrimp": "shrimp",
+    "blue_crab": "shrimp",
+    "oyster": "clam",
+    "scallop": "clam",
+    "clam": "clam",
+    "mussel": "clam",
+    "abalone": "clam",
+    "squid": "squid",
+    "octopus": "squid",
+    "webfoot_octopus": "squid",
+    "laver": "seaweed",
+    "seaweed": "seaweed",
+    "kelp": "seaweed",
+    "milk": "milk",
+    "soy_milk": "milk",
+    "cream": "milk",
+    "egg": "egg",
+    "quail_egg": "egg",
+    "cheddar": "cheese",
+    "mozzarella": "cheese",
+    "parmesan": "cheese",
+    "butter": "butter",
+    "yogurt": "yogurt",
+    "soy_sauce": "sauce_bottle",
+    "soup_soy": "sauce_bottle",
+    "oyster_sauce": "sauce_bottle",
+    "fish_sauce": "sauce_bottle",
+    "seasoned_soy": "sauce_bottle",
+    "vinegar": "sauce_bottle",
+    "mirin": "sauce_bottle",
+    "cooking_wine": "sauce_bottle",
+    "balsamic": "sauce_bottle",
+    "white_wine": "sauce_bottle",
+    "ketchup": "sauce_bottle",
+    "mayo": "sauce_bottle",
+    "sesame_oil": "oil",
+    "perilla_oil": "oil",
+    "cooking_oil": "oil",
+    "olive_oil": "oil",
+    "saeu_jeot": "seasoning_jar",
+    "salt": "seasoning_jar",
+    "sugar": "seasoning_jar",
+    "black_pepper": "seasoning_jar",
+    "gochujang": "seasoning_jar",
+    "miso": "seasoning_jar",
+    "wasabi": "seasoning_jar",
+    "mustard": "seasoning_jar",
+    "doenjang": "seasoning_jar",
+    "ssamjang": "seasoning_jar",
+    "gochugaru": "seasoning_jar",
+    "sesame": "seasoning_jar",
+    "curry_powder": "seasoning_jar",
+    "parsley_flakes": "seasoning_jar",
+    "bay_leaf": "seasoning_jar",
+    "black_sesame": "seasoning_jar",
+    "perilla_powder": "seasoning_jar",
+    "cinnamon": "seasoning_jar",
+    "flour": "flour",
+    "pancake_mix": "flour",
+    "breadcrumbs": "flour",
+    "glutinous_rice_flour": "flour",
+    "starch": "flour",
+    "frying_mix": "flour",
+    "soybean_flour": "flour",
+    "corn_syrup": "jam",
+    "maesil": "jam",
+    "honey": "jam",
+    "ginger_syrup": "jam",
+    "tomato_sauce": "jam",
+    "tofu": "tofu",
+    "soft_tofu": "tofu",
+    "silken_tofu": "tofu",
+    "fried_tofu": "tofu",
+    "dumpling": "dumpling",
+    "ham": "ham",
+    "sausage": "ham",
+    "imitation_crab": "ham",
+    "canned_tuna": "can",
+    "chicken_stock": "ice",
+    "veg_cube": "ice",
+    "stock_cube": "ice",
+    "rice": "rice",
+    "glutinous_rice": "rice",
+    "cooked_rice": "rice",
+    "brown_rice": "rice",
+    "nurungji": "rice",
+    "pasta": "noodle",
+    "somyeon": "noodle",
+    "ramyeon": "noodle",
+    "dangmyeon": "noodle",
+    "konjac_noodle": "noodle",
+    "bread": "bread",
+    "rice_cake": "bread",
+    "kimchi": "kimchi",
+    "kkakdugi": "kimchi",
+    "danmuji": "banchan",
+    "jangajji": "banchan",
+    "fishcake": "banchan",
+    "gosari": "banchan",
+    "bean_sprout": "banchan",
+    "mung_bean_sprout": "banchan",
+    "green_pea": "banchan",
+    "peanut": "nuts",
+    "pine_nut": "nuts",
+    "walnut": "nuts",
+    "jujube": "nuts",
+    "almond": "nuts",
+    "chestnut": "nuts",
+    "mixed_nuts": "nuts",
+    "red_bean": "nuts",
+    "water": "drink",
+    "broth": "drink"
+  },
+  "categories": {
+    "vegfruit": "leafy",
+    "meat": "beef",
+    "seafood": "fish",
+    "processed": "ice",
+    "dairy": "egg",
+    "banchan": "banchan",
+    "sauce": "seasoning_jar",
+    "grain": "rice",
+    "trimmed": "container",
+    "other": "container",
+    "pickled": "seasoning_jar",
+    "beverage": "drink"
+  },
+  "fallbackIconId": "container",
+  "navigation": {
+    "home": "navigation/home.webp",
+    "basket": "navigation/basket.webp",
+    "recipe": "navigation/recipe.webp",
+    "diary": "navigation/diary.webp"
+  }
+}

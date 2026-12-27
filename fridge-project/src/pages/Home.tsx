@@ -1,6 +1,8 @@
 import { useRef, useState, useEffect, useLayoutEffect } from 'react'
-import windowImg from '../assets/window4.png'
+import { FELT_BASE } from '../lib/feltAssets'
 import icSetting from '../assets/ic-setting2.png'
+
+const windowImg = `${FELT_BASE}/backgrounds/window.png`
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db'
@@ -32,7 +34,7 @@ export default function HomePage() {
   const totalActive = allLots.length
   const basketEntries = useBasketEntries()
   const basketLots = useBasketLots(basketEntries)
-  const basketItems: BasketItem[] = basketLots.map(l => ({ id: l.id, icon: l.icon }))
+  const basketItems: BasketItem[] = basketLots.map(l => ({ id: l.id, icon: l.icon, ingredientId: l.ingredientId, categoryId: l.categoryId }))
 
   const appRef = useRef<HTMLDivElement>(null)
   const labelsInnerRef = useRef<HTMLDivElement>(null)

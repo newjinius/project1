@@ -1,0 +1,330 @@
+{
+  "defaultViewBox": [
+    0,
+    0,
+    110,
+    162
+  ],
+  "bodyRect": [
+    0,
+    0,
+    110,
+    162
+  ],
+  "bodyColors": [
+    "A7BDA0",
+    "B0CAD8",
+    "DEB4A3",
+    "D5B17A",
+    "C5B9D4",
+    "B8D4C4",
+    "D4C4B8",
+    "BCBCBC",
+    "C8C8C8"
+  ],
+  "sources": {
+    "body": "storages/colors/body/{BODY_HEX}.webp",
+    "pantry": "storages/colors/pantry/{BODY_HEX}.webp",
+    "horizontal": "storages/colors/horizontal/{BODY_HEX}.webp",
+    "door": "storages/colors/door/{mode}.webp",
+    "handle": "storages/handle.png",
+    "shelf": "storages/shelf.png",
+    "lid": "storages/lid.png"
+  },
+  "presets": {
+    "fridge_1door": {
+      "doors": [
+        [
+          7,
+          7,
+          96,
+          144
+        ]
+      ],
+      "handles": [
+        [
+          91,
+          58,
+          5,
+          35
+        ]
+      ]
+    },
+    "fridge_2door": {
+      "doors": [
+        [
+          7,
+          7,
+          96,
+          88
+        ],
+        [
+          7,
+          99,
+          96,
+          52
+        ]
+      ],
+      "handles": [
+        [
+          91,
+          36,
+          5,
+          28
+        ],
+        [
+          91,
+          117,
+          5,
+          18
+        ]
+      ]
+    },
+    "fridge_3door": {
+      "doors": [
+        [
+          7,
+          7,
+          45,
+          88
+        ],
+        [
+          56,
+          7,
+          47,
+          88
+        ],
+        [
+          7,
+          99,
+          96,
+          52
+        ]
+      ],
+      "handles": [
+        [
+          43,
+          36,
+          5,
+          28
+        ],
+        [
+          95,
+          36,
+          5,
+          28
+        ],
+        [
+          91,
+          117,
+          5,
+          18
+        ]
+      ]
+    },
+    "fridge_3door_b": {
+      "doors": [
+        [
+          7,
+          7,
+          96,
+          88
+        ],
+        [
+          7,
+          99,
+          45,
+          52
+        ],
+        [
+          56,
+          99,
+          47,
+          52
+        ]
+      ],
+      "handles": [
+        [
+          91,
+          36,
+          5,
+          28
+        ],
+        [
+          43,
+          117,
+          5,
+          18
+        ],
+        [
+          95,
+          117,
+          5,
+          18
+        ]
+      ]
+    },
+    "fridge_4door": {
+      "doors": [
+        [
+          7,
+          7,
+          45,
+          74
+        ],
+        [
+          56,
+          7,
+          47,
+          74
+        ],
+        [
+          7,
+          85,
+          45,
+          66
+        ],
+        [
+          56,
+          85,
+          47,
+          66
+        ]
+      ],
+      "handles": [
+        [
+          43,
+          30,
+          5,
+          22
+        ],
+        [
+          95,
+          30,
+          5,
+          22
+        ],
+        [
+          43,
+          110,
+          5,
+          18
+        ],
+        [
+          95,
+          110,
+          5,
+          18
+        ]
+      ]
+    },
+    "kimchi_stand": {
+      "doors": [
+        [
+          7,
+          6,
+          96,
+          46
+        ],
+        [
+          7,
+          56,
+          96,
+          46
+        ],
+        [
+          7,
+          106,
+          96,
+          46
+        ]
+      ],
+      "handles": [
+        [
+          91,
+          18,
+          5,
+          20
+        ],
+        [
+          91,
+          68,
+          5,
+          20
+        ],
+        [
+          91,
+          118,
+          5,
+          20
+        ]
+      ]
+    },
+    "freezer": {
+      "doors": [
+        [
+          7,
+          7,
+          96,
+          144
+        ]
+      ],
+      "handles": [
+        [
+          91,
+          58,
+          5,
+          35
+        ]
+      ]
+    },
+    "pantry": {
+      "variableShelves": true,
+      "min": 1,
+      "max": 5,
+      "top": 7,
+      "shelfThickness": 5,
+      "totalHeight": 144,
+      "shelfX": 4,
+      "shelfWidth": 102,
+      "sectionX": 7,
+      "sectionWidth": 96
+    },
+    "kimchi_lid": {
+      "viewBox": [
+        0,
+        0,
+        160,
+        112
+      ],
+      "body": [
+        0,
+        10,
+        160,
+        98
+      ],
+      "lid": [
+        0,
+        0,
+        160,
+        22
+      ],
+      "doors": [
+        [
+          7,
+          26,
+          146,
+          78
+        ]
+      ],
+      "handles": [
+        [
+          65,
+          4,
+          30,
+          10
+        ]
+      ]
+    }
+  }
+}

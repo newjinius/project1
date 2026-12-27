@@ -35,7 +35,7 @@ export default function BasketPage() {
   const lots = useBasketLots(entries)
   const allCompartments = useCompartments()
   const hydrated = useHydrated()
-  const basketItems: BasketItem[] = lots.map(l => ({ id: l.id, icon: l.icon }))
+  const basketItems: BasketItem[] = lots.map(l => ({ id: l.id, icon: l.icon, ingredientId: l.ingredientId, categoryId: l.categoryId }))
 
   /* Ordered lot IDs — 재고 변경 대기(pending) 항목은 목록에서 즉시 숨김 */
   const orderedIds = entries

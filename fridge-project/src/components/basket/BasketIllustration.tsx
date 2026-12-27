@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
-import basketBackImg from '../../assets/basket-final-back.png'
-import basketFrontImg from '../../assets/basket-final-front.png'
+import basketLayout from '../../data/felt/basket-layout.json'
+import { ingredientImage, FELT_BASE } from '../../lib/feltAssets'
 import styles from './BasketIllustration.module.css'
 
 export interface BasketItem {
   id: string
   icon: string
+  ingredientId?: string | null
+  categoryId?: string | null
 }
 
 interface Props {
@@ -18,24 +20,12 @@ interface Props {
   className?: string
 }
 
-// viewBox 0 0 768 580  — matches basket-final-back/front.png (768×580)
-//
-// LAYER ORDER:
-//   1. basket-final-back.png  (handles + back body)
-//   2. Items                  (아이콘; 아랫부분은 front 패널에 가려짐)
-//   3. basket-final-front.png (front wicker panel covers item bottoms)
-//
-// 슬롯 [x, y, size]. y를 바구니 입구(~y230)까지 낮춰 아이콘 밑동이 front 패널에 자연히 가려지게.
-// 4개 이상은 뒷줄(위·작게)+앞줄(아래·크게) 2줄 클러스터로 가득 찬 느낌. 그리기 순서=뒷줄 먼저.
+// 펠트 바구니 레이어(768×580): back → 재료 webp → front.
+// 슬롯 좌표는 basket-layout.json(새 입구 곡률에 맞춘 centerX,centerY,size).
+const basketBackImg = `${FELT_BASE}/${basketLayout.back}`
+const basketFrontImg = `${FELT_BASE}/${basketLayout.front}`
 type Slot = [number, number, number]
-const LAYOUTS: Record<number, Slot[]> = {
-  1: [[384, 214, 168]],
-  2: [[300, 216, 158], [468, 216, 158]],
-  3: [[240, 220, 150], [384, 210, 160], [528, 220, 150]],
-  4: [[318, 184, 128], [450, 184, 128], [252, 234, 158], [516, 234, 158]],
-  5: [[302, 180, 122], [466, 180, 122], [226, 236, 150], [384, 242, 156], [542, 236, 150]],
-  6: [[286, 176, 118], [398, 176, 118], [514, 180, 118], [230, 238, 146], [360, 244, 150], [502, 238, 146]],
-}
+const LAYOUTS = basketLayout.slots as unknown as Record<string, Slot[]>
 
 export function BasketIllustration({
   items = [],
@@ -64,7 +54,7 @@ export function BasketIllustration({
   const shownIcons = items.slice(0, iconCount)
   const overflowCount = items.length - iconCount
   const totalSlots = Math.min(iconCount + (hasOverflow ? 1 : 0), 6)
-  const positions = LAYOUTS[totalSlots] ?? []
+  const positions = LAYOUTS[String(totalSlots)] ?? []
 
   const svgClass = [
     styles.basket,
@@ -87,20 +77,32 @@ export function BasketIllustration({
       {/* ══ LAYER 1: basket-final-back.png (handles + back body) ══ */}
       <image href={basketBackImg} x="0" y="0" width="768" height="580" />
 
-      {/* ══ LAYER 2: ITEM ICONS — 밑동이 front 패널에 가려짐 ══ */}
+      {/* ══ LAYER 2: ITEM ICONS (펠트 webp, 없으면 이모지) — 밑동이 front에 가려짐 ══ */}
       {shownIcons.map((item, i) => {
         const pos = positions[i]
         if (!pos) return null
         const isNew = item.id === newItemId
+        const src = ingredientImage(item.ingredientId, item.categoryId)
+        const s = pos[2]
+        if (src) {
+          return (
+            <image
+              key={item.id}
+              href={src}
+              x={pos[0] - s / 2}
+              y={pos[1] - s / 2}
+              width={s}
+              height={s}
+              preserveAspectRatio="xMidYMid meet"
+              className={isNew ? styles.itemPopIn : undefined}
+            />
+          )
+        }
         return (
           <text
             key={item.id}
-            x={pos[0]}
-            y={pos[1]}
-            fontSize={pos[2]}
-            fill="black"
-            textAnchor="middle"
-            dominantBaseline="central"
+            x={pos[0]} y={pos[1]} fontSize={s * 0.72}
+            fill="black" textAnchor="middle" dominantBaseline="central"
             className={isNew ? styles.itemPopIn : undefined}
           >
             {item.icon}

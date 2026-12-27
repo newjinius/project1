@@ -20,6 +20,7 @@ import { useCategories, useStorages, useCompartments } from '../hooks/useStorage
 import type { StockLot, PriorityLevel } from '../db/types'
 import { formatDate, formatDaysRemaining, formatRegisteredAt, getDaysRemaining, formatDday } from '../utils/date'
 import { BasketIllustration, type BasketItem } from '../components/basket/BasketIllustration'
+import IngredientIcon from '../components/IngredientIcon'
 import { useDragToClose } from '../hooks/useDragToClose'
 import styles from './Compartment.module.css'
 
@@ -681,7 +682,7 @@ function PriorityBoard({ lots, basketIds, onAction, showToast, onDragChange, onB
             <div className={styles.zoneBody}>
               {unassigned.map(lot => (
                 <div key={lot.id} className={styles.lotChip} onClick={() => onAction(lot)}>
-                  <span className={styles.lotChipIcon}>{lot.icon}</span>
+                  <IngredientIcon ingredientId={lot.ingredientId} categoryId={lot.categoryId} emoji={lot.icon} size={18} className={styles.lotChipIcon} />
                   <span className={styles.lotChipName}>{lot.displayName}</span>
                 </div>
               ))}
@@ -697,7 +698,7 @@ function PriorityBoard({ lots, basketIds, onAction, showToast, onDragChange, onB
       <DragOverlay dropAnimation={null}>
         {activeLot ? (
           <div className={styles.lotChipOverlay}>
-            <span>{activeLot.icon}</span>
+            <IngredientIcon ingredientId={activeLot.ingredientId} categoryId={activeLot.categoryId} emoji={activeLot.icon} size={18} />
             <span>{activeLot.displayName}</span>
           </div>
         ) : null}
@@ -788,7 +789,7 @@ function SortableLotChip({ lot, inBasket, onAction }: {
       {...attributes}
       {...listeners}
     >
-      <span className={styles.lotChipIcon}>{lot.icon}</span>
+      <IngredientIcon ingredientId={lot.ingredientId} categoryId={lot.categoryId} emoji={lot.icon} size={18} className={styles.lotChipIcon} />
       <span className={styles.lotChipName}>{lot.displayName}</span>
       {showDday && (
         <span className={`${styles.lotChipDday} ${dday < 0 ? styles.lotChipDdayOver : ''}`}>{ddayLabel}</span>
@@ -803,7 +804,7 @@ function FloatingBasketMini({ active }: { active: boolean }) {
   const { setNodeRef, isOver } = useDroppable({ id: 'basket-mini' })
   const basketEntries = useBasketEntries()
   const basketLots = useBasketLots(basketEntries)
-  const items: BasketItem[] = basketLots.map(l => ({ id: l.id, icon: l.icon }))
+  const items: BasketItem[] = basketLots.map(l => ({ id: l.id, icon: l.icon, ingredientId: l.ingredientId, categoryId: l.categoryId }))
   return (
     <div
       ref={setNodeRef}
@@ -823,7 +824,7 @@ function FloatingBasketZone({ newItemId }: { newItemId: string | null }) {
   const { setNodeRef, isOver } = useDroppable({ id: 'basket-drop' })
   const basketEntries = useBasketEntries()
   const basketLots = useBasketLots(basketEntries)
-  const items: BasketItem[] = basketLots.map(l => ({ id: l.id, icon: l.icon }))
+  const items: BasketItem[] = basketLots.map(l => ({ id: l.id, icon: l.icon, ingredientId: l.ingredientId, categoryId: l.categoryId }))
   return (
     // Outer: position:fixed left:0 right:0 flex-center — NO transform on droppable
     <div className={styles.basketFloatOuter}>
@@ -996,7 +997,7 @@ function SortableBasketGridItem({ lot, onRemove }: { lot: StockLot; onRemove: ()
         onClick={e => { e.stopPropagation(); onRemove() }}
         aria-label={`${lot.displayName} 제거`}
       >×</button>
-      <span className={styles.basketGridIcon}>{lot.icon}</span>
+      <IngredientIcon ingredientId={lot.ingredientId} categoryId={lot.categoryId} emoji={lot.icon} size={30} className={styles.basketGridIcon} />
       <span className={styles.basketGridName}>{lot.displayName}</span>
     </div>
   )
@@ -1011,7 +1012,7 @@ function SortableBasketListItem({ lot, onRemove }: { lot: StockLot; onRemove: ()
       className={`${styles.basketListItem} ${isDragging ? styles.basketListItemDragging : ''}`}
     >
       <span className={styles.basketListHandle} {...attributes} {...listeners} aria-label="순서 변경">⠿</span>
-      <span className={styles.basketListIcon}>{lot.icon}</span>
+      <IngredientIcon ingredientId={lot.ingredientId} categoryId={lot.categoryId} emoji={lot.icon} size={20} className={styles.basketListIcon} />
       <span className={styles.basketListName}>{lot.displayName}</span>
       <button
         className={styles.basketListRemove}
@@ -1106,7 +1107,7 @@ function LotRow({ lot, inBasket, onAction, isInventoryOnly = false }: {
         <div className={styles.bestBeforeBadge}>유통기한 지남</div>
       )}
       <div className={styles.lotMain}>
-        <span className={styles.lotIcon}>{lot.icon}</span>
+        <IngredientIcon ingredientId={lot.ingredientId} categoryId={lot.categoryId} emoji={lot.icon} size={24} className={styles.lotIcon} />
         <div className={styles.lotInfo}>
           <span className={styles.lotName}>{lot.displayName}</span>
           <div className={styles.lotMeta}>

@@ -1,0 +1,19 @@
+/* Reference only; adapt selectors into project's existing CSS module. */
+.felt-storage-label {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 24px; max-width: 100%; padding: 4px 10px;
+  color: #62503E; background-color: #EADDC4;
+  border: 1px dashed #B99F7A; border-radius: 6px;
+  font-size: 12px; font-weight: 600; line-height: 1.3;
+  overflow-wrap: anywhere; text-align: center;
+}
+.felt-in-basket {
+  background: #F4E4CB; border: 1px dashed #B99871;
+  color: #514439;
+}
+.felt-consume {
+  color: #58724F; background: #FFFFFF;
+  border: 1px solid #91A68A; border-radius: 8px;
+  min-height: 36px; padding: 6px 10px; font-weight: 600;
+}
+.felt-consume:active { background: #E8EFE3; }
