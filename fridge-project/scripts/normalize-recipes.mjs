@@ -16,6 +16,7 @@ function loadJson(path) {
 const mfdsRaw = loadJson('data/raw/mfds/COOKRCP01.json')
 const mafraInfo = loadJson('data/raw/mafra/info.json')
 const mafraIrdnt = loadJson('data/raw/mafra/irdnt.json')
+const mafraCourse = loadJson('data/raw/mafra/course.json')
 const seedRaw = loadJson('data/ingredients.seed.json')
 const seed = seedRaw?.ingredients ?? []
 
@@ -394,7 +395,21 @@ function parseMafraIngredient(row) {
   }
 }
 
-function parseMafraRecipe(infoRow, irdntRows) {
+function parseMafraSteps(courseRows) {
+  return (courseRows ?? [])
+    .slice()
+    .sort((a, b) => Number(a.COOKING_NO) - Number(b.COOKING_NO))
+    .map(r => {
+      const text = htmlToText(r.COOKING_DC)?.trim()
+      if (!text) return null
+      const tip = htmlToText(r.STEP_TIP)?.trim()
+      return { text, ...(tip ? { tip } : {}) }
+    })
+    .filter(Boolean)
+    .map((s, i) => ({ order: i + 1, text: s.text, ...(s.tip ? { tip: s.tip } : {}) }))
+}
+
+function parseMafraRecipe(infoRow, irdntRows, courseRows) {
   const id = `mafra:${infoRow.RECIPE_ID}`
   const title = infoRow.RECIPE_NM_KO?.trim()
   if (!title) return null
@@ -407,6 +422,7 @@ function parseMafraRecipe(infoRow, irdntRows) {
     .sort((a, b) => a.IRDNT_SN - b.IRDNT_SN)
     .map(parseMafraIngredient)
     .filter(Boolean)
+  const steps = parseMafraSteps(courseRows)
 
   const matchedCount = ingredients.filter(i => i.ingredientId).length
   const parseStatus = ingredients.length === 0 ? 'review' : 'ok'
@@ -426,7 +442,7 @@ function parseMafraRecipe(infoRow, irdntRows) {
     ...(calMatch ? { calories: Number(calMatch[1]) } : {}),
     tags: [],
     ingredients,
-    steps: [], // course.json 없음 (MAFRA_API_KEY 필요)
+    steps, // course.json(조리법 과정) 파싱
   }
 }
 
@@ -487,13 +503,20 @@ if (mafraInfo?.row && mafraIrdnt?.row) {
     if (!irdntByRecipe.has(id)) irdntByRecipe.set(id, [])
     irdntByRecipe.get(id).push(row)
   }
-  let mafraCount = 0
+  const courseByRecipe = new Map()
+  for (const row of (mafraCourse?.row ?? [])) {
+    const id = row.RECIPE_ID
+    if (!courseByRecipe.has(id)) courseByRecipe.set(id, [])
+    courseByRecipe.get(id).push(row)
+  }
+  let mafraCount = 0, mafraWithSteps = 0
   for (const infoRow of mafraInfo.row) {
     const irdntRows = irdntByRecipe.get(infoRow.RECIPE_ID) ?? []
-    const r = parseMafraRecipe(infoRow, irdntRows)
-    if (r) { recipes.push(r); mafraCount++ }
+    const courseRows = courseByRecipe.get(infoRow.RECIPE_ID) ?? []
+    const r = parseMafraRecipe(infoRow, irdntRows, courseRows)
+    if (r) { recipes.push(r); mafraCount++; if (r.steps.length > 0) mafraWithSteps++ }
   }
-  console.log(`MAFRA: ${mafraCount}건 변환 완료`)
+  console.log(`MAFRA: ${mafraCount}건 변환 완료 (조리법 있음 ${mafraWithSteps}건)`)
 } else {
   console.log('MAFRA 원본 없음: data/raw/mafra/info.json, irdnt.json')
 }
