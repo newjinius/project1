@@ -6,6 +6,7 @@ import {
   cloudGetStockLots, cloudGetStockLot, cloudAddStockLot,
   cloudUpdateStockLot, cloudConsumeStockLot, cloudDiscardStockLot,
   cloudReorderLots, cloudChangePriority, cloudRunAutoPriorityUpgrade,
+  cloudDeleteStockLot, cloudRestoreLot,
 } from '../lib/cloudDb'
 import { useAuth } from '../contexts/AuthContext'
 import type { StockLot, PriorityLevel, StockStatus } from '../db/types'
@@ -169,6 +170,19 @@ export async function discardStockLot(id: string) {
 }
 
 export async function deleteStockLot(id: string): Promise<{ lot: StockLot; hadBasket: boolean } | null> {
+  const { data: { user } } = await supabase.auth.getUser()
+  if (user) {
+    const lot = await cloudGetStockLot(id)
+    if (!lot) return null
+    const { hadBasket } = await cloudDeleteStockLot(id)
+    // 캐시에서도 제거
+    for (const key of [lot.compartmentId, 'all']) {
+      const cur = lotsListCache.get(key)
+      if (cur) lotsListCache.set(key, cur.filter(l => l.id !== id))
+    }
+    notifyLotsChanged()
+    return { lot, hadBasket }
+  }
   const lot = await db.stockLots.get(id)
   if (!lot) return null
   const basket = await db.basketEntries.get(id)
@@ -181,6 +195,13 @@ export async function deleteStockLot(id: string): Promise<{ lot: StockLot; hadBa
 }
 
 export async function restoreDeletedLot(lot: StockLot, hadBasket: boolean) {
+  const { data: { user } } = await supabase.auth.getUser()
+  if (user) {
+    await cloudRestoreLot(lot, hadBasket)
+    cacheUpsertLot(lot)
+    notifyLotsChanged()
+    return
+  }
   await db.transaction('rw', db.stockLots, db.basketEntries, async () => {
     await db.stockLots.add(lot)
     if (hadBasket) await db.basketEntries.add({ lotId: lot.id, addedAt: Date.now(), sortOrder: 0 })

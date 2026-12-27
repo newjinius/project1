@@ -400,6 +400,33 @@ export async function cloudDiscardStockLot(id: string) {
   })
 }
 
+// 잘못 등록한 항목 완전 삭제: lot + 관련 이벤트 + 바구니 엔트리 모두 제거
+// (경영일지에 '알 수 없음'으로 남지 않도록 이벤트까지 삭제)
+export async function cloudDeleteStockLot(id: string): Promise<{ hadBasket: boolean }> {
+  const user = await getUser()
+  const { count } = await supabase
+    .from('fridge_basket_entries').select('lot_id', { count: 'exact', head: true })
+    .eq('lot_id', id).eq('user_id', user.id)
+  await supabase.from('fridge_basket_entries').delete().eq('lot_id', id).eq('user_id', user.id)
+  await supabase.from('fridge_stock_events').delete().eq('lot_id', id).eq('user_id', user.id)
+  await supabase.from('fridge_stock_lots').delete().eq('id', id).eq('user_id', user.id)
+  return { hadBasket: (count ?? 0) > 0 }
+}
+
+export async function cloudRestoreLot(lot: StockLot, hadBasket: boolean) {
+  const user = await getUser()
+  await supabase.from('fridge_stock_lots').insert(toLot(lot, user.id))
+  await supabase.from('fridge_stock_events').insert({
+    id: nanoid(), user_id: user.id, lot_id: lot.id, event_type: 'created',
+    timestamp: Date.now(), before_data: null, after_data: { priorityLevel: lot.priorityLevel },
+    recipe_id: null, transaction_id: nanoid(), actor: 'user',
+  })
+  if (hadBasket) {
+    await supabase.from('fridge_basket_entries')
+      .insert({ lot_id: lot.id, user_id: user.id, added_at: Date.now(), sort_order: 0 })
+  }
+}
+
 export async function cloudReorderLots(orderedIds: string[]) {
   await Promise.all(orderedIds.map((id, i) =>
     supabase.from('fridge_stock_lots').update({ sort_order: i * 10 }).eq('id', id)
@@ -552,6 +579,7 @@ export async function migrateLocalToCloud(userId: string, localData: {
   stockLots: StockLot[]
   basketEntries: BasketEntry[]
   userRecipes?: UserRecipe[]
+  stockEvents?: StockEvent[]
   favoriteRecipeIds?: string[]
 }) {
   if (localData.storages.length > 0) {
@@ -568,6 +596,14 @@ export async function migrateLocalToCloud(userId: string, localData: {
   if (localData.basketEntries.length > 0) {
     await supabase.from('fridge_basket_entries').insert(localData.basketEntries.map(e => ({
       lot_id: e.lotId, user_id: userId, added_at: e.addedAt, sort_order: e.sortOrder,
+    })))
+  }
+  // 경영일지 기록(소비/폐기/요리 이벤트)도 함께 이전 — 통계 연속성 유지
+  if (localData.stockEvents && localData.stockEvents.length > 0) {
+    await supabase.from('fridge_stock_events').insert(localData.stockEvents.map(ev => ({
+      id: ev.id, user_id: userId, lot_id: ev.lotId, event_type: ev.eventType,
+      timestamp: ev.timestamp, before_data: ev.before ?? null, after_data: ev.after ?? null,
+      recipe_id: ev.recipeId ?? null, transaction_id: ev.transactionId, actor: ev.actor,
     })))
   }
   if (localData.userRecipes && localData.userRecipes.length > 0) {
