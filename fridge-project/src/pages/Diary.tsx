@@ -4,6 +4,8 @@ import { db } from '../db'
 import { useAuth } from '../contexts/AuthContext'
 import { cloudGetStockEvents, cloudGetAllLots } from '../lib/cloudDb'
 import type { StockLot, StockEvent } from '../db/types'
+import IngredientIcon from '../components/IngredientIcon'
+import { navImage } from '../lib/feltAssets'
 import styles from './Diary.module.css'
 
 function getWeekStart(ts: number): string {
@@ -131,12 +133,12 @@ export default function DiaryPage() {
   return (
     <div className="page">
       <header className="page-header">
-        <h1 className={styles.pageTitle}>📊 경영일지</h1>
+        <h1 className={styles.pageTitle}>경영일지</h1>
       </header>
 
       {!hasData ? (
         <div className={styles.empty}>
-          <span className={styles.emptyIcon}>📊</span>
+          <img src={navImage('diary')} alt="" aria-hidden="true" width={56} height={56} className={styles.emptyIcon} style={{ objectFit: 'contain' }} />
           <p>아직 기록이 없어요</p>
           <p className={styles.emptyHint}>재료를 소비하거나 폐기하면 여기에 통계가 쌓여요</p>
         </div>
@@ -238,16 +240,15 @@ export default function DiaryPage() {
                 {recentActivity.map(e => {
                   const lot = lotMap.get(e.lotId)
                   const name = lot?.displayName ?? '알 수 없음'
-                  const icon = lot?.icon ?? '📦'
                   const isConsumed = e.eventType === 'consumed'
                   const hasRecipe = isConsumed && !!e.recipeId
                   return (
                     <div key={e.id} className={styles.activityItem}>
-                      <span className={styles.activityIcon}>{icon}</span>
+                      <IngredientIcon ingredientId={lot?.ingredientId} categoryId={lot?.categoryId} emoji={lot?.icon ?? '📦'} size={22} className={styles.activityIcon} />
                       <div className={styles.activityBody}>
                         <span className={styles.activityName}>{name}</span>
                         <span className={`${styles.activityType} ${isConsumed ? styles.activityTypeConsumed : styles.activityTypeDiscarded}`}>
-                          {hasRecipe ? '🍳 요리 소비' : isConsumed ? '✅ 소비' : '🗑️ 폐기'}
+                          {hasRecipe ? '요리 소비' : isConsumed ? '소비' : '폐기'}
                         </span>
                       </div>
                       <span className={styles.activityTime}>{formatRelative(e.timestamp)}</span>

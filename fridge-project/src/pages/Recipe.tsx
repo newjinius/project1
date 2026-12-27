@@ -16,13 +16,13 @@ import styles from './Recipe.module.css'
 type AllType = RecommendType | 'mine'
 
 const TYPE_LABELS: Record<AllType, string> = {
-  basket: '🧺 바구니 중심',
-  priority: '🔥 등급 중심',
-  noShopping: '🏠 장보기 없이',
-  fewMore: '🛒 한두 개만 더',
-  custom: '🎯 재료 골라서',
-  favorites: '⭐ 즐겨찾기',
-  mine: '📝 내 레시피',
+  basket: '바구니 중심',
+  priority: '등급 중심',
+  noShopping: '장보기 없이',
+  fewMore: '한두 개만 더',
+  custom: '재료 골라서',
+  favorites: '즐겨찾기',
+  mine: '내 레시피',
 }
 
 export default function RecipePage() {
@@ -358,7 +358,9 @@ export default function RecipePage() {
             <span className={styles.basketStripLabel}>🧺 담은 재료</span>
             <div className={styles.basketStripChips}>
               {basketLots.map(l => (
-                <span key={l.id} className={styles.basketStripChip}>{l.icon} {l.displayName}</span>
+                <span key={l.id} className={styles.basketStripChip}>
+                  <IngredientIcon ingredientId={l.ingredientId} categoryId={l.categoryId} emoji={l.icon} size={15} /> {l.displayName}
+                </span>
               ))}
             </div>
           </div>
@@ -605,18 +607,18 @@ function RecipeCard({ match, isFavorite, onToggleFavorite, onClick, onEdit }: {
         <div className={styles.cardTop}>
           <span className={styles.cardTitle}>{recipe.title}</span>
           <div className={styles.cardMeta}>
-            {recipe.minutes && <span>⏱ {recipe.minutes}분</span>}
-            {recipe.servings && <span>👥 {recipe.servings}인분</span>}
+            {recipe.minutes && <span>{recipe.minutes}분</span>}
+            {recipe.servings && <span>{recipe.servings}인분</span>}
             {recipe.difficulty && <span>{recipe.difficulty}</span>}
           </div>
         </div>
         <div className={styles.cardStats}>
           <span className={styles.statMatch} style={{ '--pct': `${pct}%` } as React.CSSProperties}>
-            보유 {pct}%
+            보유율 {pct}%
           </span>
-          {haveCount > 0 && <span className={styles.statHave}>🧊 {haveCount}개</span>}
-          {basketUsed > 0 && <span className={styles.statBasket}>🧺 {basketUsed}개</span>}
-          {missingCount > 0 && <span className={styles.statMissing}>부족 {missingCount}개</span>}
+          {haveCount > 0 && <span className={styles.statHave}>냉장고 {haveCount}종</span>}
+          {basketUsed > 0 && <span className={styles.statBasket}>바구니 {basketUsed}종</span>}
+          {missingCount > 0 && <span className={styles.statMissing}>부족 {missingCount}종</span>}
         </div>
         {reasons.length > 0 && (
           <p className={styles.cardReason}>{reasons[0]}</p>
@@ -667,18 +669,27 @@ function RecipeDetail({ match, lots, ingredientMap, isFavorite, onToggleFavorite
             )}
           </div>
           <div className={styles.detailMeta}>
-            {recipe.minutes && <span>⏱ {recipe.minutes}분</span>}
-            {recipe.servings && <span>👥 {recipe.servings}인분</span>}
-            {recipe.difficulty && <span>난이도: {recipe.difficulty}</span>}
+            {recipe.minutes && <span>{recipe.minutes}분</span>}
+            {recipe.servings && <span>{recipe.servings}인분</span>}
+            {recipe.difficulty && <span>난이도 {recipe.difficulty}</span>}
             {recipe.calories && <span>{recipe.calories}kcal</span>}
           </div>
           {recipe.summary && <p className={styles.detailSummary}>{recipe.summary}</p>}
         </div>
 
         <div className={styles.detailContent}>
+          {/* 보유 요약 — 목록 카드와 동일 집계(정규화 종류 기준) */}
+          <div className={styles.detailSummaryBar}>
+            <span className={styles.detailStatMatch}>보유율 {Math.round(match.matchRate * 100)}%</span>
+            <span className={styles.detailStatSep}>·</span>
+            <span>냉장고 {match.haveCount}종</span>
+            {match.basketUsed > 0 && <><span className={styles.detailStatSep}>·</span><span>바구니 {match.basketUsed}종</span></>}
+            {match.missingCount > 0 && <><span className={styles.detailStatSep}>·</span><span className={styles.detailStatMissing}>부족 {match.missingCount}종</span></>}
+          </div>
+
           {/* Ingredients */}
           <section className={styles.detailSection}>
-            <h3 className={styles.detailSectionTitle}>재료</h3>
+            <h3 className={styles.detailSectionTitle}>재료 <span className={styles.detailSectionNote}>(소스·조미료 포함 전체)</span></h3>
             <IngredientGroupList matches={matches} lots={lots} />
           </section>
 
@@ -790,13 +801,14 @@ function IngredientLine({ match, lots }: {
   const { ingredient: ing, status, lotId, substituteFor } = match
   const lot = lotId ? lots.find(l => l.id === lotId) : undefined
 
-  const statusIcon = {
-    have: '✅',
-    substitute: '🔄',
-    missing: '❌',
-    staple: '🧂',
-    always: '💧',
-  }[status]
+  // 라인 스타일 통일: 보유/상시=체크, 대체=substitute, 부족=엑스(close), 상비=텍스트
+  const statusMark = status === 'substitute'
+    ? <UiIcon name="substitute" size={14} />
+    : status === 'missing'
+      ? <UiIcon name="close" size={14} />
+      : status === 'staple'
+        ? <span className={styles.ingStapleMark}>상비</span>
+        : <UiIcon name="check" size={14} />
 
   const statusClass = {
     have: styles.ingHave,
@@ -808,7 +820,7 @@ function IngredientLine({ match, lots }: {
 
   return (
     <div className={`${styles.ingLine} ${statusClass}`}>
-      <span className={styles.ingStatus}>{statusIcon}</span>
+      <span className={styles.ingStatus}>{statusMark}</span>
       <div className={styles.ingInfo}>
         <span className={styles.ingName}>{ing.name}</span>
         {ing.amountText && <span className={styles.ingAmount}>{ing.amountText}</span>}
@@ -1035,7 +1047,7 @@ function AiPromptModal({ prompt, userRequest, onUserRequestChange, onClose }: {
     <div className={styles.overlay} onClick={onClose}>
       <div className={styles.aiModal} ref={panelRef} onClick={e => e.stopPropagation()}>
         <div className={styles.detailHandle} ref={handleRef} onClick={handleClick} />
-        <h2 className={styles.aiTitle}>🤖 AI에게 물어보기</h2>
+        <h2 className={styles.aiTitle}>AI에게 물어보기</h2>
         <p className={styles.aiDesc}>현재 재료로 AI 프롬프트를 생성해요. 복사해서 ChatGPT 등에 붙여넣으세요.</p>
 
         <label className={styles.aiLabel}>추가 요청 (선택)</label>

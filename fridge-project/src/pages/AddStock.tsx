@@ -205,7 +205,7 @@ export default function AddStockPage() {
                 className={`${styles.catBtn} ${categoryId === cat.id ? styles.catBtnActive : ''}`}
                 onClick={() => setCategoryId(cat.id)}
               >
-                <span>{cat.icon}</span>
+                <IngredientIcon categoryId={cat.id} emoji={cat.icon} size={24} />
                 <span className={styles.catLabel}>{cat.name}</span>
               </button>
             ))}

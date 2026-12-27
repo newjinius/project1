@@ -14,6 +14,7 @@ import { consumeStockLot, discardStockLot } from '../hooks/useStockLots'
 import { useCompartments, useHydrated } from '../hooks/useStorages'
 import { BasketIllustration, type BasketItem } from '../components/basket/BasketIllustration'
 import UiIcon from '../components/UiIcon'
+import IngredientIcon from '../components/IngredientIcon'
 import type { StockLot, Compartment, PriorityLevel } from '../db/types'
 import styles from './Basket.module.css'
 
@@ -196,7 +197,7 @@ function SortableBasketItem({ lot, compartment, onRemove, onConsume, onDiscard }
       {/* 드래그 핸들 */}
       <span className={styles.handle} {...attributes} {...listeners} aria-label="순서 변경">⠿</span>
 
-      <span className={styles.icon}>{lot.icon}</span>
+      <IngredientIcon ingredientId={lot.ingredientId} categoryId={lot.categoryId} emoji={lot.icon} size={22} className={styles.icon} />
 
       <div className={styles.info}>
         <span className={styles.name}>{lot.displayName}</span>
@@ -210,8 +211,8 @@ function SortableBasketItem({ lot, compartment, onRemove, onConsume, onDiscard }
       </div>
 
       {/* 주요 액션: 소비 완료(세이지 라인 버튼) */}
-      <button className={styles.consumeLine} onClick={onConsume} aria-label={`${lot.displayName} 소비 완료`}>
-        <UiIcon name="consume" size={15} /> 소비 완료
+      <button className={styles.consumeLine} onClick={onConsume} aria-label={`${lot.displayName} 다 먹었어요`}>
+        <UiIcon name="consume" size={15} /> 다 먹었어요
       </button>
 
       {/* 더보기: 빼기 / 폐기 */}
