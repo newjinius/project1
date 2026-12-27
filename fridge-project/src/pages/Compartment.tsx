@@ -138,6 +138,26 @@ export default function CompartmentPage() {
     return () => document.removeEventListener('pointerdown', onPointerDown, { capture: true })
   }, [toast])
 
+  // 재료 추가 후 복귀: 방금 추가한 재료가 현재 탭에서 안 보이면 보이는 탭으로 전환 + 토스트.
+  // (무기한 재료는 기한별에서, 조미료는 등급별·기한별에서 제외되므로 "반영 안 됨"처럼 보이는 것 방지)
+  useEffect(() => {
+    let info: { name: string; isSeasoning: boolean; hasDate: boolean } | null = null
+    try {
+      const raw = sessionStorage.getItem('fridge:justAdded')
+      if (raw) { info = JSON.parse(raw); sessionStorage.removeItem('fridge:justAdded') }
+    } catch { /* ignore */ }
+    if (!info) return
+    const hiddenInPriority = info.isSeasoning
+    const hiddenInDeadline = info.isSeasoning || !info.hasDate
+    if ((viewMode === 'priority' && hiddenInPriority) || (viewMode === 'deadline' && hiddenInDeadline)) {
+      setViewMode('category')
+      showToast(`${info.name} 추가됨 · 카테고리별에서 보여요`)
+    } else {
+      showToast(`${info.name} 추가됨`)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   // 검색은 모든 탭에 적용, 카테고리 필터는 카테고리별 탭에서만
   const searchedLots = search
     ? lots.filter(l => l.displayName.toLowerCase().includes(search.toLowerCase()))

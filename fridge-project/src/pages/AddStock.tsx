@@ -97,6 +97,14 @@ export default function AddStockPage() {
         note,
         priorityLevel: defaultPriorityParam ? (Number(defaultPriorityParam) as import('../db/types').PriorityLevel) : undefined,
       })
+      /* 방금 추가한 재료 정보 전달 — 복귀한 저장고 상세에서 현재 탭에 안 보이면
+         보이는 탭으로 전환 + 토스트(무기한→기한별 제외, 조미료→등급·기한별 제외) */
+      try {
+        const isSeasoning = categories.find(c => c.id === categoryId)?.managementMode === 'inventoryOnly'
+        const hasDate = Boolean(dateKind && dateValue)
+        sessionStorage.setItem('fridge:justAdded', JSON.stringify({ name: name.trim(), isSeasoning, hasDate }))
+      } catch { /* ignore */ }
+
       /* Replace AddStock in history so back-button skips it */
       if (compartmentId && defaultStorageId) {
         navigate(`/storage/${defaultStorageId}/compartment/${compartmentId}`, { replace: true })
