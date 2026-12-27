@@ -522,6 +522,18 @@
   border: 1px dashed #B08A5A;
   box-shadow: none;
 }
+
+.dashedHint {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  font-size: var(--font-size-xs); color: #8A6A3C;
+  background: #F3E9D6; border: 1px dashed #B08A5A;
+  border-radius: var(--radius-md); padding: 8px 12px; margin-bottom: 10px;
+}
+.dashedHintClose {
+  flex-shrink: 0; font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold);
+  color: #80624B; padding: 2px 8px; border-radius: var(--radius-full);
+  background: rgba(255,255,255,0.6); min-height: unset;
+}
 .lotChipInBasket:hover { box-shadow: none; }
 .lotChipDday {
   font-size: 10px;

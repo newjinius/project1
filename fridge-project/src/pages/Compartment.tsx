@@ -530,6 +530,10 @@ function PriorityBoard({ lots, basketIds, onAction, showToast, onDragChange, onB
   const [basketExpanded, setBasketExpanded] = useState(false)
   const expandTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const collapseTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  // 점선(바구니 담김) 의미 최초 1회 안내
+  const [dashedHintOn, setDashedHintOn] = useState(() => {
+    try { return localStorage.getItem('fridge:dashedHintSeen') !== '1' } catch { return false }
+  })
 
   function clearBasketTimers() {
     if (expandTimer.current) { clearTimeout(expandTimer.current); expandTimer.current = null }
@@ -665,6 +669,12 @@ function PriorityBoard({ lots, basketIds, onAction, showToast, onDragChange, onB
       onDragCancel={handleDragCancel}
     >
       <div className={styles.board}>
+        {lots.some(l => basketIds.has(l.id)) && dashedHintOn && (
+          <p className={styles.dashedHint} data-toast>
+            점선 테두리는 냉털 바구니에 담긴 재료예요.
+            <button className={styles.dashedHintClose} onClick={() => { setDashedHintOn(false); try { localStorage.setItem('fridge:dashedHintSeen', '1') } catch { /* ignore */ } }}>확인</button>
+          </p>
+        )}
         {([4, 3, 2, 1] as PriorityLevel[]).map(lv => (
           <PriorityZone
             key={lv}
