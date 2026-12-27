@@ -562,11 +562,12 @@ function FilterSheet({ catOptions, filterCats, filterTime, favoritesOnly, showFa
 function RecipeThumb({ url, alt, className }: { url?: string; alt?: string; className?: string }) {
   const [err, setErr] = useState(false)
   const show = url && !err
+  // 사진 없음/로드 오류 → 펠트 프라이팬 대체 이미지(장식). 기존 🍳 이모지 미사용.
   return (
-    <div className={className}>
+    <div className={`${className ?? ''} ${show ? '' : styles.thumbFallback}`}>
       {show
         ? <img src={url} alt={alt ?? ''} loading="lazy" onError={() => setErr(true)} />
-        : <div className={styles.thumbPlaceholder} aria-hidden="true">🍳</div>}
+        : <img src="/assets/felt/recipe/recipe-placeholder.webp" alt="" aria-hidden="true" className={styles.thumbFallbackImg} />}
     </div>
   )
 }

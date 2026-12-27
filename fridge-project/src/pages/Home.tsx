@@ -195,6 +195,7 @@ export default function HomePage() {
         {/* ── Wall: tile background + window + fridges ── */}
         <div className={styles.wallSection}>
           <div className={styles.wall}>
+            <div className={styles.wallGrout} aria-hidden="true" />
             <img src={windowImg} className={styles.windowDecor} alt="" aria-hidden="true" />
             {storages.length === 0 ? (
               hydrated ? <EmptyWall /> : <LoadingWall />
