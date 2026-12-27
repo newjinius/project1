@@ -154,11 +154,17 @@
 
 .autoTag { font-weight: var(--font-weight-normal); opacity: 0.7; }
 
-.basketIndicator {
-  font-size: 14px;
-  opacity: 0.7;
+/* 카테고리별 행: 바구니 담김 라벨(라탄 베이지 + 브라운 점선) */
+.basketTag {
+  font-size: 11px;
+  font-weight: var(--font-weight-medium);
+  color: #8A6A3C;
+  background: #F3E9D6;
+  border: 1px dashed #B08A5A;
+  border-radius: var(--radius-full);
+  padding: 1px 8px;
   flex-shrink: 0;
-  min-height: unset; min-width: unset;
+  line-height: 1.5;
 }
 
 .empty {
@@ -508,7 +514,15 @@
 .lotChipHandle:active { cursor: grabbing; }
 .lotChipIcon { font-size: 16px; line-height: 1; }
 .lotChipName { font-weight: var(--font-weight-medium); }
-.lotChipBasket { font-size: 12px; opacity: 0.75; min-height: unset; min-width: unset; }
+
+/* 냉털 바구니에 담긴 재료 칩: 라탄 베이지 + 얇은 브라운 점선(패브릭 라벨 느낌).
+   등급 색상과 독립. 과한 그림자/이중 보더 없음. */
+.lotChipInBasket {
+  background: #F3E9D6;
+  border: 1px dashed #B08A5A;
+  box-shadow: none;
+}
+.lotChipInBasket:hover { box-shadow: none; }
 .lotChipDday {
   font-size: 10px;
   font-weight: var(--font-weight-bold);
@@ -542,6 +556,40 @@
 /* ── Floating basket zone (shown during drag) ── */
 
 /* Outer: position:fixed spans full width, centers inner via flex — no transform */
+/* 드래그 중 좌하단 작은 인식영역(mini) */
+.basketMini {
+  position: fixed;
+  bottom: calc(var(--safe-bottom) + 16px);
+  left: max(16px, calc((100vw - var(--max-width)) / 2 + 16px));
+  width: 72px; height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-surface);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-md);
+  border: 2px dashed var(--color-sage, #8CA97E);
+  z-index: 160;
+  pointer-events: auto;
+  transition: transform 0.15s, border-color 0.15s, opacity 0.2s;
+}
+.basketMiniOver {
+  transform: scale(1.12);
+  border-color: var(--color-sage, #8CA97E);
+  border-style: solid;
+}
+.basketMiniBadge {
+  position: absolute;
+  top: -5px; right: -5px;
+  min-width: 20px; height: 20px;
+  background: var(--color-sage, #8CA97E);
+  border-radius: var(--radius-full);
+  font-size: 11px; font-weight: var(--font-weight-bold);
+  color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0 5px;
+}
+
 .basketFloatOuter {
   position: fixed;
   bottom: calc(var(--safe-bottom) - 50px);
@@ -552,6 +600,12 @@
   z-index: 150;
   pointer-events: none;
   overflow: visible;
+  animation: basketExpandIn 0.22s ease;
+}
+
+@keyframes basketExpandIn {
+  from { opacity: 0; transform: translateY(24px) scale(0.85); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 /* Layout wrapper — label above, droppable SVG below */

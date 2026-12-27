@@ -497,10 +497,12 @@ export default function CompartmentPage() {
   )
 }
 
-/* basket-drop uses rectIntersection (forgiving: chip rect overlaps zone rect)
+/* basket-drop/basket-mini use rectIntersection (forgiving: chip rect overlaps zone rect)
    priority zones use pointerWithin (precise: pointer must be inside zone) */
 function basketAwareCollision(args: Parameters<typeof pointerWithin>[0]) {
-  const basketContainers = args.droppableContainers.filter(c => c.id === 'basket-drop')
+  const basketContainers = args.droppableContainers.filter(
+    c => c.id === 'basket-drop' || c.id === 'basket-mini'
+  )
   if (basketContainers.length > 0) {
     const hit = rectIntersection({ ...args, droppableContainers: basketContainers })
     if (hit.length > 0) return hit
@@ -522,6 +524,15 @@ function PriorityBoard({ lots, basketIds, onAction, showToast, onDragChange, onB
 }) {
   const [activeId, setActiveId] = useState<string | null>(null)
   const [dragNewItem, setDragNewItem] = useState<string | null>(null)
+  // 바구니 확장 상태머신: mini(좌하단) 위 250ms 호버 → 중앙 확장, 벗어나면 유예 후 복귀
+  const [basketExpanded, setBasketExpanded] = useState(false)
+  const expandTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const collapseTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  function clearBasketTimers() {
+    if (expandTimer.current) { clearTimeout(expandTimer.current); expandTimer.current = null }
+    if (collapseTimer.current) { clearTimeout(collapseTimer.current); collapseTimer.current = null }
+  }
 
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 8 } }),
@@ -537,19 +548,40 @@ function PriorityBoard({ lots, basketIds, onAction, showToast, onDragChange, onB
 
   function handleDragStart(event: DragStartEvent) {
     setActiveId(String(event.active.id))
+    setBasketExpanded(false)
+    clearBasketTimers()
     onDragChange(true)
+  }
+
+  // 드래그 중 바구니 인식영역 호버 추적 → 확장/축소(깜빡임 방지 유예)
+  function handleDragMove(event: { over: { id: string | number } | null }) {
+    const overId = event.over ? String(event.over.id) : null
+    const onBasket = overId === 'basket-mini' || overId === 'basket-drop'
+    if (onBasket) {
+      if (collapseTimer.current) { clearTimeout(collapseTimer.current); collapseTimer.current = null }
+      if (!basketExpanded && !expandTimer.current) {
+        expandTimer.current = setTimeout(() => { setBasketExpanded(true); expandTimer.current = null }, 250)
+      }
+    } else {
+      if (expandTimer.current) { clearTimeout(expandTimer.current); expandTimer.current = null }
+      if (basketExpanded && !collapseTimer.current) {
+        collapseTimer.current = setTimeout(() => { setBasketExpanded(false); collapseTimer.current = null }, 400)
+      }
+    }
   }
 
   async function handleDragEnd(event: DragEndEvent) {
     const { active, over } = event
     setActiveId(null)
+    setBasketExpanded(false)
+    clearBasketTimers()
     onDragChange(false)
     if (!over) return
 
     const overId = String(over.id)
     const activeIdStr = String(active.id)
 
-    if (overId === 'basket-drop') {
+    if (overId === 'basket-drop' || overId === 'basket-mini') {
       const srcLot = lots.find(l => l.id === activeIdStr)
       if (!srcLot) return
       onBasketOverride(srcLot.id, true) // 낙관적 담기
@@ -609,8 +641,13 @@ function PriorityBoard({ lots, basketIds, onAction, showToast, onDragChange, onB
 
   function handleDragCancel() {
     setActiveId(null)
+    setBasketExpanded(false)
+    clearBasketTimers()
     onDragChange(false)
   }
+
+  // 언마운트/화면전환 시 타이머 정리
+  useEffect(() => () => clearBasketTimers(), [])
 
   const activeLot = activeId ? lots.find(l => l.id === activeId) : null
 
@@ -618,8 +655,10 @@ function PriorityBoard({ lots, basketIds, onAction, showToast, onDragChange, onB
     <DndContext
       sensors={sensors}
       collisionDetection={basketAwareCollision}
-      autoScroll={false}
+      // 확장 중에는 자동 스크롤 정지, 평소엔 상하 가장자리 자동 스크롤(가속)
+      autoScroll={basketExpanded ? false : { threshold: { x: 0, y: 0.18 }, acceleration: 14, interval: 5 }}
       onDragStart={handleDragStart}
+      onDragMove={handleDragMove}
       onDragEnd={handleDragEnd}
       onDragCancel={handleDragCancel}
     >
@@ -650,7 +689,9 @@ function PriorityBoard({ lots, basketIds, onAction, showToast, onDragChange, onB
           </div>
         )}
 
-        {activeId && <FloatingBasketZone newItemId={dragNewItem} />}
+        {/* 드래그 중: 좌하단 작은 인식영역(mini) 항상, 호버 250ms 후 중앙 확장 */}
+        {activeId && <FloatingBasketMini active={!basketExpanded} />}
+        {activeId && basketExpanded && <FloatingBasketZone newItemId={dragNewItem} />}
       </div>
 
       <DragOverlay dropAnimation={null}>
@@ -741,8 +782,9 @@ function SortableLotChip({ lot, inBasket, onAction }: {
     <div
       ref={setNodeRef}
       style={style}
-      className={`${styles.lotChip} ${isDragging ? styles.lotChipDragging : ''}`}
+      className={`${styles.lotChip} ${isDragging ? styles.lotChipDragging : ''} ${inBasket ? styles.lotChipInBasket : ''}`}
       onClick={() => onAction(lot)}
+      aria-label={inBasket ? `${lot.displayName} (냉털 바구니에 담김)` : lot.displayName}
       {...attributes}
       {...listeners}
     >
@@ -751,12 +793,31 @@ function SortableLotChip({ lot, inBasket, onAction }: {
       {showDday && (
         <span className={`${styles.lotChipDday} ${dday < 0 ? styles.lotChipDdayOver : ''}`}>{ddayLabel}</span>
       )}
-      {inBasket && <span className={styles.lotChipBasket} aria-label="바구니에 담김">🧺</span>}
     </div>
   )
 }
 
-/* ── Floating Basket Zone (shown during drag) ── */
+/* ── Floating Basket Mini (좌하단 작은 인식영역, 드래그 중 기본 상태) ── */
+
+function FloatingBasketMini({ active }: { active: boolean }) {
+  const { setNodeRef, isOver } = useDroppable({ id: 'basket-mini' })
+  const basketEntries = useBasketEntries()
+  const basketLots = useBasketLots(basketEntries)
+  const items: BasketItem[] = basketLots.map(l => ({ id: l.id, icon: l.icon }))
+  return (
+    <div
+      ref={setNodeRef}
+      className={`${styles.basketMini} ${isOver ? styles.basketMiniOver : ''}`}
+      aria-hidden="true"
+      style={active ? undefined : { opacity: 0.35 }}
+    >
+      <BasketIllustration items={items} width={64} isDragOver={isOver} maxIcons={0} />
+      {basketLots.length > 0 && <span className={styles.basketMiniBadge}>{basketLots.length}</span>}
+    </div>
+  )
+}
+
+/* ── Floating Basket Zone (확장 상태, 하단 중앙 큰 드롭 영역) ── */
 
 function FloatingBasketZone({ newItemId }: { newItemId: string | null }) {
   const { setNodeRef, isOver } = useDroppable({ id: 'basket-drop' })
@@ -1058,7 +1119,7 @@ function LotRow({ lot, inBasket, onAction, isInventoryOnly = false }: {
           </div>
         </div>
         <div className={styles.lotActions}>
-          {inBasket && <span className={styles.basketIndicator} title="바구니에 담김">🧺</span>}
+          {inBasket && <span className={styles.basketTag} aria-label="냉털 바구니에 담김">담음</span>}
           {!isInventoryOnly && lot.priorityLevel && (
             <span
               className={styles.priorityTag}
