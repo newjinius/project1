@@ -148,7 +148,7 @@ function Freezer({ bodyColor, compartments, onSectionClick }: Omit<Props, 'layou
     <Portrait bodyColor={bodyColor}>
       <Section x={def.doors[0][0]} y={def.doors[0][1]} w={def.doors[0][2]} h={def.doors[0][3]} comp={c0} onClick={c0 ? () => onSectionClick?.(c0.id) : undefined} />
       {(!c0 || c0.stockCount === 0) && (
-        <text x="55" y="74" textAnchor="middle" dominantBaseline="middle" fontSize="30" style={{ pointerEvents: 'none' }}>❄️</text>
+        <image href={`${FELT_BASE}/ui/snowflake.svg`} x="39" y="58" width="32" height="32" opacity="0.5" style={{ pointerEvents: 'none' }} />
       )}
       {def.handles.map((hd: Rect, i: number) => <Handle key={`h${i}`} rect={hd} />)}
     </Portrait>

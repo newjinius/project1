@@ -28,7 +28,7 @@ export default function DemoBanner() {
           backdropFilter: 'blur(4px)', pointerEvents: 'auto',
         }}
       >
-        <span>👀 둘러보기 모드</span>
+        <span>둘러보기 모드</span>
         <span style={{ opacity: 0.5 }}>·</span>
         <span style={{ fontWeight: 600, textDecoration: 'underline' }}>{pending ? '종료 중…' : '종료'}</span>
       </button>

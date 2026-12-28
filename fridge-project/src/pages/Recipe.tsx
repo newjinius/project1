@@ -334,7 +334,7 @@ export default function RecipePage() {
       {activeFilterCount > 0 && (
         <div className={styles.activeFilterRow}>
           {favoritesOnly && activeType !== 'favorites' && (
-            <span className={styles.activeFilterChip}>⭐ 즐겨찾기</span>
+            <span className={styles.activeFilterChip}>즐겨찾기</span>
           )}
           {[...filterCats].map(c => (
             <span key={c} className={styles.activeFilterChip}>{c}</span>
@@ -517,7 +517,7 @@ function FilterSheet({ catOptions, filterCats, filterTime, favoritesOnly, showFa
                 className={`${styles.filterChip} ${favoritesOnly ? styles.filterChipActive : ''}`}
                 onClick={onToggleFavorites}
               >
-                ⭐ 내가 즐겨찾기한 레시피만 보기
+                내가 즐겨찾기한 레시피만 보기
               </button>
             </section>
           )}
