@@ -11,6 +11,7 @@ import { useDragToClose } from '../hooks/useDragToClose'
 import type { Recipe, IngredientDef, AppSettings, StockLot } from '../db/types'
 import IngredientIcon from '../components/IngredientIcon'
 import UiIcon from '../components/UiIcon'
+import { navImage } from '../lib/feltAssets'
 import styles from './Recipe.module.css'
 
 type AllType = RecommendType | 'mine'
@@ -242,7 +243,7 @@ export default function RecipePage() {
   return (
     <div className="page">
       <header className={styles.header}>
-        <h1 className={styles.pageTitle}>📖 레시피</h1>
+        <h1 className={styles.pageTitle}>레시피</h1>
         <div className={styles.headerActions}>
           <button
             className={`${styles.filterBtn} ${activeFilterCount > 0 ? styles.filterBtnActive : ''}`}
@@ -286,10 +287,11 @@ export default function RecipePage() {
             포함할 재료 선택 {selectedIngIds.length > 0 && <span className={styles.customPickerCount}>({selectedIngIds.length}개 선택됨)</span>}
           </p>
           <div className={styles.ingSearchRow}>
+            <UiIcon name="search" size={16} className={styles.ingSearchIcon} />
             <input
               className={styles.ingSearchInput}
               type="search"
-              placeholder="🔍 재료 검색"
+              placeholder="재료 검색"
               value={ingSearch}
               onChange={e => setIngSearch(e.target.value)}
               aria-label="재료 검색"
@@ -355,7 +357,7 @@ export default function RecipePage() {
         {/* 바구니 중심: 현재 담긴 재료를 상단에 표시 */}
         {activeType === 'basket' && basketLots.length > 0 && (
           <div className={styles.basketStrip}>
-            <span className={styles.basketStripLabel}>🧺 담은 재료</span>
+            <span className={styles.basketStripLabel}>담은 재료</span>
             <div className={styles.basketStripChips}>
               {basketLots.map(l => (
                 <span key={l.id} className={styles.basketStripChip}>
@@ -368,20 +370,20 @@ export default function RecipePage() {
 
         {displayedMatches.length === 0 ? (
           <div className={styles.empty}>
-            <span className={styles.emptyIcon}>🍳</span>
+            <img src={navImage('recipe')} alt="" aria-hidden="true" width={56} height={56} className={styles.emptyIcon} style={{ objectFit: 'contain' }} />
             {activeType === 'basket' && basketLots.length === 0 ? (
               <>
                 <p>냉털 바구니가 비어있어요</p>
                 <p className={styles.emptyHint}>먹고 싶은 재료를 바구니에 담으면 그 재료로 만들 메뉴를 추천해요</p>
-                <button className={styles.emptyActionBtn} onClick={() => navigate('/basket')}>🧺 바구니에 재료 담으러 가기</button>
+                <button className={styles.emptyActionBtn} onClick={() => navigate('/basket')}>바구니에 재료 담으러 가기</button>
               </>
             ) : activeType === 'basket' ? (
               <>
                 <p>담은 재료로 만들 레시피를 못 찾았어요</p>
                 <p className={styles.emptyHint}>조건을 완화하거나 AI에게 맞춤 레시피를 받아보세요</p>
                 <div className={styles.emptyActions}>
-                  <button className={styles.emptyActionBtn} onClick={() => setActiveType('fewMore')}>🛒 한두 개만 더 사서 만들기</button>
-                  <button className={styles.emptyActionBtnAi} onClick={() => setAiPromptOpen(true)}>✨ AI 맞춤 레시피</button>
+                  <button className={styles.emptyActionBtn} onClick={() => setActiveType('fewMore')}>한두 개만 더 사서 만들기</button>
+                  <button className={styles.emptyActionBtnAi} onClick={() => setAiPromptOpen(true)}>AI 맞춤 레시피</button>
                 </div>
               </>
             ) : (
@@ -397,7 +399,7 @@ export default function RecipePage() {
                    '다른 추천 유형을 시도해보세요'}
                 </p>
                 {(activeType === 'noShopping' || activeType === 'custom') && (
-                  <button className={styles.emptyActionBtnAi} onClick={() => setAiPromptOpen(true)}>✨ AI 맞춤 레시피</button>
+                  <button className={styles.emptyActionBtnAi} onClick={() => setAiPromptOpen(true)}>AI 맞춤 레시피</button>
                 )}
               </>
             )}
@@ -562,7 +564,7 @@ function FilterSheet({ catOptions, filterCats, filterTime, favoritesOnly, showFa
 function RecipeThumb({ url, alt, className }: { url?: string; alt?: string; className?: string }) {
   const [err, setErr] = useState(false)
   const show = url && !err
-  // 사진 없음/로드 오류 → 펠트 프라이팬 대체 이미지(장식). 기존 🍳 이모지 미사용.
+  // 사진 없음/로드 오류 → 펠트 프라이팬 대체 이미지(장식). 기존 이모지 미사용.
   return (
     <div className={`${className ?? ''} ${show ? '' : styles.thumbFallback}`}>
       {show
@@ -710,7 +712,7 @@ function RecipeDetail({ match, lots, ingredientMap, isFavorite, onToggleFavorite
               <h3 className={styles.detailSectionTitle}>만드는 법</h3>
               <p className={styles.noStepsNote}>
                 이 레시피는 공공데이터에 조리법 단계가 제공되지 않았어요.
-                재료는 위 목록을 참고하고, 자세한 조리법은 AI(📖 상단 AI 버튼)로 받아보세요.
+                재료는 위 목록을 참고하고, 자세한 조리법은 상단 AI 버튼으로 받아보세요.
               </p>
             </section>
           )}
@@ -718,7 +720,7 @@ function RecipeDetail({ match, lots, ingredientMap, isFavorite, onToggleFavorite
           {/* Tip */}
           {recipe.tip && (
             <section className={styles.detailSection}>
-              <h3 className={styles.detailSectionTitle}>💡 Tip</h3>
+              <h3 className={styles.detailSectionTitle}>Tip</h3>
               <p className={styles.tipText}>{recipe.tip}</p>
             </section>
           )}
@@ -729,7 +731,7 @@ function RecipeDetail({ match, lots, ingredientMap, isFavorite, onToggleFavorite
 
         {actionableCount > 0 && onCookDone && (
           <button className={styles.cookDoneBtn} onClick={() => setCookOpen(true)}>
-            🍳 요리했어요!
+            요리했어요!
           </button>
         )}
         <button className={styles.detailClose} onClick={onClose}>닫기</button>
@@ -832,7 +834,7 @@ function IngredientLine({ match, lots }: {
         {lot && (
           <span className={styles.ingLot}>
             <IngredientIcon ingredientId={lot.ingredientId} categoryId={lot.categoryId} emoji={lot.icon} size={16} /> {lot.displayName}
-            {lot.priorityLevel && lot.priorityLevel >= 3 && <span className={styles.ingUrgent}> 🔥</span>}
+            {lot.priorityLevel && lot.priorityLevel >= 3 && <span className={styles.ingUrgent}>냉털</span>}
           </span>
         )}
       </div>
@@ -963,7 +965,7 @@ function CookCompleteModal({ match, lots, ingredientMap, onClose, onDone }: {
       <div className={styles.cookModal} ref={panelRef} onClick={e => e.stopPropagation()}>
         <div className={styles.detailHandle} ref={handleRef} onClick={handleClick} />
         <div className={styles.cookModalHeader}>
-          <h3 className={styles.cookModalTitle}>🍳 요리했어요!</h3>
+          <h3 className={styles.cookModalTitle}>요리했어요!</h3>
           <span className={styles.cookModalSub}>{match.recipe.title} · 실제 사용한 재료만 정리해요</span>
         </div>
 
@@ -1065,7 +1067,7 @@ function AiPromptModal({ prompt, userRequest, onUserRequestChange, onClose }: {
 
         <div className={styles.aiActions}>
           <button className={styles.aiCopyBtn} onClick={handleCopy}>
-            {copied ? '✅ 복사됨' : '📋 복사'}
+            {copied ? '복사됨' : '복사'}
           </button>
           <button className={styles.aiCloseBtn} onClick={onClose}>닫기</button>
         </div>

@@ -1,0 +1,55 @@
+1. 냉장고 경영일지 (fridge-project)
+
+스택: React 18 + Vite + TypeScript / Supabase (클라우드) + Dexie IndexedDB (로컬) / dnd-kit / React Router 6
+
+아키텍처 핵심:
+- 하이브리드 DB — 비로그인 시 Dexie(IndexedDB) 로컬 저장, 로그인 시 Supabase 클라우드로 자동 전환. useStockLots 훅이 user 존재 여부에 따라 반환 소스 분기.
+- 마이그레이션 플로우 — 첫 로그인 시 MigrationModal이 로컬 데이터 → 클라우드 이전 제안
+- 이벤트 audit log — fridge_stock_events 테이블에 모든 변경을 before/after JSONB 스냅샷으로 기록
+- camelCase ↔ snake_case 양방향 매퍼 (src/lib/cloudDb.ts)
+- Optimistic UI — Compartment.tsx의 overrides Map으로 Supabase 응답 전 선반영
+
+DB 구조: 8개 테이블 — fridge_storages, fridge_compartments, fridge_categories, fridge_stock_lots (핵심, 70+ 필드), fridge_stock_events, fridge_basket_entries, fridge_settings, fridge_weekly_goals
+
+자동 우선순위 로직 (useStockLots.ts:158-193):
+- prioritySource !== 'manual' 조건 하에 D-day 기준 자동 계산 (≤2일→4, 3-7일→3, 8-14일→2)
+- 수동 override 항상 우선
+
+---
+2. 한국 역사 타임라인 (project1)
+
+스택: Next.js 16 + React 19 + TypeScript / Tailwind 4 / Framer Motion 14 / Wikipedia API
+
+아키텍처 핵심:
+- 완전 정적 데이터 — DB 없음. src/data/history.ts 단일 파일에 TypeScript 배열로 전체 역사 데이터 (1989+ 줄). Period > HistoryEvent > detail 계층.
+- Wikipedia 프록시 — src/app/api/wiki/route.ts가 ko.wikipedia.org 프록시 역할. 24h 캐시, 이벤트당 on-demand 1 req.
+- 클라이언트 사이드 검색 — Cmd+K 오버레이. 백엔드 인덱싱 없이 브라우저에서 전체 데이터 풀텍스트 스캔. 스코어링 + 랭킹.
+- Framer Motion — AnimatePresence로 탭/모달 전환, layout ID로 period 선택 인디케이터.
+
+데이터 모델:
+Period { id, name, startYear, endYear, color, icon, events[] }
+HistoryEvent { id, year, title, importance: 'core'|'major'|'supporting',
+               tags[], figures[], wikiTitle?, quiz?,
+               detail: { background, story, result, impact, connectedEvents[] } }
+
+상태 관리: Redux/Zustand 없음. HistoryTimeline.tsx에 selectedPeriod, selectedEvent, showSearch 리프팅.
+
+---
+3. Daily Tracker (project2)
+
+스택: Next.js 16 + React 19 + TypeScript / Supabase SSR (@supabase/ssr) / Recharts / Tailwind 4
+
+아키텍처 핵심:
+- App Router 라우트 그룹 — (auth) (공개) / (app) (보호) 분리. middleware.ts가 getUser()로 SSR 단에서 리다이렉트.
+- SSR 데이터 패칭 — dashboard, items, detail 페이지 모두 async Server Component. lib/db/items.ts, lib/db/records.ts에서 Supabase 직접 쿼리.
+- OAuth 콜백 패턴 — app/auth/callback/route.ts에서 code → exchangeCodeForSession() → 쿠키 세팅.
+
+아이템 타입 시스템: number | time | boolean | text 4종. 각 타입별 차트 컴포넌트 분기:
+- NumberChart — Recharts LineChart
+- BooleanHeatmap — CSS Grid 커스텀 (grass-style, all/week 모드)
+- TextFrequency — 커스텀 Tailwind 바 차트
+
+스케줄 모델: daily | weekdays | weekends | specific_days | monthly_nth | interval_weeks 6종 스케줄 타입 지원. aggregate_mode: single | cumulative로 일별 단일값 vs 누적합 구분.
+
+---
+공통점: 세 프로젝트 모두 Next.js(or Vite) + TypeScript + Tailwind + Supabase 조합. 상태관리 라이브러리 없음, context + 훅 패턴.

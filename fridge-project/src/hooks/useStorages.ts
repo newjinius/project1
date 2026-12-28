@@ -12,19 +12,38 @@ import type { Storage, Compartment, Category, StorageType, CompartmentMode } fro
 import { nanoid } from '../utils/nanoid'
 
 /**
+ * 모듈 레벨 캐시(cloud 전용) — 탭 재진입(재마운트) 시 빈 상태/로딩 깜빡임 방지.
+ * 재마운트 시 캐시로 즉시 렌더 → 백그라운드 fetch 로 갱신. user 바뀌면 전부 무효화.
+ */
+let cacheUserId: string | undefined
+let storagesCache: Storage[] | null = null
+let categoriesCache: Category[] | null = null
+const compartmentsCache: Record<string, Compartment[]> = {}
+
+function ensureCacheUser(uid: string | undefined) {
+  if (cacheUserId !== uid) {
+    cacheUserId = uid
+    storagesCache = null
+    categoriesCache = null
+    for (const k of Object.keys(compartmentsCache)) delete compartmentsCache[k]
+  }
+}
+
+/**
  * 최초 데이터 하이드레이션 완료 여부.
  * - 비로그인(Dexie): 즉시 true (로컬은 동기적으로 빠름)
- * - 로그인/데모(cloud): 첫 저장고 fetch가 끝나야 true → 빈 상태 깜빡임 방지
+ * - 로그인/데모(cloud): 캐시 있으면 즉시 true(기존 데이터 표시), 없으면 첫 fetch 완료까지 대기
  */
 export function useHydrated(): boolean {
   const { user } = useAuth()
-  const [ready, setReady] = useState(!user)
+  const [ready, setReady] = useState(() => !user || (cacheUserId === user.id && storagesCache !== null))
   useEffect(() => {
     if (!user) { setReady(true); return }
-    setReady(false)
+    ensureCacheUser(user.id)
+    if (storagesCache !== null) setReady(true) // 캐시 보유 → 로딩 없이 바로 표시
     let cancelled = false
     const done = () => { if (!cancelled) setReady(true) }
-    cloudGetStorages().then(done).catch(done)
+    cloudGetStorages().then(s => { ensureCacheUser(user.id); storagesCache = s; done() }).catch(done)
     return () => { cancelled = true }
   }, [user?.id])
   return ready
@@ -33,15 +52,20 @@ export function useHydrated(): boolean {
 export function useStorages(): Storage[] {
   const { user } = useAuth()
   const local = useLiveQuery(() => db.storages.orderBy('order').toArray(), [], [])
-  const [cloud, setCloud] = useState<Storage[]>([])
+  const [cloud, setCloud] = useState<Storage[]>(
+    () => (user && cacheUserId === user.id && storagesCache) ? storagesCache : []
+  )
 
   useEffect(() => {
     if (!user) return
-    const fetch = () => cloudGetStorages().then(setCloud).catch(() => setTimeout(fetch, 1000))
+    ensureCacheUser(user.id)
+    if (storagesCache) setCloud(storagesCache)
+    const apply = (s: Storage[]) => { ensureCacheUser(user.id); storagesCache = s; setCloud(s) }
+    const fetch = () => cloudGetStorages().then(apply).catch(() => setTimeout(fetch, 1000))
     fetch()
     const ch = supabase.channel(`storages:${user.id}:${Date.now()}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'fridge_storages', filter: `user_id=eq.${user.id}` },
-        () => cloudGetStorages().then(setCloud).catch(() => {}))
+        () => cloudGetStorages().then(apply).catch(() => {}))
       .subscribe()
     return () => { supabase.removeChannel(ch) }
   }, [user?.id])
@@ -51,21 +75,27 @@ export function useStorages(): Storage[] {
 
 export function useCompartments(storageId?: string): Compartment[] {
   const { user } = useAuth()
+  const key = storageId ?? '__all__'
   const local = useLiveQuery(
     () => storageId
       ? db.compartments.where('storageId').equals(storageId).sortBy('order')
       : db.compartments.orderBy('order').toArray(),
     [storageId], []
   )
-  const [cloud, setCloud] = useState<Compartment[]>([])
+  const [cloud, setCloud] = useState<Compartment[]>(
+    () => (user && cacheUserId === user.id && compartmentsCache[key]) ? compartmentsCache[key] : []
+  )
 
   useEffect(() => {
     if (!user) return
-    const fetch = () => cloudGetCompartments(storageId).then(setCloud).catch(() => setTimeout(fetch, 1000))
+    ensureCacheUser(user.id)
+    if (compartmentsCache[key]) setCloud(compartmentsCache[key])
+    const apply = (c: Compartment[]) => { ensureCacheUser(user.id); compartmentsCache[key] = c; setCloud(c) }
+    const fetch = () => cloudGetCompartments(storageId).then(apply).catch(() => setTimeout(fetch, 1000))
     fetch()
     const ch = supabase.channel(`compartments:${user.id}:${storageId ?? 'all'}:${Date.now()}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'fridge_compartments', filter: `user_id=eq.${user.id}` },
-        () => cloudGetCompartments(storageId).then(setCloud).catch(() => {}))
+        () => cloudGetCompartments(storageId).then(apply).catch(() => {}))
       .subscribe()
     return () => { supabase.removeChannel(ch) }
   }, [user?.id, storageId])
@@ -76,15 +106,20 @@ export function useCompartments(storageId?: string): Compartment[] {
 export function useCategories(): Category[] {
   const { user } = useAuth()
   const local = useLiveQuery(() => db.categories.orderBy('order').toArray(), [], [])
-  const [cloud, setCloud] = useState<Category[]>([])
+  const [cloud, setCloud] = useState<Category[]>(
+    () => (user && cacheUserId === user.id && categoriesCache) ? categoriesCache : []
+  )
 
   useEffect(() => {
     if (!user) return
-    const fetch = () => cloudGetCategories().then(setCloud).catch(() => setTimeout(fetch, 1000))
+    ensureCacheUser(user.id)
+    if (categoriesCache) setCloud(categoriesCache)
+    const apply = (c: Category[]) => { ensureCacheUser(user.id); categoriesCache = c; setCloud(c) }
+    const fetch = () => cloudGetCategories().then(apply).catch(() => setTimeout(fetch, 1000))
     fetch()
     const ch = supabase.channel(`categories:${user.id}:${Date.now()}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'fridge_categories', filter: `user_id=eq.${user.id}` },
-        () => cloudGetCategories().then(setCloud).catch(() => {}))
+        () => cloudGetCategories().then(apply).catch(() => {}))
       .subscribe()
     return () => { supabase.removeChannel(ch) }
   }, [user?.id])

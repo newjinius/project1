@@ -163,20 +163,20 @@ function Pantry({ bodyColor, compartments, onSectionClick }: Omit<Props, 'layout
   return (
     <svg viewBox="0 0 110 162" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
       <ellipse cx="55" cy="160" rx="48" ry="4" fill="rgba(0,0,0,0.08)" />
+      {/* 최하단: 선택 컬러 팬트리 외형(개방형 책장 — 뒷판/측판 포함) */}
       <image href={bodySrc(bodyColor, 'pantry')} x="0" y="0" width="110" height="162" preserveAspectRatio="none" style={{ pointerEvents: 'none' }} />
-      {/* 개방형: 닫힌 도어 없이 열린 칸(실온색) + 재료수/이름 */}
-      {Array.from({ length: count }, (_, i) => {
-        const comp = compartments[i]
-        const y = p.top + i * (sH + p.shelfThickness)
-        return <Section key={i} openMode x={p.sectionX} y={y} w={p.sectionWidth} h={sH} comp={comp} onClick={comp ? () => onSectionClick?.(comp.id) : undefined} />
-      })}
+      {/* 선반판(가로) — 칸 사이 */}
       {Array.from({ length: count - 1 }, (_, i) => (
         <image key={`s${i}`} href={shelfSrc}
           x={p.shelfX} y={p.top + (i + 1) * sH + i * p.shelfThickness} width={p.shelfWidth} height={p.shelfThickness}
           preserveAspectRatio="none" style={{ pointerEvents: 'none' }} />
       ))}
-      {/* 개방형 프레임 오버레이(선반장 테두리) */}
-      <image href={`${FELT_BASE}/storages/pantry-shell.png`} x="0" y="0" width="110" height="162" preserveAspectRatio="none" style={{ pointerEvents: 'none' }} />
+      {/* 최상단: 열린 칸(실온색 반투명) + 재료수/이름 + 클릭 영역. 외형은 colors/pantry webp가 담당 */}
+      {Array.from({ length: count }, (_, i) => {
+        const comp = compartments[i]
+        const y = p.top + i * (sH + p.shelfThickness)
+        return <Section key={i} openMode x={p.sectionX} y={y} w={p.sectionWidth} h={sH} comp={comp} onClick={comp ? () => onSectionClick?.(comp.id) : undefined} />
+      })}
     </svg>
   )
 }
@@ -192,8 +192,8 @@ function KimchiLid({ bodyColor, compartments, onSectionClick }: Omit<Props, 'lay
       <ellipse cx="80" cy="110" rx="70" ry="4" fill="rgba(0,0,0,0.08)" />
       <image href={bodySrc(bodyColor, 'horizontal')} x={bx} y={by} width={bw} height={bh} preserveAspectRatio="none" style={{ pointerEvents: 'none' }} />
       <image href={lidSrc} x={lx} y={ly} width={lw} height={lh} preserveAspectRatio="none" style={{ pointerEvents: 'none' }} />
-      {/* 뚜껑 손잡이: 수직 핸들 이미지를 중앙 회전 배치 */}
-      <image href={handleSrc} x={hx} y={hy} width={hw} height={hh} preserveAspectRatio="none" transform={`rotate(90 ${hx + hw / 2} ${hy + hh / 2})`} style={{ pointerEvents: 'none' }} />
+      {/* 뚜껑 손잡이: 가로 방향(rect 30×10 그대로, 회전 없음) */}
+      <image href={handleSrc} x={hx} y={hy} width={hw} height={hh} preserveAspectRatio="none" style={{ pointerEvents: 'none' }} />
       <Section x={def.doors[0][0]} y={def.doors[0][1]} w={def.doors[0][2]} h={def.doors[0][3]} comp={c0} onClick={c0 ? () => onSectionClick?.(c0.id) : undefined} />
     </svg>
   )

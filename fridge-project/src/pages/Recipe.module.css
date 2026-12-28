@@ -283,10 +283,18 @@
   position: relative;
   margin-bottom: 8px;
 }
+.ingSearchIcon {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  opacity: 0.5;
+  pointer-events: none;
+}
 .ingSearchInput {
   width: 100%;
   box-sizing: border-box;
-  padding: 8px 32px 8px 12px;
+  padding: 8px 32px 8px 34px;
   border: 1.5px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-bg);
@@ -705,7 +713,16 @@
   border-radius: 8px;
   border: 1px solid var(--color-border-light);
 }
-.ingUrgent { font-size: 11px; }
+.ingUrgent {
+  font-size: 10px;
+  font-weight: 700;
+  color: #514439;
+  background: #DDB4A0;
+  border-radius: 7px;
+  padding: 1px 6px;
+  margin-left: 4px;
+  line-height: 1.5;
+}
 
 .ingHave { opacity: 1; }
 .ingSub { opacity: 0.9; }

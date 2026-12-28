@@ -15,6 +15,7 @@ import { useCompartments, useHydrated } from '../hooks/useStorages'
 import { BasketIllustration, type BasketItem } from '../components/basket/BasketIllustration'
 import UiIcon from '../components/UiIcon'
 import IngredientIcon from '../components/IngredientIcon'
+import { navImage } from '../lib/feltAssets'
 import type { StockLot, Compartment, PriorityLevel } from '../db/types'
 import styles from './Basket.module.css'
 
@@ -70,7 +71,7 @@ export default function BasketPage() {
       pendingOps.current.delete(lot.id)
     }, 4000)
     pendingOps.current.set(lot.id, timer)
-    const msg = kind === 'consume' ? `✅ ${lot.displayName} 소비 완료` : `🗑️ ${lot.displayName} 폐기`
+    const msg = kind === 'consume' ? `${lot.displayName} 소비 완료` : `${lot.displayName} 폐기`
     showToast(msg, () => {
       clearTimeout(pendingOps.current.get(lot.id))
       pendingOps.current.delete(lot.id)
@@ -99,16 +100,16 @@ export default function BasketPage() {
     return (
       <div className="page">
         <header className="page-header">
-          <h1 className={styles.pageTitle}>🧺 냉털 바구니</h1>
+          <h1 className={styles.pageTitle}>냉털 바구니</h1>
         </header>
         {!hydrated ? (
           <div className={styles.empty} aria-busy="true" aria-live="polite">
-            <span className={styles.emptyIcon}>🧺</span>
+            <img src={navImage('basket')} alt="" aria-hidden="true" width={56} height={56} className={styles.emptyIcon} style={{ objectFit: 'contain' }} />
             <p>바구니를 불러오는 중…</p>
           </div>
         ) : (
           <div className={styles.empty}>
-            <span className={styles.emptyIcon}>🧺</span>
+            <img src={navImage('basket')} alt="" aria-hidden="true" width={56} height={56} className={styles.emptyIcon} style={{ objectFit: 'contain' }} />
             <p>먹고 싶은 재료를<br />바구니에 담아보세요</p>
             <p className={styles.emptyHint}>
               재고 목록에서 재료를 탭해 담으세요
@@ -124,7 +125,7 @@ export default function BasketPage() {
   return (
     <div className="page">
       <header className="page-header">
-        <h1 className={styles.pageTitle}>🧺 냉털 바구니</h1>
+        <h1 className={styles.pageTitle}>냉털 바구니</h1>
         <span className={styles.count}>{visibleCount}개</span>
       </header>
 
@@ -135,7 +136,7 @@ export default function BasketPage() {
             <BasketIllustration items={basketItems} width={120} maxIcons={5} />
           </div>
           <button className={styles.cookCta} onClick={handleCookRecommend}>
-            🍳 담은 재료로 요리 추천
+            담은 재료로 요리 추천
           </button>
         </section>
 
