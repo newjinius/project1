@@ -321,6 +321,11 @@ export default function TodayClient({ entries, allStickers, selectedDateStr, tim
           <ExpandedEditor
             initialText={expand.text}
             initialContent={expand.content}
+            targetLabel={
+              selectedDateStr === todayInTimezone(timezone)
+                ? undefined
+                : `${selectedDateStr > todayInTimezone(timezone) ? '예정' : '지난 기록'} · ${new Date(selectedDateStr + 'T00:00:00').toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'short' })}`
+            }
             onSave={handleExpandSave}
             onClose={handleExpandClose}
           />

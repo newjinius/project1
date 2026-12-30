@@ -97,6 +97,15 @@ body {
   outline: none;
   line-height: 1.7;
 }
+/* 확장 에디터 빈 상태 placeholder (@tiptap/extensions Placeholder) */
+.tiptap p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  color: var(--color-muted-brown);
+  opacity: 0.55;
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
 .rich-text {
   line-height: 1.7;
 }

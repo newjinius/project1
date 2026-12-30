@@ -3,6 +3,7 @@
 import { useEditor, EditorContent, type Editor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import Highlight from '@tiptap/extension-highlight'
+import { Placeholder } from '@tiptap/extensions'
 // Underline is bundled in StarterKit v3 — don't add it separately (duplicate warning)
 import { motion } from 'framer-motion'
 import {
@@ -14,6 +15,7 @@ import { cn } from '@/lib/utils/cn'
 interface Props {
   initialText?: string
   initialContent?: object // 리치 서식 보존용 Tiptap JSON (있으면 우선)
+  targetLabel?: string // 과거/미래 날짜 작성 시 대상 날짜 표시(예: "지난 기록 · 12월 25일(수)")
   onSave: (plainText: string, contentJson: object) => void
   onClose: (draft?: { text: string; content: object }) => void // 닫을 때 작성중 서식 draft 반환
 }
@@ -63,9 +65,13 @@ function Toolbar({ editor }: { editor: Editor }) {
   )
 }
 
-export default function ExpandedEditor({ initialText, initialContent, onSave, onClose }: Props) {
+export default function ExpandedEditor({ initialText, initialContent, targetLabel, onSave, onClose }: Props) {
   const editor = useEditor({
-    extensions: [StarterKit, Highlight],
+    extensions: [
+      StarterKit,
+      Highlight,
+      Placeholder.configure({ placeholder: '떠오른 생각이나 오늘 있었던 일을 자유롭게 적어보세요…' }),
+    ],
     // 서식 JSON이 있으면 그대로 복원(서식 유지), 없으면 평문에서 생성
     content: initialContent ?? (initialText ? initialText.split('\n').map(l => `<p>${l || '<br>'}</p>`).join('') : ''),
     immediatelyRender: false,
@@ -103,7 +109,10 @@ export default function ExpandedEditor({ initialText, initialContent, onSave, on
           <button onClick={handleClose} className="p-2 -ml-2 rounded-xl hover:bg-paper-edge/60 text-muted-brown transition-colors" aria-label="닫기">
             <X size={18} strokeWidth={1.5} />
           </button>
-          <h2 className="text-sm font-semibold text-ink-brown">기록 작성</h2>
+          <div className="text-center">
+            <h2 className="text-sm font-semibold text-ink-brown leading-tight">기록 작성</h2>
+            {targetLabel && <p className="text-[10px] text-muted-brown mt-0.5">{targetLabel}</p>}
+          </div>
           <button
             onClick={handleSave}
             className="flex items-center gap-1.5 px-3.5 py-1.5 bg-warm-taupe text-soft-white text-sm font-medium rounded-xl hover:bg-ink-brown transition-colors"

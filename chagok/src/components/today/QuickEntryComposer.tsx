@@ -23,7 +23,11 @@ interface Props {
 }
 
 export default function QuickEntryComposer({ selectedDateStr, timezone, userId, onCreate, onExpand, isPending, hidden }: Props) {
-  const isToday = selectedDateStr === todayInTimezone(timezone)
+  const todayStr = todayInTimezone(timezone)
+  const isToday = selectedDateStr === todayStr
+  const isFuture = selectedDateStr > todayStr
+  const targetDateLabel = new Date(selectedDateStr + 'T00:00:00')
+    .toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'short' })
   const [text, setText] = useState('')
   const [time, setTime] = useState('12:00') // used only for past-date entries
   const [photos, setPhotos] = useState<PhotoDraft[]>([])
@@ -129,17 +133,25 @@ export default function QuickEntryComposer({ selectedDateStr, timezone, userId, 
       style={{ bottom: 'calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px))' }}
     >
       <div className="max-w-lg mx-auto w-full px-4 py-2">
-        {/* 과거 날짜: 기록 시간 지정 */}
+        {/* 과거/미래 날짜: 대상 날짜·시간을 명확히 표시 + 기록 시간 지정 */}
         {!isToday && (
-          <div className="flex items-center gap-1.5 mb-1.5 px-1">
-            <Clock size={13} className="text-muted-brown/70" strokeWidth={1.5} />
-            <span className="text-[11px] text-muted-brown">이 기록의 시간</span>
+          <div className="flex items-center gap-1.5 mb-1.5 px-1 flex-wrap">
+            <span className={cn(
+              'text-[10px] font-semibold px-1.5 py-0.5 rounded-full',
+              isFuture ? 'bg-soft-blue/50 text-ink-brown' : 'bg-paper-edge text-muted-brown',
+            )}>
+              {isFuture ? '예정' : '지난 기록'}
+            </span>
+            <span className="text-[11px] text-ink-brown font-medium">{targetDateLabel}</span>
+            <Clock size={12} className="text-muted-brown/70 ml-0.5" strokeWidth={1.5} />
             <input
               type="time"
               value={time}
               onChange={e => setTime(e.target.value)}
+              aria-label="기록 시간"
               className="text-[11px] text-ink-brown bg-soft-white border border-paper-edge rounded-lg px-2 py-0.5 outline-none focus:border-warm-taupe"
             />
+            <span className="text-[11px] text-muted-brown">에 기록</span>
           </div>
         )}
 
