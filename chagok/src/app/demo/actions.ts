@@ -2,6 +2,7 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { localTimeISO, todayInTimezone } from '@/lib/utils/timezone'
+import { SAMPLE_PHOTOS } from './sampleImages'
 
 function toDoc(text: string) {
   return {
@@ -82,6 +83,34 @@ export async function seedDemoData() {
       if (sid) links.push({ entry_id: entries[i].id, sticker_id: sid, user_id: user.id })
     })
     if (links.length > 0) await supabase.from('entry_stickers').insert(links)
+  }
+
+  // 4) 샘플 사진 첨부 — 가로형(단일) / 세로형(단일) / 가로+세로(다중)로 UI 검증 가능하게
+  if (entries) {
+    const plan: Record<number, (keyof typeof SAMPLE_PHOTOS)[]> = {
+      0: ['landscape'],          // 아침 러닝 — 가로 단일
+      2: ['landscape', 'portrait'], // 카페 책 — 다중
+      3: ['portrait'],           // 영화 — 세로 단일
+    }
+    const attRows: { entry_id: string; user_id: string; storage_path: string; width: number; height: number; byte_size: number; sort_order: number }[] = []
+    for (const [idxStr, keys] of Object.entries(plan)) {
+      const entry = entries[Number(idxStr)]
+      if (!entry) continue
+      let sort = 0
+      for (const k of keys) {
+        const s = SAMPLE_PHOTOS[k]
+        const buf = Buffer.from(s.base64, 'base64')
+        const path = `${user.id}/${entry.id}/${crypto.randomUUID()}.webp`
+        const { error } = await supabase.storage.from('entry-photos').upload(path, buf, { contentType: 'image/webp' })
+        if (!error) {
+          attRows.push({
+            entry_id: entry.id, user_id: user.id, storage_path: path,
+            width: s.width, height: s.height, byte_size: buf.length, sort_order: sort++,
+          })
+        }
+      }
+    }
+    if (attRows.length > 0) await supabase.from('attachments').insert(attRows)
   }
 
   return { success: true }

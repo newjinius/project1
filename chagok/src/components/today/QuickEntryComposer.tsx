@@ -35,7 +35,12 @@ export default function QuickEntryComposer({ selectedDateStr, timezone, userId, 
   const taRef = useRef<HTMLTextAreaElement>(null)
   const fileRef = useRef<HTMLInputElement>(null)
   const rootRef = useRef<HTMLDivElement>(null)
-  const draftKey = `chagok-draft-${userId}`
+  // 날짜별 작성 draft — 텍스트는 localStorage(날짜 키), 사진은 메모리 맵. 날짜/화면 이동 시 섞이거나 유실되지 않게.
+  const draftKeyFor = (d: string) => `chagok-draft-${userId}-${d}`
+  const prevDateRef = useRef(selectedDateStr)
+  const photoMap = useRef<Map<string, PhotoDraft[]>>(new Map())
+  const textRef = useRef(text); textRef.current = text
+  const photosRef = useRef(photos); photosRef.current = photos
 
   // 고정 입력영역의 실제 높이를 CSS 변수로 노출 → 타임라인 하단 패딩이 이를 반영해
   // (과거 날짜 시간선택 행·사진 미리보기로 높이가 커져도) 콘텐츠가 가려지지 않게 함
@@ -76,21 +81,41 @@ export default function QuickEntryComposer({ selectedDateStr, timezone, userId, 
     })
   }
 
-  // Restore draft on mount (per account)
+  // 최초: 현재 날짜 draft 복원
   useEffect(() => {
     try {
-      const saved = localStorage.getItem(draftKey)
+      const saved = localStorage.getItem(draftKeyFor(selectedDateStr))
       if (saved) setText(saved)
     } catch { /* ignore */ }
-  }, [draftKey])
+    // 최초 1회만 — selectedDateStr 변경은 아래 전환 effect가 처리
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
-  // Persist draft (debounced-ish via effect)
+  // 날짜 전환: 이전 날짜 작성내용 보관(텍스트+사진) → 새 날짜 draft 로드(섞임/유실 방지)
+  useEffect(() => {
+    const prev = prevDateRef.current
+    if (prev === selectedDateStr) return
+    try {
+      if (textRef.current) localStorage.setItem(draftKeyFor(prev), textRef.current)
+      else localStorage.removeItem(draftKeyFor(prev))
+    } catch { /* ignore */ }
+    photoMap.current.set(prev, photosRef.current)
+
+    let newText = ''
+    try { newText = localStorage.getItem(draftKeyFor(selectedDateStr)) ?? '' } catch { /* ignore */ }
+    setText(newText)
+    setPhotos(photoMap.current.get(selectedDateStr) ?? [])
+    prevDateRef.current = selectedDateStr
+  }, [selectedDateStr])
+
+  // 현재 날짜 텍스트 draft 저장
   useEffect(() => {
     try {
-      if (text) localStorage.setItem(draftKey, text)
-      else localStorage.removeItem(draftKey)
+      if (text) localStorage.setItem(draftKeyFor(selectedDateStr), text)
+      else localStorage.removeItem(draftKeyFor(selectedDateStr))
     } catch { /* ignore */ }
-  }, [text, draftKey])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [text])
 
   useEffect(() => {
     const ta = taRef.current
@@ -112,7 +137,8 @@ export default function QuickEntryComposer({ selectedDateStr, timezone, userId, 
     onCreate(trimmed || ' ', recordedAt, timezone, photos)
     setText('')
     setPhotos([])
-    try { localStorage.removeItem(draftKey) } catch { /* ignore */ }
+    photoMap.current.delete(selectedDateStr)
+    try { localStorage.removeItem(draftKeyFor(selectedDateStr)) } catch { /* ignore */ }
   }
 
   const handleKey = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {

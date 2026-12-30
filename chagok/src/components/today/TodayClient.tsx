@@ -3,7 +3,8 @@
 import { useOptimistic, useTransition, useState, useRef, useEffect, useCallback } from 'react'
 import { AnimatePresence } from 'framer-motion'
 import type { EntryWithStickers, Sticker } from '@/types'
-import { createEntry, deleteEntry, updateEntry, updateEntryRecordedAt, createAttachments } from '@/app/(main)/today/actions'
+import { createEntry, deleteEntry, updateEntry, updateEntryRecordedAt, createAttachments, updateEntryPhotos } from '@/app/(main)/today/actions'
+import type { EditPhoto } from './EntryCard'
 import { addEntrySticker, removeEntrySticker, createSticker } from '@/app/(main)/stickers/actions'
 import { createClient } from '@/lib/supabase/client'
 import { todayInTimezone, localNoonISO } from '@/lib/utils/timezone'
@@ -153,6 +154,40 @@ export default function TodayClient({ entries, allStickers, selectedDateStr, tim
     })
   }
 
+  // §5 기존 기록 사진 편집 저장: 신규 업로드 → updateEntryPhotos. 실패 시 신규 파일 정리 + 기존 보존.
+  const handleUpdatePhotos = (entryId: string, items: EditPhoto[]) => {
+    startUpdating(async () => {
+      const supabase = createClient()
+      const keep: { id: string; sortOrder: number }[] = []
+      const add: { storagePath: string; width: number; height: number; byteSize: number; sortOrder: number }[] = []
+      const uploadedPaths: string[] = []
+      for (let i = 0; i < items.length; i++) {
+        const it = items[i]
+        if (it.kind === 'existing') {
+          keep.push({ id: it.id, sortOrder: i })
+        } else {
+          const path = `${userId}/${entryId}/${crypto.randomUUID()}.webp`
+          const { error } = await supabase.storage.from('entry-photos').upload(path, it.draft.blob, { contentType: 'image/webp' })
+          if (error) {
+            if (uploadedPaths.length) await supabase.storage.from('entry-photos').remove(uploadedPaths)
+            setToast({ message: '사진 업로드에 실패했어요. 기존 사진은 유지돼요.' })
+            return
+          }
+          uploadedPaths.push(path)
+          add.push({ storagePath: path, width: it.draft.width, height: it.draft.height, byteSize: it.draft.blob.size, sortOrder: i })
+        }
+      }
+      const r = await updateEntryPhotos(entryId, keep, add)
+      if (r && 'error' in r) {
+        if (uploadedPaths.length) await supabase.storage.from('entry-photos').remove(uploadedPaths)
+        setToast({ message: '사진을 저장하지 못했어요.' })
+        onRefetch()
+        return
+      }
+      onRefetch()
+    })
+  }
+
   // 삭제: 즉시 서버 반영 대신 Undo 창(5s) 제공 (§5 "확인 또는 실행 취소")
   const commitDelete = useCallback((id: string) => {
     delTimers.current.delete(id)
@@ -245,7 +280,7 @@ export default function TodayClient({ entries, allStickers, selectedDateStr, tim
     richDraftRef.current = null
     try {
       localStorage.removeItem(richDraftKey)
-      localStorage.removeItem(`chagok-draft-${userId}`) // composer 평문 draft도 함께 정리
+      localStorage.removeItem(`chagok-draft-${userId}-${selectedDateStr}`) // 해당 날짜 composer 평문 draft도 함께 정리
     } catch { /* ignore */ }
   }
 
@@ -290,6 +325,7 @@ export default function TodayClient({ entries, allStickers, selectedDateStr, tim
         entries={visible}
         onDelete={handleDelete}
         onUpdate={handleUpdate}
+        onUpdatePhotos={handleUpdatePhotos}
         onStickerOpen={setPickerEntryId}
         onChangeTime={handleChangeTime}
         onCopied={() => setToast({ message: '기록을 복사했어요' })}

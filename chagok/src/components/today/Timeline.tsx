@@ -2,13 +2,14 @@
 
 import type { EntryWithStickers } from '@/types'
 import { PencilLine } from 'lucide-react'
-import EntryCard from './EntryCard'
+import EntryCard, { type EditPhoto } from './EntryCard'
 
 interface Props {
   entries: EntryWithStickers[]
   onDelete: (id: string) => void
   onStickerOpen: (id: string) => void
   onUpdate: (id: string, text: string) => void
+  onUpdatePhotos: (entryId: string, items: EditPhoto[]) => void
   onChangeTime: (id: string, recordedAtISO: string) => void
   onCopied: () => void
   onEditingChange: (id: string, editing: boolean) => void
@@ -17,7 +18,7 @@ interface Props {
   loading?: boolean
 }
 
-export default function Timeline({ entries, onDelete, onStickerOpen, onUpdate, onChangeTime, onCopied, onEditingChange, timezone, focusId, loading }: Props) {
+export default function Timeline({ entries, onDelete, onStickerOpen, onUpdate, onUpdatePhotos, onChangeTime, onCopied, onEditingChange, timezone, focusId, loading }: Props) {
   if (entries.length === 0) {
     // 날짜 전환 로딩 중에는 '기록 없음' 대신 조용한 로딩 표시(이전 날짜 기록 오인·깜빡임 방지)
     if (loading) {
@@ -47,6 +48,7 @@ export default function Timeline({ entries, onDelete, onStickerOpen, onUpdate, o
           onDelete={() => onDelete(entry.id)}
           onStickerOpen={() => onStickerOpen(entry.id)}
           onUpdate={(text) => onUpdate(entry.id, text)}
+          onUpdatePhotos={onUpdatePhotos}
           onChangeTime={(iso) => onChangeTime(entry.id, iso)}
           onCopied={onCopied}
           onEditingChange={onEditingChange}

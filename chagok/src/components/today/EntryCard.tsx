@@ -3,17 +3,27 @@
 import { useState, useRef, useEffect } from 'react'
 import type { EntryWithStickers } from '@/types'
 import { formatTimeInTimezone, dateStrInTimezone, localTimeISO } from '@/lib/utils/timezone'
-import { Trash2, Sticker, Pencil, Check, X, Clock, Copy, MoreVertical } from 'lucide-react'
+import { Trash2, Sticker, Pencil, Check, X, Clock, Copy, MoreVertical, ImagePlus, RefreshCw } from 'lucide-react'
 import { cn } from '@/lib/utils/cn'
+import { resizeImage } from '@/lib/utils/image'
 import StickerChip from '@/components/sticker/StickerChip'
 import RichText from '@/components/ui/RichText'
 import AttachmentGallery from '@/components/ui/AttachmentGallery'
+import type { PhotoDraft } from './QuickEntryComposer'
+
+// 수정 모드 사진 항목: 기존(유지) 또는 신규(업로드 대기)
+export type EditPhoto =
+  | { kind: 'existing'; id: string; url: string }
+  | { kind: 'new'; draft: PhotoDraft }
+
+const MAX_EDIT_PHOTOS = 4
 
 interface Props {
   entry: EntryWithStickers
   onDelete: () => void
   onStickerOpen: () => void
   onUpdate: (text: string) => void
+  onUpdatePhotos?: (entryId: string, items: EditPhoto[]) => void
   onChangeTime: (recordedAtISO: string) => void
   onCopied: () => void
   onEditingChange?: (id: string, editing: boolean) => void
@@ -23,16 +33,21 @@ interface Props {
   focused?: boolean
 }
 
-export default function EntryCard({ entry, onDelete, onStickerOpen, onUpdate, onChangeTime, onCopied, onEditingChange, timezone, isOptimistic, isLast, focused }: Props) {
+export default function EntryCard({ entry, onDelete, onStickerOpen, onUpdate, onUpdatePhotos, onChangeTime, onCopied, onEditingChange, timezone, isOptimistic, isLast, focused }: Props) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [isEditing, setIsEditing] = useState(false)
   const [isTimeEditing, setIsTimeEditing] = useState(false)
   const [editText, setEditText] = useState('')
   const [editDate, setEditDate] = useState('')
   const [editTime, setEditTime] = useState('')
+  const [editPhotos, setEditPhotos] = useState<EditPhoto[]>([])
+  const [photoErr, setPhotoErr] = useState('')
   const [highlight, setHighlight] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const rootRef = useRef<HTMLDivElement>(null)
+  const addFileRef = useRef<HTMLInputElement>(null)
+  const replaceFileRef = useRef<HTMLInputElement>(null)
+  const replaceIdx = useRef<number | null>(null)
 
   // 검색/간직함에서 넘어와 이 기록이 대상이면: 스크롤 이동 + 일시 강조
   useEffect(() => {
@@ -79,17 +94,76 @@ export default function EntryCard({ entry, onDelete, onStickerOpen, onUpdate, on
 
   const startEdit = () => {
     setEditText(entry.plain_text)
+    setEditPhotos((entry.attachments ?? []).map(a => ({ kind: 'existing' as const, id: a.id, url: a.url })))
+    setPhotoErr('')
     setIsEditing(true)
     setMenuOpen(false)
   }
 
-  const cancelEdit = () => setIsEditing(false)
+  const cancelEdit = () => {
+    // 취소 시 신규로 만든 미리보기 URL 정리(기존 텍스트·사진은 entry에서 복원)
+    editPhotos.forEach(p => { if (p.kind === 'new') URL.revokeObjectURL(p.draft.previewUrl) })
+    setEditPhotos([])
+    setIsEditing(false)
+  }
+
+  const addEditFiles = async (files: FileList | null) => {
+    if (!files || files.length === 0) return
+    setPhotoErr('')
+    const room = MAX_EDIT_PHOTOS - editPhotos.length
+    for (const file of Array.from(files).slice(0, room)) {
+      try {
+        const r = await resizeImage(file)
+        setEditPhotos(prev => [...prev, { kind: 'new', draft: { ...r, previewUrl: URL.createObjectURL(r.blob) } }])
+      } catch (e) {
+        setPhotoErr(e instanceof Error ? e.message : '사진 처리 실패')
+      }
+    }
+    if (addFileRef.current) addFileRef.current.value = ''
+  }
+
+  const replaceEditFile = async (files: FileList | null) => {
+    const idx = replaceIdx.current
+    if (!files || files.length === 0 || idx == null) return
+    setPhotoErr('')
+    try {
+      const r = await resizeImage(files[0])
+      setEditPhotos(prev => prev.map((p, i) => {
+        if (i !== idx) return p
+        if (p.kind === 'new') URL.revokeObjectURL(p.draft.previewUrl)
+        return { kind: 'new', draft: { ...r, previewUrl: URL.createObjectURL(r.blob) } }
+      }))
+    } catch (e) {
+      setPhotoErr(e instanceof Error ? e.message : '사진 처리 실패')
+    }
+    replaceIdx.current = null
+    if (replaceFileRef.current) replaceFileRef.current.value = ''
+  }
+
+  const deleteEditPhoto = (idx: number) => {
+    setEditPhotos(prev => {
+      const p = prev[idx]
+      if (p?.kind === 'new') URL.revokeObjectURL(p.draft.previewUrl)
+      return prev.filter((_, i) => i !== idx)
+    })
+  }
 
   const saveEdit = () => {
     const trimmed = editText.trim()
-    if (trimmed && trimmed !== entry.plain_text) {
-      onUpdate(trimmed)
-    }
+    // 텍스트·사진 모두 비면 빈 기록이 되므로 저장 금지
+    if (!trimmed && editPhotos.length === 0) return
+
+    if (trimmed && trimmed !== entry.plain_text) onUpdate(trimmed)
+
+    // 사진 변경 감지(추가/삭제/교체/순서) — 바뀐 경우에만 사진 저장 호출(텍스트만 수정 시 사진 유지)
+    const origIds = (entry.attachments ?? []).map(a => a.id)
+    const curExistingIds = editPhotos.filter(p => p.kind === 'existing').map(p => (p as { id: string }).id)
+    const hasNew = editPhotos.some(p => p.kind === 'new')
+    const photosChanged = hasNew
+      || curExistingIds.length !== origIds.length
+      || curExistingIds.some((id, i) => id !== origIds[i])
+    if (photosChanged) onUpdatePhotos?.(entry.id, editPhotos)
+
     setIsEditing(false)
   }
 
@@ -163,8 +237,53 @@ export default function EntryCard({ entry, onDelete, onStickerOpen, onUpdate, on
               onChange={e => setEditText(e.target.value)}
               onKeyDown={handleKeyDown}
               rows={1}
+              placeholder="내용을 입력하세요"
               className="w-full bg-transparent text-ink-brown text-[length:var(--entry-font-size)] leading-relaxed outline-none resize-none placeholder:text-muted-brown/40"
             />
+
+            {/* 사진 편집: 썸네일(교체/삭제) + 추가 — 저장 시 최종 반영 */}
+            <div className="flex flex-wrap gap-2 mt-2.5">
+              {editPhotos.map((p, idx) => (
+                <div key={idx} className="relative w-16 h-16 shrink-0">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={p.kind === 'existing' ? p.url : p.draft.previewUrl}
+                    alt=""
+                    className="w-16 h-16 rounded-lg object-cover border border-paper-edge"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => { replaceIdx.current = idx; replaceFileRef.current?.click() }}
+                    aria-label="사진 교체"
+                    className="absolute inset-0 flex items-center justify-center rounded-lg hover:bg-ink-brown/35 text-transparent hover:text-soft-white transition-colors"
+                  >
+                    <RefreshCw size={16} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => deleteEditPhoto(idx)}
+                    aria-label="사진 삭제"
+                    className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-ink-brown/80 text-soft-white flex items-center justify-center"
+                  >
+                    <X size={11} strokeWidth={2} />
+                  </button>
+                </div>
+              ))}
+              {editPhotos.length < MAX_EDIT_PHOTOS && (
+                <button
+                  type="button"
+                  onClick={() => addFileRef.current?.click()}
+                  aria-label="사진 추가"
+                  className="w-16 h-16 shrink-0 flex items-center justify-center rounded-lg border border-dashed border-paper-dark text-muted-brown hover:border-warm-taupe hover:text-warm-taupe transition-colors"
+                >
+                  <ImagePlus size={18} strokeWidth={1.6} />
+                </button>
+              )}
+            </div>
+            {photoErr && <p className="text-[11px] text-red-400 mt-1">{photoErr}</p>}
+            <input ref={addFileRef} type="file" accept="image/*" multiple className="hidden" onChange={e => addEditFiles(e.target.files)} />
+            <input ref={replaceFileRef} type="file" accept="image/*" className="hidden" onChange={e => replaceEditFile(e.target.files)} />
+
             <div className="flex items-center gap-1 mt-2 justify-end">
               <button
                 onClick={cancelEdit}
@@ -175,10 +294,10 @@ export default function EntryCard({ entry, onDelete, onStickerOpen, onUpdate, on
               </button>
               <button
                 onClick={saveEdit}
-                disabled={!editText.trim()}
+                disabled={!editText.trim() && editPhotos.length === 0}
                 className={cn(
                   'flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-xl transition-colors',
-                  editText.trim()
+                  (editText.trim() || editPhotos.length > 0)
                     ? 'bg-warm-taupe text-soft-white hover:bg-ink-brown'
                     : 'bg-paper-edge text-muted-brown/40 cursor-default',
                 )}

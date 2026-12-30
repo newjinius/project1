@@ -98,6 +98,58 @@ export async function createAttachments(
   return { success: true }
 }
 
+// §5 기존 기록의 첨부 사진 편집(추가/삭제/교체/순서).
+// keep: 유지할 기존 첨부(id + 새 정렬), add: 새로 업로드된 항목.
+// 안전: 신규 insert를 먼저 수행하고(실패 시 기존 보존) 그 다음 유지 항목 정렬 갱신·제거를 처리.
+// 소유권: 모든 쿼리에 user_id 필터 + entry 소유 확인.
+export async function updateEntryPhotos(
+  entryId: string,
+  keep: { id: string; sortOrder: number }[],
+  add: { storagePath: string; width: number; height: number; byteSize: number; sortOrder: number }[],
+) {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return { error: 'Unauthorized' }
+
+  // 대상 기록 소유권 확인
+  const { data: entry } = await supabase
+    .from('entries').select('id').eq('id', entryId).eq('user_id', user.id).maybeSingle()
+  if (!entry) return { error: 'Not found' }
+
+  // 현재 첨부 조회(소유자 한정)
+  const { data: current } = await supabase
+    .from('attachments').select('id, storage_path').eq('entry_id', entryId).eq('user_id', user.id)
+  const keepIds = new Set(keep.map(k => k.id))
+  const toDelete = (current ?? []).filter(a => !keepIds.has(a.id as string))
+
+  // 1) 신규 먼저 insert — 실패하면 기존 첨부는 그대로 유지
+  if (add.length > 0) {
+    const { error: insErr } = await supabase.from('attachments').insert(
+      add.map(it => ({
+        entry_id: entryId, user_id: user.id, storage_path: it.storagePath,
+        width: it.width, height: it.height, byte_size: it.byteSize, sort_order: it.sortOrder,
+      })),
+    )
+    if (insErr) return { error: insErr.message }
+  }
+
+  // 2) 유지 항목 정렬 갱신
+  for (const k of keep) {
+    await supabase.from('attachments').update({ sort_order: k.sortOrder }).eq('id', k.id).eq('user_id', user.id)
+  }
+
+  // 3) 제거(스토리지 파일 + row) — 소유권 검증된 항목만
+  if (toDelete.length > 0) {
+    const paths = toDelete.map(a => a.storage_path as string)
+    await supabase.storage.from('entry-photos').remove(paths)
+    await supabase.from('attachments')
+      .delete().in('id', toDelete.map(a => a.id as string)).eq('user_id', user.id)
+  }
+
+  revalidateEntryViews()
+  return { success: true }
+}
+
 export async function deleteEntry(id: string) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
