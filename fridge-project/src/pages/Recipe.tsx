@@ -12,6 +12,7 @@ import type { Recipe, IngredientDef, AppSettings, StockLot } from '../db/types'
 import IngredientIcon from '../components/IngredientIcon'
 import UiIcon from '../components/UiIcon'
 import { navImage } from '../lib/feltAssets'
+import { useDragScroll } from '../hooks/useDragScroll'
 import styles from './Recipe.module.css'
 
 type AllType = RecommendType | 'mine'
@@ -28,6 +29,8 @@ const TYPE_LABELS: Record<AllType, string> = {
 
 export default function RecipePage() {
   const navigate = useNavigate()
+  const chipsRef = useDragScroll<HTMLDivElement>()
+  const basketStripRef = useDragScroll<HTMLDivElement>()
   const [recipes, setRecipes] = useState<Recipe[] | null>(null)
   const [ingredientMap, setIngredientMap] = useState<Map<string, IngredientDef>>(new Map())
   const [loading, setLoading] = useState(true)
@@ -259,7 +262,7 @@ export default function RecipePage() {
       </header>
 
       {/* Type chips */}
-      <div className={styles.chips}>
+      <div className={styles.chips} ref={chipsRef}>
         {(Object.keys(TYPE_LABELS) as AllType[]).map(type => (
           <button
             key={type}
@@ -356,7 +359,7 @@ export default function RecipePage() {
       <div className="page-content">
         {/* 바구니 중심: 현재 담긴 재료를 상단에 표시 */}
         {activeType === 'basket' && basketLots.length > 0 && (
-          <div className={styles.basketStrip}>
+          <div className={styles.basketStrip} ref={basketStripRef}>
             <span className={styles.basketStripLabel}>담은 재료</span>
             <div className={styles.basketStripChips}>
               {basketLots.map(l => (

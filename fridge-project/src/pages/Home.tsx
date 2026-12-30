@@ -10,6 +10,7 @@ import { useStockLots } from '../hooks/useStockLots'
 import StorageIllustration, { type CompartmentInfo } from '../components/storage/StorageIllustration'
 import { BasketIllustration, type BasketItem } from '../components/basket/BasketIllustration'
 import UiIcon from '../components/UiIcon'
+import { useDragScroll } from '../hooks/useDragScroll'
 import { useBasketEntries, useBasketLots } from '../hooks/useBasket'
 import type { Storage, Compartment, StockLot } from '../db/types'
 import styles from './Home.module.css'
@@ -43,6 +44,7 @@ export default function HomePage() {
   )
   const [canScrollLeft, setCanScrollLeft] = useState(false)
   const [canScrollRight, setCanScrollRight] = useState(false)
+  const themeSwatchesRef = useDragScroll<HTMLDivElement>()
 
   function updateScrollState() {
     const el = appRef.current
@@ -110,6 +112,10 @@ export default function HomePage() {
     if (d.axis === 'x') {
       if (Math.abs(dx) > 8) d.moved = true
       appRef.current.scrollLeft = d.scrollLeft - dx
+      // 이름표를 저장고와 같은 프레임에 이동(비동기 scroll 이벤트 지연으로 한 박자 늦게 따라오던 문제 방지)
+      if (labelsInnerRef.current) {
+        labelsInnerRef.current.style.transform = `translateX(-${appRef.current.scrollLeft}px)`
+      }
     }
   }
   function onClickCapture(e: React.MouseEvent) {
@@ -339,7 +345,7 @@ function ColorThemePanel({
         return (
           <div key={key} className={styles.themeRow}>
             <span className={styles.themeRowLabel}>{label}</span>
-            <div className={styles.themeSwatches}>
+            <div className={styles.themeSwatches} ref={themeSwatchesRef}>
               {palette.map(color => (
                 <button
                   key={color}

@@ -23,6 +23,7 @@ import { BasketIllustration, type BasketItem } from '../components/basket/Basket
 import IngredientIcon from '../components/IngredientIcon'
 import UiIcon from '../components/UiIcon'
 import { useDragToClose } from '../hooks/useDragToClose'
+import { useDragScroll } from '../hooks/useDragScroll'
 import styles from './Compartment.module.css'
 
 const PRIORITY_LABEL: Record<PriorityLevel, string> = {
@@ -40,6 +41,7 @@ const PRIORITY_COLOR: Record<PriorityLevel, string> = {
 export default function CompartmentPage() {
   const navigate = useNavigate()
   const { storageId, compartmentId } = useParams<{ storageId: string; compartmentId: string }>()
+  const catChipsRef = useDragScroll<HTMLDivElement>()
 
   const storages = useStorages()
   const compartments = useCompartments(storageId)
@@ -301,7 +303,7 @@ export default function CompartmentPage() {
           aria-label="재료 검색"
         />
         {viewMode === 'category' && (
-          <div className={styles.catChips}>
+          <div className={styles.catChips} ref={catChipsRef}>
             <button
               className={`${styles.chip} ${!filterCat ? styles.chipActive : ''}`}
               onClick={() => setFilterCat('')}
