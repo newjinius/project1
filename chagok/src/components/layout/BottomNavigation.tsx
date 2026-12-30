@@ -18,7 +18,7 @@ const NAV_ITEMS = [
   },
   {
     href: '/jar',
-    label: '기억병',
+    label: '간직함',
     icon: JarIcon,
   },
   {

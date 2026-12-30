@@ -50,9 +50,9 @@ export default function CollectionView({ entries, sticker, timezone, onClose, on
           )}
           <div className="flex-1 min-w-0">
             <h2 className="text-sm font-semibold text-ink-brown truncate">
-              {sticker ? sticker.name : '전체 기억'}
+              {sticker ? sticker.name : '전체'}
             </h2>
-            <p className="text-[11px] text-muted-brown">{entries.length}개의 기억</p>
+            <p className="text-[11px] text-muted-brown">{entries.length}개의 순간</p>
           </div>
           <button
             onClick={onClose}
@@ -89,7 +89,7 @@ export default function CollectionView({ entries, sticker, timezone, onClose, on
       <div className="flex-1 overflow-y-auto">
         <div className="max-w-lg mx-auto w-full px-4 pb-8 flex flex-col gap-2">
           {sorted.length === 0 ? (
-            <p className="text-center text-muted-brown/55 text-sm pt-16">담긴 기억이 없어요</p>
+            <p className="text-center text-muted-brown/55 text-sm pt-16">간직한 순간이 없어요</p>
           ) : (
             sorted.map(entry => (
               <SearchResultItem key={entry.id} entry={entry} query="" timezone={timezone} />

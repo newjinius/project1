@@ -9,8 +9,8 @@ interface Props {
   onDone: () => void
 }
 
-// 최초 스티커 부착 시: 작은 메모 조각이 하단 기억병 쪽으로 빨려 들어가고
-// "소중한 순간을 기억병에 담았어요" 토스트를 보여준다. (기획 §9)
+// 최초 스티커 부착 시: 작은 메모 조각이 하단 간직함 쪽으로 빨려 들어가고
+// "소중한 순간을 간직함에 담았어요" 토스트를 보여준다. (기획 §9)
 export default function SaveToJarEffect({ color, onDone }: Props) {
   const reduce = useReducedMotion()
 
@@ -49,7 +49,7 @@ export default function SaveToJarEffect({ color, onDone }: Props) {
         animate={{ opacity: [0, 1, 1, 0], y: [10, 0, 0, 0] }}
         transition={{ duration: 1.6, times: [0, 0.25, 0.75, 1], delay: reduce ? 0 : 0.5 }}
       >
-        소중한 순간을 기억병에 담았어요
+        소중한 순간을 간직함에 담았어요
       </motion.div>
     </div>
   )

@@ -54,7 +54,7 @@ export default function DeleteAccountButton() {
                 </div>
                 <h3 className="text-sm font-semibold text-ink-brown text-center">정말 탈퇴할까요?</h3>
                 <p className="text-xs text-muted-brown leading-relaxed text-center mt-2">
-                  모든 기록과 스티커, 기억병에 담은 순간, 첨부한 사진이 영구적으로 삭제돼요.
+                  모든 기록과 스티커, 간직함에 담은 순간, 첨부한 사진이 영구적으로 삭제돼요.
                   <br />이 작업은 되돌릴 수 없어요.
                 </p>
                 {err && (

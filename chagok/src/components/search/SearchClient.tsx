@@ -103,7 +103,7 @@ export default function SearchClient({
             )}
           >
             <Sparkles size={13} strokeWidth={1.5} />
-            기억병만
+            간직한 기록만
           </button>
           <button
             onClick={toggleSort}

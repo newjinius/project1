@@ -19,9 +19,9 @@ const SCENES = [
   { title: '간직하고 싶은 순간 발견하기', caption: '다시 보고 싶은 순간이 있나요?' },
   { title: '나만의 스티커 만들기', caption: '아이콘과 색을 골라 나만의 스티커를 만들어 보세요.' },
   { title: '기록에 스티커 붙이기', caption: '간직하고 싶은 순간에만 스티커를 붙여요.' },
-  { title: '기억병에 모으기', caption: '소중한 순간들이 기억병에 차곡차곡 모여요.' },
-  { title: '스티커별 모아보기', caption: '언제든 원하는 스티커별로 기억을 모아볼 수 있어요.' },
-  { title: '기억 다시 꺼내보기', caption: '잊고 있던 어느 날의 기억을 다시 만나보세요.' },
+  { title: '간직함에 모으기', caption: '소중한 순간들이 간직함에 차곡차곡 모여요.' },
+  { title: '스티커별 모아보기', caption: '언제든 원하는 스티커별로 순간을 모아볼 수 있어요.' },
+  { title: '한 조각 다시 꺼내보기', caption: '잊고 있던 어느 날의 순간을 다시 만나보세요.' },
 ]
 
 const EASE = [0.22, 1, 0.36, 1] as const
@@ -235,7 +235,7 @@ export default function StickerTutorial({ onClose }: Props) {
 
   const header = (
     <div className="flex items-center justify-between px-5 py-3 border-b border-paper-edge/60">
-      <h3 className="text-sm font-semibold text-ink-brown">스티커와 기억병</h3>
+      <h3 className="text-sm font-semibold text-ink-brown">스티커와 간직함</h3>
       <button onClick={onClose} className="p-1.5 rounded-xl hover:bg-paper-edge/60 text-muted-brown transition-colors" aria-label="닫기">
         <X size={16} strokeWidth={1.5} />
       </button>

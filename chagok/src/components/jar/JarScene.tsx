@@ -87,7 +87,7 @@ export default function JarScene({ entries, allStickers, timezone }: Props) {
 
         {/* 제목 + 도움말 */}
         <div className="w-full flex items-center justify-between">
-          <h1 className="text-base font-semibold text-ink-brown">기억병</h1>
+          <h1 className="text-base font-semibold text-ink-brown">간직함</h1>
           <button
             onClick={() => setShowHelp(true)}
             className="w-9 h-9 flex items-center justify-center rounded-xl text-muted-brown hover:bg-paper-edge/60 transition-colors"
@@ -104,14 +104,14 @@ export default function JarScene({ entries, allStickers, timezone }: Props) {
           controls={jarControls}
           interactive={entries.length > 0}
           onActivate={() => drawFrom(entries)}
-          ariaLabel={entries.length > 0 ? '기억병 — 눌러서 기억 꺼내기' : '기억병'}
+          ariaLabel={entries.length > 0 ? '간직함 — 눌러서 한 조각 꺼내기' : '간직함'}
           lidOpen={justEntered || !!drawn}
         />
 
         {/* 개수 + 시작일 */}
         <div className="text-center -mt-2">
           <p className="text-ink-brown text-sm font-medium">
-            {entries.length === 0 ? '아직 담긴 기억이 없어요' : `${entries.length}개의 기억이 담겼어요`}
+            {entries.length === 0 ? '아직 간직한 순간이 없어요' : `${entries.length}개의 순간을 간직하고 있어요`}
           </p>
           {startDate && (
             <p className="text-[11px] text-muted-brown mt-0.5">{startDate}부터 모으는 중</p>
@@ -130,14 +130,14 @@ export default function JarScene({ entries, allStickers, timezone }: Props) {
               className="flex items-center gap-2 px-5 py-3 bg-warm-taupe text-soft-white rounded-2xl text-sm font-semibold hover:bg-ink-brown transition-colors shadow-sm"
             >
               <Shuffle size={16} strokeWidth={1.75} />
-              기억 하나 꺼내보기
+              한 조각 꺼내보기
             </motion.button>
             <button
               onClick={() => setCollection({ kind: 'all' })}
               className="flex items-center gap-1.5 px-3.5 py-3 border border-paper-edge text-muted-brown rounded-2xl text-xs hover:border-paper-dark transition-colors"
             >
               <Layers size={14} strokeWidth={1.5} />
-              전체 모아보기
+              모아보기
             </button>
           </div>
         )}
