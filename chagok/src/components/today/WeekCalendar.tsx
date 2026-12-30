@@ -11,9 +11,11 @@ interface Props {
   timezone: string
   onSelectDate: (dateStr: string) => void
   loading?: boolean
+  // 날짜별 기록 요약(점 표시용) — 지난날 월간 캘린더와 동일 디자인 언어
+  dayMap?: Record<string, { count: number; colors: string[] }>
 }
 
-export default function WeekCalendar({ selectedDateStr, timezone, onSelectDate, loading }: Props) {
+export default function WeekCalendar({ selectedDateStr, timezone, onSelectDate, loading, dayMap }: Props) {
   const selectedDate = parseISO(selectedDateStr)
   // today in the user's timezone — consistent with server-side todayInTimezone()
   const todayStr = todayInTimezone(timezone)
@@ -75,6 +77,9 @@ export default function WeekCalendar({ selectedDateStr, timezone, onSelectDate, 
               const ds = toDateString(d)
               // 주가 두 달(또는 두 해)에 걸치면 월 시작 지점에 월 라벨 → 날짜 혼동 방지
               const startsMonth = i === 0 || d.getDate() === 1
+              const data = dayMap?.[ds]
+              const hasEntries = !!data?.count
+              const dots = data ? [...new Set(data.colors)].filter(Boolean).slice(0, 3) : []
               return (
                 <button
                   key={ds}
@@ -110,9 +115,18 @@ export default function WeekCalendar({ selectedDateStr, timezone, onSelectDate, 
                   )}>
                     {formatDayNumber(d)}
                   </span>
-                  {isToday && !isSelected && (
-                    <span className="w-1 h-1 rounded-full bg-warm-taupe mt-0.5" />
-                  )}
+                  {/* 기록 존재 점 — 스티커색(최대3) 또는 무스티커 중립점. 지난날 캘린더와 동일 규칙 */}
+                  <div className="flex gap-0.5 mt-1 h-1.5 items-center">
+                    {hasEntries && (
+                      dots.length > 0
+                        ? dots.map((c, di) => (
+                            <span key={di} className="w-1 h-1 rounded-full"
+                              style={{ backgroundColor: isSelected ? 'rgba(255,255,255,0.92)' : c }} />
+                          ))
+                        : <span className="w-1 h-1 rounded-full"
+                            style={{ backgroundColor: isSelected ? 'rgba(255,255,255,0.85)' : 'var(--color-muted-brown)' }} />
+                    )}
+                  </div>
                 </button>
               )
             })}
