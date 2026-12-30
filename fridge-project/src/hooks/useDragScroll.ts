@@ -1,16 +1,19 @@
-import { useEffect, useRef } from 'react'
+import { useCallback, useRef } from 'react'
 
 /**
  * 가로 스크롤 컨테이너를 PC(마우스)에서 드래그로 스크롤.
  * - 터치는 네이티브 스크롤 유지(pointerType === 'mouse'만 개입).
  * - 드래그로 인식된 경우 뒤따르는 click을 차단(칩 오작동 방지).
- * - 세로 스크롤/다른 포인터 제스처와 충돌하지 않음.
+ * - 콜백 ref 방식: 조건부 렌더(로딩 후 등장)되는 요소에도 마운트 시점에 리스너 부착.
+ *
+ * 사용: const ref = useDragScroll(); <div ref={ref}> ... </div>
  */
 export function useDragScroll<T extends HTMLElement = HTMLDivElement>() {
-  const ref = useRef<T>(null)
+  const cleanupRef = useRef<(() => void) | null>(null)
 
-  useEffect(() => {
-    const el = ref.current
+  return useCallback((el: T | null) => {
+    // 이전 노드 정리
+    if (cleanupRef.current) { cleanupRef.current(); cleanupRef.current = null }
     if (!el) return
 
     let down = false
@@ -19,8 +22,7 @@ export function useDragScroll<T extends HTMLElement = HTMLDivElement>() {
     let moved = false
 
     const onDown = (e: PointerEvent) => {
-      if (e.pointerType !== 'mouse') return // 터치는 네이티브 스크롤
-      // 스크롤할 내용이 없으면 무시
+      if (e.pointerType !== 'mouse') return
       if (el.scrollWidth <= el.clientWidth) return
       down = true
       moved = false
@@ -43,13 +45,8 @@ export function useDragScroll<T extends HTMLElement = HTMLDivElement>() {
       el.style.cursor = ''
       el.style.userSelect = ''
     }
-    // 드래그였으면 click(칩 선택 등) 1회 차단
     const onClick = (e: MouseEvent) => {
-      if (moved) {
-        e.stopPropagation()
-        e.preventDefault()
-        moved = false
-      }
+      if (moved) { e.stopPropagation(); e.preventDefault(); moved = false }
     }
 
     el.addEventListener('pointerdown', onDown)
@@ -57,13 +54,11 @@ export function useDragScroll<T extends HTMLElement = HTMLDivElement>() {
     window.addEventListener('pointerup', onUp)
     el.addEventListener('click', onClick, true)
 
-    return () => {
+    cleanupRef.current = () => {
       el.removeEventListener('pointerdown', onDown)
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerup', onUp)
       el.removeEventListener('click', onClick, true)
     }
   }, [])
-
-  return ref
 }
