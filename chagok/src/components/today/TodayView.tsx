@@ -20,6 +20,7 @@ interface Props {
   timezone: string
   userId: string
   ascending: boolean
+  initialFocusId?: string
 }
 
 export default function TodayView({
@@ -29,12 +30,24 @@ export default function TodayView({
   timezone,
   userId,
   ascending,
+  initialFocusId,
 }: Props) {
   const [dateStr, setDateStr] = useState(initialDateStr)
   const [entries, setEntries] = useState(initialEntries)
   const [stickers, setStickers] = useState(initialStickers)
   const [loading, setLoading] = useState(false)
+  const [focusId, setFocusId] = useState<string | undefined>(initialFocusId)
   const reqId = useRef(0)
+
+  // 검색/간직함에서 넘어온 focus: 한 번만 적용 → URL에서 제거하고 잠시 뒤 강조 해제
+  useEffect(() => {
+    if (!initialFocusId) return
+    setFocusId(initialFocusId)
+    const url = initialDateStr === todayInTimezone(timezone) ? '/today' : `/today?date=${initialDateStr}`
+    window.history.replaceState(null, '', url)
+    const t = setTimeout(() => setFocusId(undefined), 2600)
+    return () => clearTimeout(t)
+  }, [initialFocusId, initialDateStr, timezone])
 
   // 서버 재검증(mutation 후 router.refresh)으로 새 props가 오면 동기화 — 서버가 진실.
   // 순수 클라 날짜 전환은 router.refresh를 부르지 않으므로 props 불변 → 이 effect 미발동.
@@ -102,6 +115,7 @@ export default function TodayView({
             selectedDateStr={dateStr}
             timezone={timezone}
             userId={userId}
+            focusId={focusId}
             onRefetch={refetchCurrent}
             onStickersChange={refetchStickers}
           />

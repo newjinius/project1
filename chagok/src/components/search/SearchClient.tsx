@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useCallback, useTransition, useState, useEffect, useRef } from 'react'
-import { Search, X, Sparkles, ArrowDownNarrowWide, ArrowUpNarrowWide } from 'lucide-react'
+import { Search, X, Sparkles, ArrowDownNarrowWide, ArrowUpNarrowWide, RotateCcw } from 'lucide-react'
 import { cn } from '@/lib/utils/cn'
 import type { EntryWithStickers, Sticker } from '@/types'
 import StickerImage from '@/components/sticker/StickerImage'
@@ -63,8 +63,12 @@ export default function SearchClient({
   const setFrom = (v: string) => go(buildUrl({ ...current, from: v }))
   const setTo = (v: string) => go(buildUrl({ ...current, to: v }))
   const clearDates = () => go(buildUrl({ ...current, from: '', to: '' }))
+  const clearAll = () => { setValue(''); go('/search') }
 
+  const activeStickerName = allStickers.find(s => s.id === activeStickerId)?.name
   const hasCriteria = value.trim() || activeStickerId || jarOnly || from || to
+  // 정렬을 제외한 '필터'가 하나라도 걸려 있으면 초기화 노출
+  const hasFilters = !!(value.trim() || activeStickerId || jarOnly || from || to)
   // 검색 진행 상태: 디바운스 대기(입력값≠서버 반영 질의) 또는 요청 전송 중
   const loading = isPending || value.trim() !== initialQuery
 
@@ -93,10 +97,11 @@ export default function SearchClient({
 
       {/* Filters */}
       <div className="flex flex-col gap-2">
-        {/* 기억병만 + 정렬 */}
+        {/* 간직한 기록만 + 초기화 + 정렬 */}
         <div className="flex items-center justify-between gap-2">
           <button
             onClick={toggleJar}
+            aria-pressed={jarOnly}
             className={cn(
               'flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition-colors',
               jarOnly ? 'bg-warm-taupe text-soft-white border-warm-taupe' : 'text-muted-brown border-paper-edge hover:border-paper-dark',
@@ -105,22 +110,37 @@ export default function SearchClient({
             <Sparkles size={13} strokeWidth={1.5} />
             간직한 기록만
           </button>
-          <button
-            onClick={toggleSort}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs text-muted-brown border border-paper-edge hover:border-paper-dark transition-colors"
-          >
-            {sort === 'desc' ? <ArrowUpNarrowWide size={13} strokeWidth={1.5} /> : <ArrowDownNarrowWide size={13} strokeWidth={1.5} />}
-            {sort === 'desc' ? '최신순' : '오래된순'}
-          </button>
+          <div className="flex items-center gap-1.5">
+            {hasFilters && (
+              <button
+                onClick={clearAll}
+                className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs text-muted-brown hover:text-ink-brown hover:bg-paper-edge/60 transition-colors"
+              >
+                <RotateCcw size={12} strokeWidth={1.75} />
+                초기화
+              </button>
+            )}
+            <button
+              onClick={toggleSort}
+              aria-label={sort === 'desc' ? '최신순 정렬 (눌러서 오래된순)' : '오래된순 정렬 (눌러서 최신순)'}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs text-muted-brown border border-paper-edge hover:border-paper-dark transition-colors"
+            >
+              {sort === 'desc' ? <ArrowUpNarrowWide size={13} strokeWidth={1.5} /> : <ArrowDownNarrowWide size={13} strokeWidth={1.5} />}
+              {sort === 'desc' ? '최신순' : '오래된순'}
+            </button>
+          </div>
         </div>
 
-        {/* 날짜 범위 */}
+        {/* 날짜 범위 — 한국어 라벨 + a11y */}
         <div className="flex items-center gap-1.5 text-xs">
+          <span className="text-muted-brown shrink-0 pr-0.5">기간</span>
           <input
             type="date"
             value={from}
             max={to || undefined}
             onChange={e => setFrom(e.target.value)}
+            aria-label="시작 날짜"
+            lang="ko"
             className="flex-1 min-w-0 bg-soft-white border border-paper-edge rounded-xl px-2.5 py-1.5 text-ink-brown outline-none focus:border-warm-taupe transition-colors"
           />
           <span className="text-muted-brown/50">~</span>
@@ -129,6 +149,8 @@ export default function SearchClient({
             value={to}
             min={from || undefined}
             onChange={e => setTo(e.target.value)}
+            aria-label="종료 날짜"
+            lang="ko"
             className="flex-1 min-w-0 bg-soft-white border border-paper-edge rounded-xl px-2.5 py-1.5 text-ink-brown outline-none focus:border-warm-taupe transition-colors"
           />
           {(from || to) && (
@@ -163,6 +185,17 @@ export default function SearchClient({
           </div>
         )}
       </div>
+
+      {/* 적용된 필터 요약 — 현재 어떤 조건으로 보고 있는지 명확히 */}
+      {hasFilters && (
+        <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted-brown">
+          <span className="text-muted-brown/70">적용됨</span>
+          {value.trim() && <span className="px-2 py-0.5 rounded-full bg-paper-edge/60 text-ink-brown">“{value.trim()}”</span>}
+          {jarOnly && <span className="px-2 py-0.5 rounded-full bg-paper-edge/60 text-ink-brown">간직한 기록만</span>}
+          {activeStickerName && <span className="px-2 py-0.5 rounded-full bg-paper-edge/60 text-ink-brown">{activeStickerName}</span>}
+          {(from || to) && <span className="px-2 py-0.5 rounded-full bg-paper-edge/60 text-ink-brown">{from || '처음'} ~ {to || '오늘'}</span>}
+        </div>
+      )}
 
       {/* Results — 상태 구분: 조건없음 / 결과있음 / 검색중 / 결과없음 */}
       {!hasCriteria ? (

@@ -13,9 +13,10 @@ interface Props {
   onCopied: () => void
   onEditingChange: (id: string, editing: boolean) => void
   timezone: string
+  focusId?: string
 }
 
-export default function Timeline({ entries, onDelete, onStickerOpen, onUpdate, onChangeTime, onCopied, onEditingChange, timezone }: Props) {
+export default function Timeline({ entries, onDelete, onStickerOpen, onUpdate, onChangeTime, onCopied, onEditingChange, timezone, focusId }: Props) {
   if (entries.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-center select-none">
@@ -43,6 +44,7 @@ export default function Timeline({ entries, onDelete, onStickerOpen, onUpdate, o
           timezone={timezone}
           isOptimistic={entry.id.startsWith('opt-')}
           isLast={i === entries.length - 1}
+          focused={focusId === entry.id}
         />
       ))}
     </div>

@@ -141,7 +141,7 @@ export default function DrawnMemoryCard({ entry, onClose, onRedraw, timezone }: 
               다시 담기
             </button>
             <Link
-              href={`/today?date=${dateStr}`}
+              href={`/today?date=${dateStr}&focus=${entry.id}`}
               className="flex items-center gap-2 px-4 py-2.5 bg-soft-white/60 backdrop-blur-sm text-muted-brown text-sm font-medium rounded-2xl shadow-sm hover:bg-soft-white/90 transition-colors"
             >
               <CalendarDays size={14} strokeWidth={1.5} />

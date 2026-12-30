@@ -55,13 +55,15 @@ interface Props {
   selectedDateStr: string
   timezone: string
   userId: string
+  // 검색/간직함에서 넘어온 강조 대상 기록 id (스크롤+일시 강조)
+  focusId?: string
   // 기록 변경 후 현재 날짜 entries만 가볍게 재조회(서버 풀 리렌더 router.refresh 대체)
   onRefetch: () => void
   // 스티커 목록 변경(새 스티커 생성) 후 즉시 재조회
   onStickersChange: () => void
 }
 
-export default function TodayClient({ entries, allStickers, selectedDateStr, timezone, userId, onRefetch, onStickersChange }: Props) {
+export default function TodayClient({ entries, allStickers, selectedDateStr, timezone, userId, focusId, onRefetch, onStickersChange }: Props) {
   const [isPending, startTransition] = useTransition()      // create / delete
   const [, startUpdating] = useTransition()                 // edit (separate so composer stays enabled)
   const [isCreating, startCreating] = useTransition()
@@ -291,6 +293,7 @@ export default function TodayClient({ entries, allStickers, selectedDateStr, tim
         onCopied={() => setToast({ message: '기록을 복사했어요' })}
         onEditingChange={handleEditingChange}
         timezone={timezone}
+        focusId={focusId}
       />
       <QuickEntryComposer
         key={composerKey}

@@ -19,16 +19,30 @@ interface Props {
   timezone: string
   isOptimistic?: boolean
   isLast?: boolean
+  focused?: boolean
 }
 
-export default function EntryCard({ entry, onDelete, onStickerOpen, onUpdate, onChangeTime, onCopied, onEditingChange, timezone, isOptimistic, isLast }: Props) {
+export default function EntryCard({ entry, onDelete, onStickerOpen, onUpdate, onChangeTime, onCopied, onEditingChange, timezone, isOptimistic, isLast, focused }: Props) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [isEditing, setIsEditing] = useState(false)
   const [isTimeEditing, setIsTimeEditing] = useState(false)
   const [editText, setEditText] = useState('')
   const [editDate, setEditDate] = useState('')
   const [editTime, setEditTime] = useState('')
+  const [highlight, setHighlight] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const rootRef = useRef<HTMLDivElement>(null)
+
+  // 검색/간직함에서 넘어와 이 기록이 대상이면: 스크롤 이동 + 일시 강조
+  useEffect(() => {
+    if (!focused) return
+    const el = rootRef.current
+    if (!el) return
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    setHighlight(true)
+    const t = setTimeout(() => setHighlight(false), 2200)
+    return () => clearTimeout(t)
+  }, [focused])
 
   // Focus + resize when edit mode opens
   useEffect(() => {
@@ -116,7 +130,11 @@ export default function EntryCard({ entry, onDelete, onStickerOpen, onUpdate, on
   const stickerColor = entry.stickers[0]?.color
   const showActions = !isOptimistic && !isEditing && !isTimeEditing
   return (
-    <div className={cn('group flex gap-2.5 transition-opacity duration-200', isOptimistic && 'opacity-50')}>
+    <div
+      ref={rootRef}
+      id={`entry-${entry.id}`}
+      className={cn('group flex gap-2.5 transition-opacity duration-200 scroll-mt-28', isOptimistic && 'opacity-50')}
+    >
       {/* 타임라인 레일: 시간 + 점 + 세로 연결선 (하루 흐름 시각화) */}
       <div className="relative flex flex-col items-center w-10 shrink-0">
         <time className="text-[12px] text-muted-brown font-mono leading-none pt-2.5" dateTime={entry.recorded_at}>
@@ -131,7 +149,10 @@ export default function EntryCard({ entry, onDelete, onStickerOpen, onUpdate, on
 
       {/* 메모 카드 — 배경은 아이보리 통일, 컬러 구분은 타임라인 점 + 스티커 칩에 위임.
           본문은 카드 전체 가로폭 사용(액션은 하단 행으로 이동). */}
-      <div className="flex-1 min-w-0 bg-soft-white rounded-2xl px-4 py-3 border border-paper-edge/60">
+      <div className={cn(
+        'flex-1 min-w-0 bg-soft-white rounded-2xl px-4 py-3 border transition-all duration-500',
+        highlight ? 'border-warm-taupe ring-2 ring-warm-taupe/40 bg-warm-taupe/5' : 'border-paper-edge/60',
+      )}>
         {/* Content — 전체 폭 */}
         {isEditing ? (
           <>

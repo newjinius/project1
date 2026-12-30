@@ -10,9 +10,9 @@ import { withAttachments } from '@/lib/supabase/withAttachments'
 export default async function TodayPage({
   searchParams,
 }: {
-  searchParams: Promise<{ date?: string }>
+  searchParams: Promise<{ date?: string; focus?: string }>
 }) {
-  const { date: dateParam } = await searchParams
+  const { date: dateParam, focus: focusParam } = await searchParams
 
   const supabase = await createClient()
   const userId = await getUserId(supabase)
@@ -55,6 +55,7 @@ export default async function TodayPage({
         timezone={timezone}
         userId={userId!}
         ascending={ascending}
+        initialFocusId={focusParam}
       />
     </>
   )

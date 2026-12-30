@@ -30,7 +30,7 @@ export default function SearchResultItem({ entry, query, timezone }: Props) {
 
   return (
     <Link
-      href={`/today?date=${dateStr}`}
+      href={`/today?date=${dateStr}&focus=${entry.id}`}
       className="block bg-soft-white rounded-2xl border border-paper-edge px-4 py-3.5 hover:border-muted-brown/30 transition-all active:scale-[0.99]"
     >
       <div className="flex items-center gap-2 mb-2">
