@@ -106,7 +106,8 @@ export async function addStockLot(params: AddLotParams): Promise<StockLot> {
   }
 
   const existing = await db.stockLots.where('status').equals('active').count()
-  const priorityLevel = params.priorityLevel ?? deriveDefaultPriority(params)
+  // 명시적 null(소스·조미료 미지정)은 유지, undefined일 때만 자동 산정
+  const priorityLevel = params.priorityLevel !== undefined ? params.priorityLevel : deriveDefaultPriority(params)
   const lot: StockLot = {
     id: nanoid(), ingredientId: params.ingredientId, displayName: params.displayName,
     compartmentId: params.compartmentId, categoryId: params.categoryId, icon: params.icon,

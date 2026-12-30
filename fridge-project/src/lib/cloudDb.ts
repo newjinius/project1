@@ -340,7 +340,8 @@ export async function cloudAddStockLot(params: AddLotParams): Promise<StockLot> 
   const { count } = await supabase
     .from('fridge_stock_lots').select('id', { count: 'exact', head: true })
     .eq('user_id', user.id).eq('status', 'active')
-  const priorityLevel = params.priorityLevel ?? deriveDefaultPriority(params)
+  // 명시적 null(소스·조미료 미지정)은 유지, undefined일 때만 자동 산정
+  const priorityLevel = params.priorityLevel !== undefined ? params.priorityLevel : deriveDefaultPriority(params)
   const lot: StockLot = {
     id: nanoid(), ingredientId: params.ingredientId, displayName: params.displayName,
     compartmentId: params.compartmentId, categoryId: params.categoryId, icon: params.icon,

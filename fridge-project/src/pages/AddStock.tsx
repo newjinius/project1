@@ -81,6 +81,11 @@ export default function AddStockPage() {
     if (!categoryId) { setError('카테고리를 선택해 주세요.'); return }
     setSaving(true)
     setError('')
+    // 소스·조미료(재고 전용)는 기본 등급 미지정(null). 등급 추가 진입(defaultPriorityParam)이면 그 값 사용.
+    const isSeasoningCat = categories.find(c => c.id === categoryId)?.managementMode === 'inventoryOnly'
+    const initialPriority = defaultPriorityParam
+      ? (Number(defaultPriorityParam) as import('../db/types').PriorityLevel)
+      : (isSeasoningCat ? null : undefined)
     try {
       const lot = await addStockLot({
         ingredientId: selectedIng?.id ?? findIngredientByName(name.trim())?.id ?? null,
@@ -98,7 +103,7 @@ export default function AddStockPage() {
         openedAt: null,
         state,
         note,
-        priorityLevel: defaultPriorityParam ? (Number(defaultPriorityParam) as import('../db/types').PriorityLevel) : undefined,
+        priorityLevel: initialPriority,
       })
       /* 방금 추가한 재료 정보 전달 — 복귀한 저장고 상세에서 현재 탭에 안 보이면
          보이는 탭으로 전환 + 토스트(무기한→기한별 제외, 조미료→등급·기한별 제외) */

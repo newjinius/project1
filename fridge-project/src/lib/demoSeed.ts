@@ -89,6 +89,8 @@ export async function seedFridgeDemo(): Promise<void> {
       roughQuantity: it.q,
       dateKind: it.date,
       dateValue: it.off === null ? null : ds(it.off),
+      // 소스·조미료는 기본 등급 미지정(null) — 선택적 등급 관리 대상
+      priorityLevel: it.cat === 'sauce' ? null : undefined,
     })
     byName.set(it.name, lot)
   }
