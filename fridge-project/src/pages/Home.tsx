@@ -10,7 +10,6 @@ import { useStockLots } from '../hooks/useStockLots'
 import StorageIllustration, { type CompartmentInfo } from '../components/storage/StorageIllustration'
 import { BasketIllustration, type BasketItem } from '../components/basket/BasketIllustration'
 import UiIcon from '../components/UiIcon'
-import { useDragScroll } from '../hooks/useDragScroll'
 import { useBasketEntries, useBasketLots } from '../hooks/useBasket'
 import type { Storage, Compartment, StockLot } from '../db/types'
 import styles from './Home.module.css'
@@ -44,7 +43,6 @@ export default function HomePage() {
   )
   const [canScrollLeft, setCanScrollLeft] = useState(false)
   const [canScrollRight, setCanScrollRight] = useState(false)
-  const themeSwatchesRef = useDragScroll<HTMLDivElement>()
 
   function updateScrollState() {
     const el = appRef.current
@@ -345,7 +343,7 @@ function ColorThemePanel({
         return (
           <div key={key} className={styles.themeRow}>
             <span className={styles.themeRowLabel}>{label}</span>
-            <div className={styles.themeSwatches} ref={themeSwatchesRef}>
+            <div className={styles.themeSwatches}>
               {palette.map(color => (
                 <button
                   key={color}
