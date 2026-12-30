@@ -29,7 +29,7 @@ export default function DemoBanner() {
         disabled={pending}
         className="flex items-center gap-2 rounded-full bg-ink-brown/90 text-soft-white text-[11px] px-3 py-1.5 shadow-lg backdrop-blur-sm disabled:opacity-60"
       >
-        <span>👀 둘러보기 모드</span>
+        <span>둘러보기 모드</span>
         <span className="opacity-50">·</span>
         <span className="font-medium underline underline-offset-2">{pending ? '종료 중…' : '종료'}</span>
       </button>
