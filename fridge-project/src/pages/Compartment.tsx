@@ -167,8 +167,12 @@ export default function CompartmentPage() {
     ? lots.filter(l => l.displayName.toLowerCase().includes(search.toLowerCase()))
     : lots
   const filtered = filterCat ? searchedLots.filter(l => l.categoryId === filterCat) : searchedLots
-  // 등급별·기한별 뷰에서는 조미료 제외 (카테고리별 뷰에는 그대로 노출)
-  const managedLots = searchedLots.filter(l => !inventoryOnlyCatIds.has(l.categoryId))
+  // 등급별 뷰: 일반 재료 + 등급이 지정된 소스류는 등급 보드에, 미지정 소스류는 접이식 소스 섹션에.
+  const isSauce = (l: StockLot) => inventoryOnlyCatIds.has(l.categoryId)
+  const managedLots = searchedLots.filter(l => !isSauce(l) || l.priorityLevel !== null)
+  const unassignedSauceLots = searchedLots.filter(l => isSauce(l) && l.priorityLevel === null)
+  // 기한별 뷰는 기존대로 조미료 제외
+  const deadlineLots = searchedLots.filter(l => !isSauce(l))
 
   const grouped: Record<string, StockLot[]> = {}
   for (const l of filtered) {
@@ -223,15 +227,15 @@ export default function CompartmentPage() {
     })
   }
 
-  function handlePriority(lot: StockLot, level: PriorityLevel) {
-    const oldLevel = lot.priorityLevel as PriorityLevel
+  function handlePriority(lot: StockLot, level: PriorityLevel | null) {
+    const oldLevel = lot.priorityLevel as PriorityLevel | null
     setOverrides(prev => new Map(prev).set(lot.id, { priorityLevel: level }))
     setActionLot(null)
     changePriority(lot.id, level).catch(() => {
       setOverrides(prev => { const n = new Map(prev); n.delete(lot.id); return n })
     })
     showToast(
-      `${lot.displayName} → ${PRIORITY_LABEL[level]}`,
+      level === null ? `${lot.displayName} 등급 해제` : `${lot.displayName} → ${PRIORITY_LABEL[level]}`,
       () => {
         setOverrides(prev => new Map(prev).set(lot.id, { priorityLevel: oldLevel }))
         changePriority(lot.id, oldLevel).catch(() => {
@@ -336,6 +340,8 @@ export default function CompartmentPage() {
         ) : viewMode === 'priority' ? (
           <PriorityBoard
             lots={managedLots}
+            sauceLots={unassignedSauceLots}
+            isSauce={isSauce}
             basketIds={effectiveBasketIds}
             onAction={setActionLot}
             showToast={showToast}
@@ -351,7 +357,7 @@ export default function CompartmentPage() {
             }}
           />
         ) : viewMode === 'deadline' ? (
-          <DeadlineView lots={managedLots} basketIds={effectiveBasketIds} onAction={setActionLot} />
+          <DeadlineView lots={deadlineLots} basketIds={effectiveBasketIds} onAction={setActionLot} />
         ) : filtered.length === 0 ? (
           <div className={styles.empty}><p>검색 결과 없음</p></div>
         ) : (
@@ -436,7 +442,40 @@ export default function CompartmentPage() {
             </div>
 
             {inventoryOnlyCatIds.has(actionLot.categoryId) ? (
-              <p className={styles.sheetInventoryNote}>🧂 소스·조미료는 재고 전용이에요 (등급·기한·바구니 제외)</p>
+              <>
+                <p className={styles.sheetSectionLabel}>소비 우선등급 (선택)</p>
+                <div className={styles.sheetPriorityGrid}>
+                  {([4, 3, 2, 1] as PriorityLevel[]).map(lv => (
+                    <button
+                      key={lv}
+                      className={`${styles.sheetPriorityItem} ${actionLot.priorityLevel === lv ? styles.sheetPriorityItemActive : ''}`}
+                      style={{ '--p-color': `var(${PRIORITY_VAR[lv]})` } as React.CSSProperties}
+                      onClick={() => handlePriority(actionLot, lv)}
+                    >
+                      {PRIORITY_LABEL[lv]}{actionLot.priorityLevel === lv ? ' ✓' : ''}
+                    </button>
+                  ))}
+                </div>
+                {actionLot.priorityLevel !== null && (
+                  <button className={styles.sheetClearGrade} onClick={() => handlePriority(actionLot, null)}>
+                    등급 해제
+                  </button>
+                )}
+                <p className={styles.sheetInventoryNote}>소스·조미료는 기본적으로 등급 관리에서 제외돼요. 빨리 쓰고 싶을 때만 등급을 지정하세요.</p>
+
+                {/* Basket toggle */}
+                <div className={styles.basketToggleRow}>
+                  <span className={styles.basketToggleLabel}>🧺 냉털 바구니</span>
+                  <button
+                    className={`${styles.toggle} ${effectiveBasketIds.has(actionLot.id) ? styles.toggleOn : ''}`}
+                    onClick={() => handleBasketToggle(actionLot)}
+                    aria-pressed={effectiveBasketIds.has(actionLot.id)}
+                    aria-label="냉털 바구니 토글"
+                  >
+                    <span className={styles.toggleThumb} />
+                  </button>
+                </div>
+              </>
             ) : (
               <>
                 <p className={styles.sheetSectionLabel}>소비 순서 변경</p>
@@ -516,8 +555,10 @@ function basketAwareCollision(args: Parameters<typeof pointerWithin>[0]) {
 
 /* ── Priority Board ── */
 
-function PriorityBoard({ lots, basketIds, onAction, showToast, onDragChange, onBasketAdd, onBasketOverride, onOverride }: {
+function PriorityBoard({ lots, sauceLots, isSauce, basketIds, onAction, showToast, onDragChange, onBasketAdd, onBasketOverride, onOverride }: {
   lots: StockLot[]
+  sauceLots: StockLot[]
+  isSauce: (lot: StockLot) => boolean
   basketIds: Set<string>
   onAction: (lot: StockLot) => void
   showToast: (msg: string, onUndo?: () => void) => void
@@ -602,6 +643,23 @@ function PriorityBoard({ lots, basketIds, onAction, showToast, onDragChange, onB
       showToast(
         result === 'duplicate' ? '이미 바구니에 있어요' : `🧺 ${srcLot.displayName} 담김`,
         result === 'duplicate' ? undefined : () => removeFromBasket(srcLot.id),
+      )
+      return
+    }
+
+    // 소스·조미료 영역에 드롭 → 등급 해제(소스류 + 등급 지정된 경우만). 유통기한/바구니는 유지.
+    if (overId === 'zone-sauce') {
+      const srcLot = lots.find(l => l.id === activeIdStr)
+      if (!srcLot || !isSauce(srcLot) || srcLot.priorityLevel === null) return
+      const oldLevel = srcLot.priorityLevel as PriorityLevel
+      onOverride(activeIdStr, { priorityLevel: null })
+      changePriority(activeIdStr, null).catch(() => onOverride(activeIdStr, null))
+      showToast(
+        `${srcLot.displayName} 등급 해제`,
+        () => {
+          onOverride(activeIdStr, { priorityLevel: oldLevel })
+          changePriority(activeIdStr, oldLevel).catch(() => onOverride(activeIdStr, null))
+        },
       )
       return
     }
@@ -703,6 +761,11 @@ function PriorityBoard({ lots, basketIds, onAction, showToast, onDragChange, onB
           </div>
         )}
 
+        {/* 소스·조미료 — 미지정 소스류(접이식). 등급 보드로 드래그하면 등급 지정, 여기로 드래그하면 해제. */}
+        {(sauceLots.length > 0 || lots.some(isSauce)) && (
+          <SauceSection lots={sauceLots} basketIds={basketIds} onAction={onAction} />
+        )}
+
         {/* 드래그 중: 좌하단 작은 인식영역(mini) 항상, 호버 250ms 후 중앙 확장 */}
         {activeId && <FloatingBasketMini active={!basketExpanded} />}
         {activeId && basketExpanded && <FloatingBasketZone newItemId={dragNewItem} />}
@@ -770,6 +833,42 @@ function PriorityZone({ level, lots, basketIds, onAction }: {
           ))}
         </SortableContext>
       </div>
+    </div>
+  )
+}
+
+/* ── 소스·조미료 접이식 섹션 (등급 미지정 소스류 + 해제 드롭 타깃) ── */
+
+function SauceSection({ lots, basketIds, onAction }: {
+  lots: StockLot[]
+  basketIds: Set<string>
+  onAction: (lot: StockLot) => void
+}) {
+  const [open, setOpen] = useState(false)
+  const { setNodeRef, isOver } = useDroppable({ id: 'zone-sauce' })
+  const ids = lots.map(l => l.id)
+  return (
+    <div ref={setNodeRef} className={`${styles.sauceSection} ${isOver ? styles.zoneOver : ''}`}>
+      <button className={styles.sauceHeader} onClick={() => setOpen(o => !o)} aria-expanded={open}>
+        <span className={styles.sauceTitle}>소스·조미료</span>
+        <span className={styles.zoneHeaderRight}>
+          <span className={styles.zoneCount}>{lots.length}</span>
+          <UiIcon name={open ? 'chevron-down' : 'chevron-right'} size={15} />
+        </span>
+      </button>
+      {open && (
+        <div className={styles.zoneBody}>
+          {lots.length === 0 ? (
+            <p className={styles.zoneEmpty}>등급을 지정하지 않은 소스류가 없어요</p>
+          ) : (
+            <SortableContext items={ids} strategy={rectSortingStrategy}>
+              {lots.map(lot => (
+                <SortableLotChip key={lot.id} lot={lot} inBasket={basketIds.has(lot.id)} onAction={onAction} />
+              ))}
+            </SortableContext>
+          )}
+        </div>
+      )}
     </div>
   )
 }

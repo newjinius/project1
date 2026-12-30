@@ -218,7 +218,7 @@ export async function reorderLots(orderedIds: string[]) {
   })
 }
 
-export async function changePriority(id: string, level: PriorityLevel) {
+export async function changePriority(id: string, level: PriorityLevel | null) {
   const { data: { user } } = await supabase.auth.getUser()
   if (user) { await cloudChangePriority(id, level); notifyLotsChanged(); return }
 

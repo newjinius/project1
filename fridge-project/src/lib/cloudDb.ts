@@ -433,7 +433,7 @@ export async function cloudReorderLots(orderedIds: string[]) {
   ))
 }
 
-export async function cloudChangePriority(id: string, level: PriorityLevel) {
+export async function cloudChangePriority(id: string, level: PriorityLevel | null) {
   const user = await getUser()
   await supabase.from('fridge_stock_lots').update({ priority_level: level, priority_source: 'manual' }).eq('id', id)
   await supabase.from('fridge_stock_events').insert({

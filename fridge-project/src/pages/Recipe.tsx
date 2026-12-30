@@ -864,14 +864,20 @@ function CookCompleteModal({ match, lots, ingredientMap, onClose, onDone }: {
   onDone: (msg: string, onUndo?: () => void) => void
 }) {
   const { panelRef, handleRef, handleClick } = useDragToClose(onClose)
+  const basketIds = useBasketLotIds()
 
-  // 대상: 현재 보유 재료만(have/substitute). 소스·조미료(inventoryOnly)는 기본 처리 대상에서 제외.
+  // 대상: 현재 보유 재료만(have/substitute). 소스·조미료(inventoryOnly)는 기본 제외하되,
+  // 등급이 지정됐거나 냉털바구니에 담긴 소스류는 포함(기본 선택값은 '유지').
   // 같은 재고(lotId)가 레시피에 2번 등장해도 1번만 차감 — lotId 기준 유니크.
   const seenLotIds = new Set<string>()
   const actionable = match.matches.filter(m => {
     if ((m.status !== 'have' && m.status !== 'substitute') || !m.lotId) return false
     const def = m.ingredient.ingredientId ? ingredientMap.get(m.ingredient.ingredientId) : undefined
-    if (def?.inventoryOnly) return false
+    if (def?.inventoryOnly) {
+      const lot = lots.find(l => l.id === m.lotId)
+      const graded = !!lot && lot.priorityLevel !== null
+      if (!graded && !basketIds.has(m.lotId)) return false
+    }
     if (seenLotIds.has(m.lotId)) return false
     seenLotIds.add(m.lotId)
     return true
