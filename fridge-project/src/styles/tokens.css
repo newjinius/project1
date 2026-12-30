@@ -47,8 +47,10 @@
   --radius-xl: 24px;
   --radius-full: 9999px;
 
-  /* Typography */
-  --font-family: -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', BlinkMacSystemFont, sans-serif;
+  /* Typography — 본문: 카페24 써라운드 에어 / 제목: 카페24 써라운드 (펠트 감성) */
+  --font-body: 'Cafe24SsurroundAir', -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  --font-title: 'Cafe24Ssurround', -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  --font-family: var(--font-body);
   --font-size-xs: 11px;
   --font-size-sm: 13px;
   --font-size-base: 15px;

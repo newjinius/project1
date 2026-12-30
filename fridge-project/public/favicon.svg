@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="냉장고 경영일지">
+  <rect x="0" y="0" width="64" height="64" rx="15" fill="#F4E9D7"/>
+  <!-- Each door is inset by exactly 2 units around the common rounded shell. -->
+  <rect x="14" y="5" width="36" height="54" rx="10" fill="#647F66"/>
+  <rect x="16" y="7" width="32" height="19" rx="8" fill="#AEC3A2"/>
+  <rect x="16" y="28" width="32" height="29" rx="8" fill="#96B092"/>
+  <!-- Identical, aligned rounded handles. -->
+  <path d="M23 13v7m0 15v12" stroke="#795A45" stroke-width="4" stroke-linecap="round"/>
+  <!-- A small, flat recipe note, completely inside the lower door. -->
+  <rect x="33" y="34" width="10" height="11" rx="2.5" fill="#E9CFAB"/>
+  <path d="M35.5 39.4l1.8 1.8 3.2-3.5" stroke="#946A49" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

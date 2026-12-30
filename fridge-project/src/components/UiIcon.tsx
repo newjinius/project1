@@ -24,7 +24,7 @@ export default function UiIcon({ name, size = 22, className, style }: {
       width={size}
       height={size}
       className={className}
-      style={{ width: size, height: size, display: 'inline-block', verticalAlign: 'middle', ...style }}
+      style={{ width: size, height: size, objectFit: 'contain', flexShrink: 0, display: 'inline-block', verticalAlign: 'middle', ...style }}
     />
   )
 }

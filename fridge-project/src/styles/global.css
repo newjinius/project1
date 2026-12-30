@@ -1,3 +1,18 @@
+/* 카페24 써라운드 / 써라운드 에어 (자체 호스팅 woff2). 라이선스: public/fonts/LICENSE.txt
+   무료(상업적 이용 포함), 폰트 자체 유료 판매 금지. 출처 https://fonts.cafe24.com/ */
+@font-face {
+  font-family: 'Cafe24Ssurround';
+  src: url('/fonts/Cafe24Ssurround.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Cafe24SsurroundAir';
+  src: url('/fonts/Cafe24SsurroundAir.woff2') format('woff2');
+  font-weight: 300 500;
+  font-display: swap;
+}
+
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -10,13 +25,21 @@ html {
 }
 
 body {
-  font-family: var(--font-family);
+  font-family: var(--font-body);
   font-size: var(--font-size-base);
   color: var(--color-text);
   background: var(--color-bg);
   line-height: var(--line-height-base);
   min-height: 100dvh;
   overflow-x: hidden;
+  /* 단일 굵기 폰트에 합성 볼드/이탤릭 강제 금지(뭉개짐 방지) */
+  font-synthesis: none;
+}
+
+/* 제목용 써라운드 — 페이지 제목/주방명/섹션 헤딩. 본문은 에어(body 기본) */
+h1, h2, h3 {
+  font-family: var(--font-title);
+  line-height: var(--line-height-tight);
 }
 
 #root {

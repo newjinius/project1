@@ -40,6 +40,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 36px;
+  height: 36px;
+  min-height: unset;
+  min-width: unset;
   border-radius: var(--radius-md);
   opacity: 0.6;
   transition: opacity var(--transition-fast), background var(--transition-fast);
@@ -422,6 +426,7 @@
 }
 
 .applianceName {
+  font-family: var(--font-title);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
   color: #4A3C28;
