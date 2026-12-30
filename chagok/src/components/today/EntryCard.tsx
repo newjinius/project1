@@ -7,6 +7,7 @@ import { Trash2, Sticker, Pencil, Check, X, Clock, Copy, MoreVertical } from 'lu
 import { cn } from '@/lib/utils/cn'
 import StickerChip from '@/components/sticker/StickerChip'
 import RichText from '@/components/ui/RichText'
+import AttachmentGallery from '@/components/ui/AttachmentGallery'
 
 interface Props {
   entry: EntryWithStickers
@@ -197,26 +198,9 @@ export default function EntryCard({ entry, onDelete, onStickerOpen, onUpdate, on
           )
         )}
 
-        {/* 첨부 사진 */}
+        {/* 첨부 사진 — 원본비 유지 미리보기 + 클릭 시 확대 뷰어 */}
         {entry.attachments && entry.attachments.length > 0 && (
-          <div className={cn(
-            'grid gap-1.5 mt-2',
-            entry.attachments.length === 1 ? 'grid-cols-1' : 'grid-cols-2',
-          )}>
-            {entry.attachments.map(a => (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                key={a.id}
-                src={a.url}
-                alt=""
-                loading="lazy"
-                className={cn(
-                  'w-full rounded-xl object-cover border border-paper-edge/60',
-                  entry.attachments!.length === 1 ? 'max-h-72' : 'aspect-square',
-                )}
-              />
-            ))}
-          </div>
+          <AttachmentGallery attachments={entry.attachments} />
         )}
 
         {/* 날짜·시간 변경 패널 (§5) */}

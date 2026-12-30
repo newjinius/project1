@@ -167,7 +167,7 @@ export default function MonthCalendar({ monthStr, dayMap, entriesByDate, todaySt
                       {formatTimeInTimezone(entry.recorded_at, timezone)}
                     </time>
                     <div className="flex-1 min-w-0">
-                      <p className="text-[13px] text-ink-brown leading-relaxed line-clamp-2 break-words">{entry.plain_text}</p>
+                      <p className="text-[length:var(--entry-font-size)] text-ink-brown leading-relaxed line-clamp-2 break-words">{entry.plain_text}</p>
                       {entry.stickers.length > 0 && (
                         <div className="flex flex-wrap gap-1 mt-1.5">
                           {entry.stickers.map(s => <StickerChip key={s.id} sticker={s} size="sm" />)}

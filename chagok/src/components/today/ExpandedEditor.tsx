@@ -77,7 +77,7 @@ export default function ExpandedEditor({ initialText, initialContent, targetLabe
     immediatelyRender: false,
     autofocus: 'end',
     editorProps: {
-      attributes: { class: 'tiptap min-h-[40vh] outline-none text-ink-brown text-[15px]' },
+      attributes: { class: 'tiptap min-h-[40vh] outline-none text-ink-brown text-[length:var(--entry-font-size)]' },
     },
   })
 

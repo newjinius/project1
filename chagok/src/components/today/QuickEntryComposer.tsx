@@ -211,7 +211,7 @@ export default function QuickEntryComposer({ selectedDateStr, timezone, userId, 
             onChange={e => setText(e.target.value)}
             onKeyDown={handleKey}
             placeholder="지금 이 순간을 기록해보세요…"
-            className="flex-1 resize-none bg-transparent outline-none text-ink-brown text-[15px] leading-relaxed placeholder:text-muted-brown/65 min-h-[22px]"
+            className="flex-1 resize-none bg-transparent outline-none text-ink-brown text-[length:var(--entry-font-size)] leading-relaxed placeholder:text-muted-brown/65 min-h-[22px]"
             rows={1}
             disabled={isPending}
           />

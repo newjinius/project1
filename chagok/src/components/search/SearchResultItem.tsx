@@ -39,7 +39,7 @@ export default function SearchResultItem({ entry, query, timezone }: Props) {
       </div>
       {query.trim() ? (
         // 검색 모드(§15): 키워드 하이라이트 우선 → plain_text 기준
-        <p className="text-ink-brown text-sm leading-relaxed line-clamp-4 whitespace-pre-wrap break-words">
+        <p className="text-ink-brown text-[length:var(--entry-font-size)] leading-relaxed line-clamp-4 whitespace-pre-wrap break-words">
           {highlightText(entry.plain_text, query)}
         </p>
       ) : (
@@ -47,7 +47,7 @@ export default function SearchResultItem({ entry, query, timezone }: Props) {
         <RichText
           content={entry.content}
           plainText={entry.plain_text}
-          className="text-ink-brown text-sm leading-relaxed line-clamp-4"
+          className="text-ink-brown text-[length:var(--entry-font-size)] leading-relaxed line-clamp-4"
         />
       )}
       {entry.stickers.length > 0 && (

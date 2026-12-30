@@ -105,7 +105,7 @@ export default function DrawnMemoryCard({ entry, onClose, onRedraw, timezone }: 
               <RichText
                 content={entry.content}
                 plainText={entry.plain_text}
-                className="text-ink-brown text-[15px] leading-[28px] min-h-[72px] max-h-[52vh] overflow-y-auto"
+                className="text-ink-brown text-[length:var(--entry-font-size)] leading-[1.75] min-h-[72px] max-h-[52vh] overflow-y-auto"
               />
 
               {/* Stickers */}
