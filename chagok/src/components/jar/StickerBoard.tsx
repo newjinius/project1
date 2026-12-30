@@ -101,25 +101,33 @@ export default function StickerBoard({ stickers, counts, onOpenCollection }: Pro
           </button>
         </div>
       ) : (
-        /* 기본 모드: 컬러 메모지 그리드(2~3열) — 클릭 시 모아보기, 마지막 칸은 새로 만들기 */
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        /* 기본 모드: 스티커 이미지 중심 그리드(3~4열) — 카드 배경·테두리 없이 종이 스티커 자체를 강조.
+           개수는 코너의 작은 뱃지, 이름은 하단. 클릭 시 모아보기. 마지막 칸은 새로 만들기. */
+        <div className="grid grid-cols-3 sm:grid-cols-4 gap-x-1 gap-y-3">
           {items.map(s => (
             <button
               key={s.id}
               onClick={() => onOpenCollection(s)}
-              className="flex flex-col items-center gap-1.5 rounded-2xl border px-2 py-3 transition-all active:scale-[0.98]"
-              style={{ backgroundColor: s.color + '26', borderColor: s.color + '55' }}
+              className="group flex flex-col items-center gap-1.5 rounded-2xl px-1 py-2 transition-all active:scale-[0.97] hover:bg-paper-edge/30"
             >
-              <StickerBadge color={s.color} iconKey={s.icon_key} size={40} />
-              <span className="text-[13px] font-medium text-ink-brown leading-tight text-center line-clamp-1 w-full px-1">{s.name}</span>
-              <span className="text-[11px] text-muted-brown">{counts[s.id] ?? 0}개</span>
+              <span className="relative">
+                <StickerBadge color={s.color} iconKey={s.icon_key} size={56} />
+                {(counts[s.id] ?? 0) > 0 && (
+                  <span className="absolute -right-1.5 -bottom-1 min-w-[19px] h-[19px] px-1 rounded-full bg-soft-white border border-paper-edge text-[10px] font-semibold text-muted-brown flex items-center justify-center shadow-sm">
+                    {counts[s.id]}
+                  </span>
+                )}
+              </span>
+              <span className="text-[12px] font-medium text-ink-brown leading-tight text-center line-clamp-1 w-full px-0.5">{s.name}</span>
             </button>
           ))}
           <button
             onClick={() => setForm({ mode: 'new' })}
-            className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-dashed border-paper-dark text-muted-brown px-2 py-3 min-h-[104px] hover:border-warm-taupe hover:text-warm-taupe transition-colors"
+            className="group flex flex-col items-center justify-center gap-1.5 rounded-2xl text-muted-brown px-1 py-2 hover:bg-paper-edge/30 transition-colors"
           >
-            <Plus size={20} strokeWidth={1.75} />
+            <span className="w-14 h-14 flex items-center justify-center rounded-full border border-dashed border-paper-dark group-hover:border-warm-taupe group-hover:text-warm-taupe transition-colors">
+              <Plus size={22} strokeWidth={1.75} />
+            </span>
             <span className="text-[12px] font-medium">새 스티커</span>
           </button>
         </div>

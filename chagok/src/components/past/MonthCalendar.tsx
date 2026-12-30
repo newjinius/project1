@@ -87,25 +87,35 @@ export default function MonthCalendar({ monthStr, dayMap, entriesByDate, todaySt
             <button
               key={dateStr}
               onClick={() => setSelected(isSelected ? null : dateStr)}
+              aria-label={`${month}월 ${day}일${hasEntries ? ` · 기록 ${data!.count}개` : ''}${isToday ? ' · 오늘' : ''}`}
+              aria-pressed={isSelected}
               className={cn(
-                'flex flex-col items-center justify-center h-14 rounded-2xl transition-all active:scale-95',
-                hasEntries ? 'hover:bg-paper-edge' : 'hover:bg-paper-edge/40',
-                isSelected ? 'bg-warm-taupe/20 ring-1 ring-warm-taupe/40' : isToday ? 'bg-warm-taupe/10' : '',
+                'relative flex flex-col items-center justify-center h-14 rounded-2xl transition-all active:scale-95',
+                !isSelected && (hasEntries ? 'hover:bg-paper-edge' : 'hover:bg-paper-edge/40'),
+                // 선택일 = 채움(가장 강조) · 오늘 = 테두리 링 · 기록일 = 은은한 채움 · 그 외 = 없음
+                isSelected ? 'bg-warm-taupe shadow-sm'
+                  : isToday ? 'ring-[1.5px] ring-warm-taupe'
+                  : hasEntries ? 'bg-paper-edge/45' : '',
               )}
             >
               <span className={cn(
-                'text-sm font-medium leading-none',
-                isToday ? 'text-warm-taupe font-bold'
-                  : isFuture ? 'text-muted-brown/40'
-                  : hasEntries ? 'text-ink-brown' : 'text-muted-brown',
+                'text-sm leading-none',
+                isSelected ? 'text-soft-white font-bold'
+                  : isToday ? 'text-warm-taupe font-bold'
+                  : isFuture ? 'text-muted-brown/40 font-medium'
+                  : hasEntries ? 'text-ink-brown font-semibold' : 'text-muted-brown font-medium',
               )}>
                 {day}
               </span>
               <div className="flex gap-0.5 mt-1.5 h-2 items-center">
                 {hasEntries && (
                   dotColors.length > 0
-                    ? dotColors.map((color, i) => <span key={i} className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: color }} />)
-                    : <span className="w-1.5 h-1.5 rounded-full bg-warm-taupe/50" />
+                    ? dotColors.map((color, i) => (
+                        <span key={i} className="w-1.5 h-1.5 rounded-full"
+                          style={{ backgroundColor: isSelected ? 'rgba(255,255,255,0.92)' : color }} />
+                      ))
+                    : <span className="w-1.5 h-1.5 rounded-full"
+                        style={{ backgroundColor: isSelected ? 'rgba(255,255,255,0.85)' : 'var(--color-warm-taupe)' }} />
                 )}
               </div>
             </button>
@@ -146,7 +156,7 @@ export default function MonthCalendar({ monthStr, dayMap, entriesByDate, todaySt
             {selEntries.length === 0 ? (
               <p className="text-center text-muted-brown/50 text-sm py-6">이 날의 기록이 없어요</p>
             ) : (
-              <div className="divide-y divide-paper-edge/50 max-h-72 overflow-y-auto">
+              <div className="divide-y divide-paper-edge/50">
                 {selEntries.slice(0, 6).map(entry => (
                   <Link
                     key={entry.id}

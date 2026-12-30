@@ -19,6 +19,7 @@ export default function WeekCalendar({ selectedDateStr, timezone, onSelectDate, 
   const todayStr = todayInTimezone(timezone)
   const today = parseISO(todayStr)
   const weekDays = getWeekDates(selectedDate)
+  const weekSpansMonths = weekDays[0].getMonth() !== weekDays[6].getMonth()
   const isToday = isSameDayAs(selectedDate, today)
   const showTodayBtn = !isToday
   const isPast = selectedDateStr < todayStr
@@ -68,10 +69,12 @@ export default function WeekCalendar({ selectedDateStr, timezone, onSelectDate, 
           </button>
 
           <div className="grid grid-cols-7 gap-0.5 flex-1">
-            {weekDays.map(d => {
+            {weekDays.map((d, i) => {
               const isSelected = isSameDayAs(d, selectedDate)
               const isToday = isSameDayAs(d, today)
               const ds = toDateString(d)
+              // 주가 두 달(또는 두 해)에 걸치면 월 시작 지점에 월 라벨 → 날짜 혼동 방지
+              const startsMonth = i === 0 || d.getDate() === 1
               return (
                 <button
                   key={ds}
@@ -83,6 +86,14 @@ export default function WeekCalendar({ selectedDateStr, timezone, onSelectDate, 
                       : 'hover:bg-paper-edge/40 active:bg-paper-edge/70'
                   )}
                 >
+                  {weekSpansMonths && (
+                    <span className={cn(
+                      'h-3 text-[9px] font-semibold leading-none',
+                      isSelected ? 'text-soft-white/85' : 'text-warm-taupe',
+                    )}>
+                      {startsMonth ? `${d.getMonth() + 1}월` : ''}
+                    </span>
+                  )}
                   <span className={cn(
                     'text-[11px] font-medium',
                     isSelected ? 'text-soft-white/90' : 'text-muted-brown'
